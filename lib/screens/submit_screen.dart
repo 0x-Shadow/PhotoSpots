@@ -16,7 +16,7 @@ import '../services/photo_compression.dart';
 import '../services/photo_format.dart';
 import '../services/photo_metadata.dart';
 import '../state/app_state.dart';
-import '../state/auth_state.dart';
+import '../widgets/photo_360_viewer.dart';import '../state/auth_state.dart';
 import '../state/location_outcome.dart';
 import '../state/settings_state.dart';
 import '../theme/app_animations.dart';
@@ -106,13 +106,11 @@ class _SubmitScreenState extends State<SubmitScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
-      // Keep the original assets until GPS is read. Some platform pickers can
-      // return a metadata-stripped preview unless full metadata is requested.
+      // Keep the original bytes so EXIF GPS and XMP GPano metadata survive.
+      // Do NOT pass maxWidth/maxHeight/imageQuality: the picker would re-encode
+      // the image and strip the very metadata we need to read.
       final picked = await ImagePicker().pickMultiImage(
         requestFullMetadata: true,
-        maxWidth: 1600,
-        maxHeight: 1600,
-        imageQuality: 85,
       );
       if (picked.isEmpty || !mounted) return;
 
@@ -575,6 +573,8 @@ class _SubmitScreenState extends State<SubmitScreen> {
                       coverPhotoBytes: _photoBytes ?? Uint8List(0),
                       coverLocation: _photoLocation,
                       coverIndex: _coverIndex,
+                      coverIs360:
+                          _is360List.isNotEmpty ? _is360List[_coverIndex] : false,
                       onPickPhotos: _pickPhotos,
                       onSetCover: _setCover,
                       onRemovePhoto: _removePhoto,
@@ -637,6 +637,7 @@ class _PhotoStudioStep extends StatelessWidget {
     required this.coverPhotoBytes,
     required this.coverLocation,
     required this.coverIndex,
+    required this.coverIs360,
     required this.onPickPhotos,
     required this.onSetCover,
     required this.onRemovePhoto,
@@ -648,6 +649,7 @@ class _PhotoStudioStep extends StatelessWidget {
   final Uint8List coverPhotoBytes;
   final PhotoLocation? coverLocation;
   final int coverIndex;
+  final bool coverIs360;
   final ValueChanged<ImageSource> onPickPhotos;
   final ValueChanged<int> onSetCover;
   final ValueChanged<int> onRemovePhoto;
@@ -798,11 +800,17 @@ class _PhotoStudioStep extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.memory(
-                    coverPhotoBytes,
-                    fit: BoxFit.cover,
-                    cacheWidth: 1080,
-                  ),
+                  if (coverIs360)
+                    Photo360Viewer(
+                      image: MemoryImage(coverPhotoBytes),
+                      height: 220,
+                    )
+                  else
+                    Image.memory(
+                      coverPhotoBytes,
+                      fit: BoxFit.cover,
+                      cacheWidth: 1080,
+                    ),
                   const DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
