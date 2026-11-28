@@ -16,7 +16,8 @@ import '../services/photo_compression.dart';
 import '../services/photo_format.dart';
 import '../services/photo_metadata.dart';
 import '../state/app_state.dart';
-import '../widgets/photo_360_viewer.dart';import '../state/auth_state.dart';
+import '../widgets/photo_360_viewer.dart';
+import '../state/auth_state.dart';
 import '../state/location_outcome.dart';
 import '../state/settings_state.dart';
 import '../theme/app_animations.dart';
@@ -61,8 +62,9 @@ class _SubmitScreenState extends State<SubmitScreen> {
   Uint8List? _photoBytes;
   PhotoLocation? _photoLocation;
   // Multi-photo draft: every photo picked for this spot, plus the index of the
-  // cover / "best" photo that leads the gallery. Photos without GPS still
-  // upload; only the first photo that carries GPS moves the pin.
+  // cover / "best" photo that leads the gallery. Original bytes are inspected
+  // for GPS/XMP first; safe, compressed JPEG bytes are used for preview/upload.
+  // Photos without GPS still upload; only photos carrying GPS move the pin.
   final List<Uint8List> _photoBytesList = [];
   final List<PhotoLocation?> _photoLocations = [];
   // 360° detection on RAW bytes (before compression strips XMP metadata).
@@ -106,47 +108,59 @@ class _SubmitScreenState extends State<SubmitScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
-      // Keep the original bytes so EXIF GPS and XMP GPano metadata survive.
-      // Do NOT pass maxWidth/maxHeight/imageQuality: the picker would re-encode
-      // the image and strip the very metadata we need to read.
-      final picked = await ImagePicker().pickMultiImage(
-        requestFullMetadata: true,
-      );
+      final picker = ImagePicker();
+      final List<XFile> picked;
+      if (source == ImageSource.camera) {
+        // pickMultiImage is gallery-only; the Camera action must use pickImage.
+        // Do not resize/re-encode in the picker: read original EXIF/XMP first.
+        final image = await picker.pickImage(
+          source: ImageSource.camera,
+          requestFullMetadata: true,
+        );
+        picked = [?image];
+      } else {
+        // No maxWidth/maxHeight/imageQuality: picker re-encoding can strip
+        // EXIF GPS and XMP GPano. We sanitize separately AFTER reading them.
+        picked = await picker.pickMultiImage(requestFullMetadata: true);
+      }
       if (picked.isEmpty || !mounted) return;
 
       final added = <Uint8List>[];
       final locations = <PhotoLocation?>[];
-      var gpsApplied = false;
+      final addedIs360 = <bool>[];
+      PhotoLocation? firstGps;
 
       for (final file in picked) {
-        final bytes = await file.readAsBytes();
-        final gps = PhotoMetadata.readGps(bytes);
-        final is360 = PhotoFormat.is360Equirectangular(bytes);
-        added.add(bytes);
+        final originalBytes = await file.readAsBytes();
+        final gps = PhotoMetadata.readGps(originalBytes);
+        final is360 = PhotoFormat.is360Equirectangular(originalBytes);
+        firstGps ??= gps;
+
+        // Keep raw bytes out of public storage, but use safe converted output
+        // for both preview and upload. This also handles raw/HEIC originals
+        // that the platform image decoder cannot reliably display directly.
+        final uploadBytes = await compressForUpload(originalBytes);
+        added.add(uploadBytes);
         locations.add(gps);
-        _is360List.add(is360);
-        if (!gpsApplied && gps != null) {
-          gpsApplied = true;
-          if (!mounted) return;
-          setState(() {
-            _photoLocation = gps;
-          });
-          _applyPhotoLocation(gps);
-        }
+        addedIs360.add(is360);
       }
 
       if (!mounted) return;
       setState(() {
         _photoBytesList.addAll(added);
         _photoLocations.addAll(locations);
+        _is360List.addAll(addedIs360);
         if (_photoBytes == null) {
           _photoBytes = added.first;
-          _coverIndex = 0;
+          _coverIndex = _photoBytesList.length - added.length;
         }
+        _photoLocation = firstGps ?? _photoLocation;
         _step = 1;
       });
 
+      final gpsApplied = firstGps != null;
       if (gpsApplied) {
+        _applyPhotoLocation(firstGps);
         messenger.showSnackBar(
           const SnackBar(
             content: Text(
@@ -190,7 +204,9 @@ class _SubmitScreenState extends State<SubmitScreen> {
   }
 
   void _removePhoto(int index) {
+    if (index < 0 || index >= _photoBytesList.length) return;
     setState(() {
+      final removingCover = _coverIndex == index;
       _photoBytesList.removeAt(index);
       _photoLocations.removeAt(index);
       _is360List.removeAt(index);
@@ -198,14 +214,18 @@ class _SubmitScreenState extends State<SubmitScreen> {
         _photoBytes = null;
         _photoLocation = null;
         _coverIndex = 0;
-      } else if (_coverIndex >= _photoBytesList.length) {
-        _coverIndex = _photoBytesList.length - 1;
-        _photoBytes = _photoBytesList[_coverIndex];
-        _photoLocation = _photoLocations[_coverIndex];
-      } else if (_coverIndex == index) {
-        _photoBytes = _photoBytesList[_coverIndex];
-        _photoLocation = _photoLocations[_coverIndex];
+        return;
       }
+
+      if (removingCover) {
+        _coverIndex = index.clamp(0, _photoBytesList.length - 1);
+      } else if (_coverIndex > index) {
+        // Keep the same cover photo when an earlier thumbnail shifts it left.
+        _coverIndex--;
+      }
+      _coverIndex = _coverIndex.clamp(0, _photoBytesList.length - 1);
+      _photoBytes = _photoBytesList[_coverIndex];
+      _photoLocation = _photoLocations[_coverIndex];
     });
   }
 
@@ -340,13 +360,11 @@ class _SubmitScreenState extends State<SubmitScreen> {
     setState(() => _submitting = true);
 
     try {
-      // EXIF GPS was already extracted at pick time; compressForUpload strips
-      // raw EXIF/XMP metadata before uploading to public storage. The cover
-      // (best) photo goes with the spot; every additional photo follows.
-      final coverBytes = _photoBytes == null
-          ? null
-          : await compressForUpload(_photoBytes!);
-      final coverIs360 = _is360List.isNotEmpty
+      // EXIF GPS/XMP were read from the original at pick time. The lists contain
+      // safe, compressed, metadata-free output ready for preview and upload.
+      // The cover (best) photo goes with the spot; every additional photo follows.
+      final coverBytes = _photoBytes;
+      final coverIs360 = _coverIndex >= 0 && _coverIndex < _is360List.length
           ? _is360List[_coverIndex]
           : false;
       final spot = await app.submitSpot(
@@ -370,11 +388,10 @@ class _SubmitScreenState extends State<SubmitScreen> {
         var added = 0;
         for (var i = 0; i < _photoBytesList.length; i++) {
           if (i == _coverIndex) continue;
-          final sanitized = await compressForUpload(_photoBytesList[i]);
           await app.addSpotPhoto(
             spotId: spot.id,
-            photoBytes: sanitized,
-            photoIs360: _is360List[i],
+            photoBytes: _photoBytesList[i],
+            photoIs360: i < _is360List.length ? _is360List[i] : false,
           );
           added++;
         }
@@ -396,12 +413,15 @@ class _SubmitScreenState extends State<SubmitScreen> {
       );
     } catch (error) {
       if (!mounted) return;
+      // Keep the real backend reason visible instead of hiding RLS/schema/
+      // storage failures behind a retry loop that cannot work.
+      debugPrint('Could not publish spot: $error');
       messenger.showSnackBar(
         SnackBar(
           content: Text(
             error is AppException
                 ? error.message
-                : 'Could not publish this spot. Please try again.',
+                : 'Could not publish this spot. Please try again.\n$error',
           ),
         ),
       );
@@ -573,8 +593,9 @@ class _SubmitScreenState extends State<SubmitScreen> {
                       coverPhotoBytes: _photoBytes ?? Uint8List(0),
                       coverLocation: _photoLocation,
                       coverIndex: _coverIndex,
-                      coverIs360:
-                          _is360List.isNotEmpty ? _is360List[_coverIndex] : false,
+                      coverIs360: _is360List.isNotEmpty
+                          ? _is360List[_coverIndex]
+                          : false,
                       onPickPhotos: _pickPhotos,
                       onSetCover: _setCover,
                       onRemovePhoto: _removePhoto,
@@ -690,9 +711,7 @@ class _PhotoStudioStep extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.surface,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(
-                  color: const Color(0x26FFFFFF),
-                ),
+                border: Border.all(color: const Color(0x26FFFFFF)),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x66000000),
@@ -948,9 +967,7 @@ class _PhotoStudioStep extends StatelessWidget {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                        color: isCover
-                            ? AppColors.accent
-                            : Colors.transparent,
+                        color: isCover ? AppColors.accent : Colors.transparent,
                         width: isCover ? 2.5 : 0,
                       ),
                     ),

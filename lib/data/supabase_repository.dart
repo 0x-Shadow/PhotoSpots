@@ -85,7 +85,7 @@ class SupabaseSpotRepository implements SpotRepository {
   /// uploader id would let clients correlate a person's photos forever.
   static const _spotSelect = '''
     *,
-    photos (id, spot_id, image_url, caption, taken_at),
+    photos (id, spot_id, image_url, caption, taken_at, is360),
     profiles!spots_submitted_by_fkey (display_name, avatar_url)
   ''';
 
@@ -121,10 +121,16 @@ class SupabaseSpotRepository implements SpotRepository {
             onConflict: 'id',
             ignoreDuplicates: true,
           );
-    } catch (_) {
-      // Not fatal for reads, and a retry is cheap: drop the cache entry so the
-      // next write tries again.
+    } catch (error) {
+      // Writes rely on profiles.id satisfying spots.submitted_by / photos.uploader
+      // foreign keys. Continuing here only turns a useful profile/schema/RLS
+      // error into a misleading "publishing failed" error; retry after fixing
+      // that root cause instead.
       _profiledIds.remove(userId);
+      throw AppException(
+        'Could not prepare your account for publishing. '
+        'Check the profiles table and its permissions. $error',
+      );
     }
   }
 
@@ -294,11 +300,7 @@ class SupabaseSpotRepository implements SpotRepository {
 
     final response = await _client
         .from('comments')
-        .insert({
-          'spot_id': spotId,
-          'author': userId,
-          'body': body,
-        })
+        .insert({'spot_id': spotId, 'author': userId, 'body': body})
         .select(_commentSelect)
         .single();
 
@@ -355,10 +357,10 @@ class SupabaseSpotRepository implements SpotRepository {
   @override
   Future<bool> appealHiddenSpot(String spotId) async {
     try {
-      await _client.rpc('appeal_hidden_content', params: {
-        'p_target_type': 'spot',
-        'p_target_id': spotId,
-      });
+      await _client.rpc(
+        'appeal_hidden_content',
+        params: {'p_target_type': 'spot', 'p_target_id': spotId},
+      );
       return true;
     } catch (_) {
       // Not hidden, cooldown active, or an older schema without the RPC.
@@ -417,7 +419,8 @@ class SupabaseSpotRepository implements SpotRepository {
       authorId: row['author']?.toString() ?? '',
       authorName: (name == null || name.trim().isEmpty) ? 'Explorer' : name,
       body: row['body'] as String? ?? '',
-      createdAt: DateTime.tryParse(row['created_at']?.toString() ?? '') ??
+      createdAt:
+          DateTime.tryParse(row['created_at']?.toString() ?? '') ??
           DateTime.now(),
     );
   }
@@ -448,11 +451,13 @@ class SupabaseSpotRepository implements SpotRepository {
     if (userId == null) return;
     // One row per signed-in viewer per spot: prevents anonymous account spam
     // from inflating view counts in ranking.
-    await _client.from('spot_views').upsert(
-      {'spot_id': spot.id, 'viewer': userId},
-      onConflict: 'spot_id,viewer',
-      ignoreDuplicates: true,
-    );
+    await _client
+        .from('spot_views')
+        .upsert(
+          {'spot_id': spot.id, 'viewer': userId},
+          onConflict: 'spot_id,viewer',
+          ignoreDuplicates: true,
+        );
   }
 
   @override
@@ -471,9 +476,7 @@ class SupabaseSpotRepository implements SpotRepository {
   }) async {
     final userId = await _requireAccountId();
     if (userId == null) {
-      throw const AppException(
-        'Sign in with an account to publish spots.',
-      );
+      throw const AppException('Sign in with an account to publish spots.');
     }
 
     final cleanTags = tags
@@ -509,24 +512,34 @@ class SupabaseSpotRepository implements SpotRepository {
         .single();
 
     final spotId = response['id'] as String;
+    final responseRow = Map<String, dynamic>.from(response);
+    final photos = <Map<String, dynamic>>[];
 
     if (photoUrl != null) {
-      await _client.from('photos').insert({
-        'spot_id': spotId,
-        'uploader': userId,
-        'image_url': photoUrl,
-        'is360': photoIs360 ?? false,
-        'taken_at': DateTime.now().toIso8601String(),
-      });
+      final photoRow = await _client
+          .from('photos')
+          .insert({
+            'spot_id': spotId,
+            'uploader': userId,
+            'image_url': photoUrl,
+            'is360': photoIs360 ?? false,
+            'taken_at': DateTime.now().toIso8601String(),
+          })
+          .select()
+          .single();
+      photos.add(Map<String, dynamic>.from(photoRow));
     }
 
-    final created = await _client
-        .from('spots')
-        .select(_spotSelect)
-        .eq('id', spotId)
-        .single();
-
-    return _spotFromRow(Map<String, dynamic>.from(created as Map));
+    // The spot and photo inserts are the commit points. Do not turn an already
+    // successful insert into a user-visible retry just because a second read
+    // (joins/profiles) fails; construct the result from authoritative rows.
+    return _spotFromRow({
+      ...responseRow,
+      'photos': photos,
+      'profiles': {
+        'display_name': _client.auth.currentUser?.userMetadata?['display_name'],
+      },
+    });
   }
 
   @override
@@ -559,15 +572,13 @@ class SupabaseSpotRepository implements SpotRepository {
           'city': city.trim(),
           'tags': cleanTags,
           'best_time': bestTime,
-          'focal_length':
-              (focalLength == null || focalLength.trim().isEmpty)
-                  ? null
-                  : focalLength.trim(),
+          'focal_length': (focalLength == null || focalLength.trim().isEmpty)
+              ? null
+              : focalLength.trim(),
           'tripod_friendly': tripodFriendly,
-          'access_note':
-              (accessNote == null || accessNote.trim().isEmpty)
-                  ? null
-                  : accessNote.trim(),
+          'access_note': (accessNote == null || accessNote.trim().isEmpty)
+              ? null
+              : accessNote.trim(),
         })
         .eq('id', spotId)
         .eq('submitted_by', userId)

@@ -28,35 +28,55 @@ Future<Uint8List> compressForUpload(Uint8List bytes) async {
       sanitized = stripHeicMetadata(bytes);
     case ImageFormat.jpeg:
     case ImageFormat.unknown:
-      // JPEG: strip APP1/EXIF and APP13 segments in pure Dart. Unknown bytes
-      // are returned unchanged; the upload path rejects them on magic bytes.
+      // Strip JPEG metadata in pure Dart. Unknown formats are still offered
+      // to the native encoder below; invalid bytes are rejected on upload.
       sanitized = stripJpegExif(bytes);
   }
 
   // The web build has no dependable native encoder; sanitised bytes it is.
-  if (kIsWeb || format == ImageFormat.unknown) return sanitized;
+  if (kIsWeb) return sanitized;
   if (format == ImageFormat.jpeg && sanitized.length < 400 * 1024) {
     return sanitized;
   }
 
-  try {
-    final compressed = await FlutterImageCompress.compressWithList(
-      sanitized,
-      minWidth: 1600,
-      minHeight: 1600,
-      quality: 82,
-      format: CompressFormat.jpeg,
-      keepExif: false,
-    );
-    // Re-encoding always wins for non-JPEG input (it drops the container's
-    // metadata for good); for JPEG only when it actually shrinks the file.
-    if (format != ImageFormat.jpeg) return compressed;
-    return compressed.length < sanitized.length ? compressed : sanitized;
-  } catch (_) {
-    // No encoder available (tests, exotic platforms): the sanitised bytes
-    // from above are still metadata-free for JPEG/PNG/WebP.
-    return sanitized;
+  // Removing picker resizing preserves EXIF/XMP for detection, but must not
+  // send an arbitrarily large original to a preview or an 8 MB storage bucket.
+  // Retry smaller output while preserving aspect ratio (including 2:1 360s).
+  const targetUploadBytes = 7 * 1024 * 1024;
+  const attempts = <(int, int)>[
+    (1600, 82),
+    (1280, 76),
+    (1024, 68),
+    (800, 58),
+    (640, 48),
+    (256, 35),
+  ];
+  Uint8List? best;
+
+  for (final (targetWidth, quality) in attempts) {
+    try {
+      final compressed = await FlutterImageCompress.compressWithList(
+        sanitized,
+        minWidth: targetWidth,
+        minHeight: (targetWidth / 2).ceil(),
+        quality: quality,
+        format: CompressFormat.jpeg,
+        keepExif: false,
+      );
+      if (compressed.isEmpty ||
+          !Validators.hasAllowedImageMagicBytes(compressed)) {
+        continue;
+      }
+      if (best == null || compressed.length < best.length) best = compressed;
+      if (compressed.length <= targetUploadBytes) return compressed;
+    } catch (_) {
+      // Try smaller output; if no encoder exists, retain safe original bytes.
+    }
   }
+
+  // No encoder available (tests, exotic platforms): safe original bytes are
+  // still useful for preview; upload performs its own validation/size check.
+  return best ?? sanitized;
 }
 
 /// Strips JPEG APP1 (EXIF/XMP) and APP2-APP15 metadata segments while keeping
