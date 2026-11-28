@@ -96,6 +96,7 @@ abstract class SpotRepository {
     bool? tripodFriendly,
     String? accessNote,
     Uint8List? photoBytes,
+    bool? photoIs360,
   });
 
   /// Updates mutable metadata on a spot owned by the active user.
@@ -118,6 +119,7 @@ abstract class SpotRepository {
     required String spotId,
     required Uint8List photoBytes,
     String? caption,
+    bool? photoIs360,
   }) async {
     throw const AppException('Adding photos is unavailable.');
   }
@@ -316,6 +318,7 @@ class MockSpotRepository implements SpotRepository {
     bool? tripodFriendly,
     String? accessNote,
     Uint8List? photoBytes,
+    bool? photoIs360,
   }) async {
     final stamp = DateTime.now().millisecondsSinceEpoch;
     final spot = Spot(
@@ -342,6 +345,7 @@ class MockSpotRepository implements SpotRepository {
           uploadedBy: 'you',
           takenAt: DateTime.now(),
           bytes: photoBytes,
+          is360: photoIs360 ?? false,
         ),
       ],
     );
@@ -382,6 +386,7 @@ class MockSpotRepository implements SpotRepository {
     required String spotId,
     required Uint8List photoBytes,
     String? caption,
+    bool? photoIs360,
   }) async {
     final idx = _spots.indexWhere((s) => s.id == spotId);
     if (idx == -1) throw const AppException('Spot not found.');
@@ -393,6 +398,7 @@ class MockSpotRepository implements SpotRepository {
       uploadedBy: 'You',
       takenAt: DateTime.now(),
       bytes: photoBytes,
+      is360: photoIs360 ?? false,
     );
     _spots[idx] = _spots[idx].copyWith(
       photos: [..._spots[idx].photos, photo],

@@ -467,6 +467,7 @@ class SupabaseSpotRepository implements SpotRepository {
     bool? tripodFriendly,
     String? accessNote,
     Uint8List? photoBytes,
+    bool? photoIs360,
   }) async {
     final userId = await _requireAccountId();
     if (userId == null) {
@@ -514,6 +515,7 @@ class SupabaseSpotRepository implements SpotRepository {
         'spot_id': spotId,
         'uploader': userId,
         'image_url': photoUrl,
+        'is360': photoIs360 ?? false,
         'taken_at': DateTime.now().toIso8601String(),
       });
     }
@@ -580,13 +582,14 @@ class SupabaseSpotRepository implements SpotRepository {
     required String spotId,
     required Uint8List photoBytes,
     String? caption,
+    bool? photoIs360,
   }) async {
     final userId = await _requireAccountId();
     if (userId == null) {
       throw const AppException('Sign in to add a photo.');
     }
     final photoUrl = await uploadPhoto(bytes: photoBytes, userId: userId);
-    final is360 = PhotoFormat.is360Equirectangular(photoBytes);
+    final is360 = photoIs360 ?? PhotoFormat.is360Equirectangular(photoBytes);
     final row = await _client
         .from('photos')
         .insert({

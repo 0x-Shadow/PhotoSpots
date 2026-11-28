@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 /// Container formats the app accepts for upload.
@@ -5,8 +6,18 @@ enum ImageContainer { jpeg, png, webp, heic, unknown }
 
 /// Detects photo container format and whether a photo is a spherical 360°
 /// (equirectangular) capture — the format DJI Mini 4K, Insta360 and DJI 360
-/// cameras write. Detection is dependency-free and never throws so a bad file
-/// simply isn't treated as 360.
+/// cameras write.
+///
+/// Detection uses two independent signals so it never misses a real 360 photo:
+///
+/// 1. **XMP `GPano:ProjectionType`** — Insta360, DJI 360 and most 360 cameras
+///    write this XMP tag (`equirectangular` / `spherical`). This is the most
+///    reliable signal and works on raw (uncompressed) bytes.
+/// 2. **Equirectangular aspect ratio** — width:height near 2:1 read from the
+///    JPEG SOF frame header without decoding the full image.
+///
+/// Detection is dependency-free and never throws so a bad file simply isn't
+/// treated as 360.
 class PhotoFormat {
   PhotoFormat._();
 
@@ -48,21 +59,53 @@ class PhotoFormat {
 
   /// Whether [bytes] look like a spherical 360° equirectangular photo.
   ///
-  /// Equirectangular 360 captures have a 2:1 width:height ratio (DJI Mini 4K,
-  /// Insta360, DJI 360 all write this). We read the JPEG SOF0/SOF2 header to
-  /// get dimensions without decoding the full image, then accept ratios near
-  /// 2:1. Files that aren't JPEG or whose dimensions can't be read are not
-  /// treated as 360.
+  /// Reads raw bytes (before compression strips metadata) so XMP GPano tags
+  /// written by DJI/Insta360 cameras are still visible. Call this on the
+  /// original picked bytes, not on compressed/uploaded bytes.
   static bool is360Equirectangular(Uint8List bytes) {
-    if (formatOf(bytes) != ImageContainer.jpeg) return false;
-    final dims = _jpegDimensions(bytes);
-    if (dims == null) return false;
-    final width = dims.width;
-    final height = dims.height;
-    if (width <= 0 || height <= 0) return false;
-    final ratio = width / height;
-    // Equirectangular 360 is 2:1; allow tolerance for camera variances.
-    return ratio >= 1.85 && ratio <= 2.15;
+    // 1. XMP GPano signal — most reliable for DJI/Insta360 360 cameras.
+    if (_xmpHasGpanoEquirectangular(bytes)) return true;
+
+    // 2. Aspect-ratio signal — equirectangular 360 is near 2:1 width:height.
+    if (formatOf(bytes) == ImageContainer.jpeg) {
+      final dims = _jpegDimensions(bytes);
+      if (dims != null && dims.width > 0 && dims.height > 0) {
+        final ratio = dims.width / dims.height;
+        // Tolerate camera variances; require minimum resolution so thumbnails
+        // and non-360 wide photos aren't mistaken.
+        if (ratio >= 1.75 && ratio <= 2.30 && dims.width >= 2000) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  /// Scans the buffer for an XMP packet containing
+  /// `GPano:ProjectionType="equirectangular"` or `...="spherical"`.
+  /// XMP lives near the start of the file even in large photos, so a
+  /// 2 MB window keeps the scan cheap.
+  static bool _xmpHasGpanoEquirectangular(Uint8List bytes) {
+    final end = bytes.length < (2 << 20) ? bytes.length : (2 << 20);
+    final text = String.fromCharCodes(bytes.sublist(0, end));
+    final xmpStart = text.indexOf('<x:xmpmeta');
+    if (xmpStart == -1) return false;
+    final xmpEnd = text.indexOf('</x:xmpmeta>', xmpStart);
+    final slice = xmpEnd == -1
+        ? text.substring(xmpStart)
+        : text.substring(xmpStart, xmpEnd + '</x:xmpmeta>'.length);
+
+    // Look for GPano:ProjectionType="equirectangular" or ="spherical".
+    final projStart = slice.indexOf('GPano:ProjectionType');
+    if (projStart == -1) return false;
+    const equi = 'equirectangular';
+    const spher = 'spherical';
+    final projSlice = slice.substring(
+      projStart,
+      math.min(slice.length, projStart + 120),
+    );
+    return projSlice.contains(equi) || projSlice.contains(spher);
   }
 
   /// Reads JPEG dimensions from the SOF0/SOF2 frame header without decoding
@@ -85,7 +128,7 @@ class PhotoFormat {
       }
       // Start of scan / end of image: no more frame headers.
       if (marker == 0xDA || marker == 0xD9) break;
-      final length = (_u16Big(bytes, offset + 2));
+      final length = _u16Big(bytes, offset + 2);
       final segmentEnd = offset + 2 + length;
       if (length < 2 || segmentEnd > bytes.length) break;
 

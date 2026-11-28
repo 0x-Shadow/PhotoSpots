@@ -13,6 +13,7 @@ import '../map/map_tile_layers.dart';
 import '../map/tile_sources.dart';
 import '../services/geocoding.dart';
 import '../services/photo_compression.dart';
+import '../services/photo_format.dart';
 import '../services/photo_metadata.dart';
 import '../state/app_state.dart';
 import '../state/auth_state.dart';
@@ -64,6 +65,8 @@ class _SubmitScreenState extends State<SubmitScreen> {
   // upload; only the first photo that carries GPS moves the pin.
   final List<Uint8List> _photoBytesList = [];
   final List<PhotoLocation?> _photoLocations = [];
+  // 360° detection on RAW bytes (before compression strips XMP metadata).
+  final List<bool> _is360List = [];
   int _coverIndex = 0;
   LatLng _pinned = AppState.fallbackCenter;
   String _address = '';
@@ -120,8 +123,10 @@ class _SubmitScreenState extends State<SubmitScreen> {
       for (final file in picked) {
         final bytes = await file.readAsBytes();
         final gps = PhotoMetadata.readGps(bytes);
+        final is360 = PhotoFormat.is360Equirectangular(bytes);
         added.add(bytes);
         locations.add(gps);
+        _is360List.add(is360);
         if (!gpsApplied && gps != null) {
           gpsApplied = true;
           if (!mounted) return;
@@ -190,6 +195,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
     setState(() {
       _photoBytesList.removeAt(index);
       _photoLocations.removeAt(index);
+      _is360List.removeAt(index);
       if (_photoBytesList.isEmpty) {
         _photoBytes = null;
         _photoLocation = null;
@@ -342,6 +348,9 @@ class _SubmitScreenState extends State<SubmitScreen> {
       final coverBytes = _photoBytes == null
           ? null
           : await compressForUpload(_photoBytes!);
+      final coverIs360 = _is360List.isNotEmpty
+          ? _is360List[_coverIndex]
+          : false;
       final spot = await app.submitSpot(
         title: _draft.name.trim(),
         description: _draft.tip.trim().isEmpty
@@ -355,6 +364,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
         tripodFriendly: _draft.tripodFriendly,
         accessNote: _draft.accessNote.trim(),
         photoBytes: coverBytes,
+        photoIs360: coverIs360,
       );
 
       // Add the remaining photos to the spot gallery.
@@ -363,7 +373,11 @@ class _SubmitScreenState extends State<SubmitScreen> {
         for (var i = 0; i < _photoBytesList.length; i++) {
           if (i == _coverIndex) continue;
           final sanitized = await compressForUpload(_photoBytesList[i]);
-          await app.addSpotPhoto(spotId: spot.id, photoBytes: sanitized);
+          await app.addSpotPhoto(
+            spotId: spot.id,
+            photoBytes: sanitized,
+            photoIs360: _is360List[i],
+          );
           added++;
         }
         if (!mounted) return;

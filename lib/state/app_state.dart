@@ -616,6 +616,7 @@ class AppState extends ChangeNotifier {
     bool? tripodFriendly,
     String? accessNote,
     Uint8List? photoBytes,
+    bool? photoIs360,
   }) async {
     final spot = await _repo.submitSpot(
       title: title,
@@ -628,6 +629,7 @@ class AppState extends ChangeNotifier {
       tripodFriendly: tripodFriendly,
       accessNote: accessNote,
       photoBytes: photoBytes,
+      photoIs360: photoIs360,
     );
 
     if (!_spots.any((s) => s.id == spot.id)) {
@@ -674,11 +676,13 @@ class AppState extends ChangeNotifier {
     required String spotId,
     required Uint8List photoBytes,
     String? caption,
+    bool? photoIs360,
   }) async {
     final photo = await _repo.addSpotPhoto(
       spotId: spotId,
       photoBytes: photoBytes,
       caption: caption,
+      photoIs360: photoIs360,
     );
     final idx = _spots.indexWhere((s) => s.id == spotId);
     if (idx != -1) {
