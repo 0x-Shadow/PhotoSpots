@@ -18,8 +18,8 @@ import '../widgets/comments_section.dart';
 import '../widgets/edit_spot_sheet.dart';
 import '../widgets/glass.dart';
 import '../widgets/moderation_dialogs.dart';
-import '../widgets/photo_360_viewer.dart';
 import '../widgets/spot_image.dart';
+import 'photo_preview_screen.dart';
 import '../widgets/spot_mini_map.dart';
 import '../widgets/state_views.dart';
 import 'author_profile_screen.dart';
@@ -109,6 +109,16 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                       index: _photoIndex,
                       heroTag: widget.heroTag,
                       onPageChanged: (i) => setState(() => _photoIndex = i),
+                      onPhotoTap: (i) {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => PhotoPreviewScreen(
+                              photos: photos,
+                              initialIndex: i,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
@@ -493,6 +503,7 @@ class _HeroGallery extends StatelessWidget {
     required this.index,
     required this.heroTag,
     required this.onPageChanged,
+    required this.onPhotoTap,
   });
 
   final Spot spot;
@@ -501,6 +512,7 @@ class _HeroGallery extends StatelessWidget {
   final int index;
   final String? heroTag;
   final ValueChanged<int> onPageChanged;
+  final ValueChanged<int> onPhotoTap;
 
   @override
   Widget build(BuildContext context) {
@@ -516,19 +528,17 @@ class _HeroGallery extends StatelessWidget {
               onPageChanged: onPageChanged,
               itemBuilder: (_, i) {
                 final photo = photos[i];
-                if (photo.is360) {
-                  return Photo360Viewer(
-                    image: photo.bytes != null
-                        ? MemoryImage(photo.bytes!)
-                        : NetworkImage(photo.url),
-                    height: 380,
-                  );
-                }
                 final image = SpotImage(photo: photo, iconSize: 48);
+                Widget child;
                 if (i == 0 && heroTag != null) {
-                  return Hero(tag: heroTag!, child: image);
+                  child = Hero(tag: heroTag!, child: image);
+                } else {
+                  child = image;
                 }
-                return image;
+                return GestureDetector(
+                  onTap: () => onPhotoTap(i),
+                  child: child,
+                );
               },
             ),
             Positioned(
@@ -913,9 +923,21 @@ class _SolarLightCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.hairline),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const Text(
+            "Today's light · computed for this location",
+            style: TextStyle(
+              color: AppColors.textFaint,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
           Expanded(
             child: _SolarCell(
               label: 'Sunrise',
@@ -944,7 +966,9 @@ class _SolarLightCard extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ],
+  ),
+  );
   }
 }
 
