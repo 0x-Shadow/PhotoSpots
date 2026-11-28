@@ -85,7 +85,7 @@ class SupabaseSpotRepository implements SpotRepository {
   /// uploader id would let clients correlate a person's photos forever.
   static const _spotSelect = '''
     *,
-    photos (id, spot_id, image_url, caption, taken_at, is360),
+    photos (id, spot_id, image_url, caption, taken_at),
     profiles!spots_submitted_by_fkey (display_name, avatar_url)
   ''';
 
