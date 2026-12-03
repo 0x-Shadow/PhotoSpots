@@ -1,4 +1,4 @@
-import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 
 import 'package:latlong2/latlong.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -391,6 +391,7 @@ class SupabaseSpotRepository implements SpotRepository {
     bool? tripodFriendly,
     String? accessNote,
     Uint8List? photoBytes,
+    bool photoIsPanorama = false,
   }) async {
     final userId = await _requireAccountId();
     if (userId == null) {
@@ -434,11 +435,12 @@ class SupabaseSpotRepository implements SpotRepository {
     final spotId = response['id'] as String;
 
     if (photoUrl != null) {
-      await _client.from('photos').insert({
+      await _insertPhoto({
         'spot_id': spotId,
         'uploader': userId,
         'image_url': photoUrl,
         'taken_at': DateTime.now().toIso8601String(),
+        if (photoIsPanorama) 'is_panorama': true,
       });
     }
 
@@ -531,7 +533,24 @@ class SupabaseSpotRepository implements SpotRepository {
       takenAt: row['taken_at'] != null
           ? DateTime.tryParse(row['taken_at'].toString())
           : null,
+      isPanorama: row['is_panorama'] as bool? ?? false,
     );
+  }
+
+  /// Inserts a photo row, retrying without `is_panorama` when the project has
+  /// not run the latest schema. A missing optional column must never break
+  /// publishing.
+  Future<void> _insertPhoto(Map<String, dynamic> row) async {
+    try {
+      await _client.from('photos').insert(row);
+    } on PostgrestException catch (error) {
+      final missingColumn =
+          error.code == 'PGRST204' || error.code == '42703';
+      if (!row.containsKey('is_panorama') || !missingColumn) rethrow;
+      await _client.from('photos').insert(
+        Map<String, dynamic>.from(row)..remove('is_panorama'),
+      );
+    }
   }
 
   static const int _maxUploadBytes = 8 * 1024 * 1024;
@@ -571,17 +590,28 @@ class SupabaseSpotRepository implements SpotRepository {
     final photos = rawPhotos
         .map((p) => Map<String, dynamic>.from(p as Map))
         .map(
-          (p) => SpotPhoto(
-            id: p['id']?.toString() ?? '',
-            url: p['image_url']?.toString() ?? '',
-            caption: p['caption'] as String?,
-            uploadedBy: p['uploader']?.toString(),
-            takenAt: p['taken_at'] != null
-                ? DateTime.tryParse(p['taken_at'].toString())
-                : null,
-          ),
+          (p) {
+            final photo = SpotPhoto(
+              id: p['id']?.toString() ?? '',
+              url: p['image_url']?.toString() ?? '',
+              caption: p['caption'] as String?,
+              uploadedBy: p['uploader']?.toString(),
+              takenAt: p['taken_at'] != null
+                  ? DateTime.tryParse(p['taken_at'].toString())
+                  : null,
+              isPanorama: p['is_panorama'] as bool? ?? false,
+            );
+            // Keep the row even when its URL is unusable: silently dropping
+            // it makes the spot look photo-less instead of showing the
+            // placeholder, which hides broken data from us.
+            if (!Validators.isSafeHttpsUrl(photo.url)) {
+              debugPrint(
+                'Unsafe photo URL on spot ${row['id']}: ${photo.url}',
+              );
+            }
+            return photo;
+          },
         )
-        .where((photo) => Validators.isSafeHttpsUrl(photo.url))
         .toList();
 
     final profile = row['profiles'] == null

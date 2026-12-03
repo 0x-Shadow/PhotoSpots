@@ -67,6 +67,8 @@ create table if not exists photos (
   taken_at timestamptz,
   created_at timestamptz default now()
 );
+-- 360° panoramas open in the look-around viewer instead of a flat gallery.
+alter table photos add column if not exists is_panorama boolean not null default false;
 
 create table if not exists saves (
   user_id uuid references profiles(id) on delete cascade,

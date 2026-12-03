@@ -12,8 +12,10 @@ import '../data/spot_repository.dart';
 import '../map/map_tile_layers.dart';
 import '../map/tile_sources.dart';
 import '../services/geocoding.dart';
+import '../services/image_dimensions.dart';
 import '../services/photo_compression.dart';
 import '../services/photo_metadata.dart';
+import '../services/photo_picker.dart';
 import '../state/app_state.dart';
 import '../state/auth_state.dart';
 import '../state/location_outcome.dart';
@@ -67,6 +69,8 @@ class _SubmitScreenState extends State<SubmitScreen> {
   bool _searchEmpty = false;
   bool _resolving = false;
   bool _mapReadyForPin = false;
+  LatLng? _pendingCenter;
+  LatLng? _suppressCenterAt;
   bool _streetFallback = false;
   bool _submitting = false;
   List<PlaceSuggestion> _suggestions = const [];
@@ -97,14 +101,12 @@ class _SubmitScreenState extends State<SubmitScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
-      // Keep the original asset until GPS is read. Some platform pickers can
-      // return a metadata-stripped preview unless full metadata is requested.
-      final picked = await ImagePicker().pickImage(
-        source: source,
-        requestFullMetadata: true,
-      );
-      if (picked == null) return;
-      final bytes = await picked.readAsBytes();
+      // Keep the original asset until GPS is read. On Android the system
+      // Photo Picker redacts EXIF GPS, so `PhotoPicker` reads the original
+      // media (ACCESS_MEDIA_LOCATION + MediaStore.setRequireOriginal); on iOS
+      // `requestFullMetadata` is honored by image_picker.
+      final bytes = await PhotoPicker.pickBytes(source);
+      if (bytes == null) return;
       final gps = PhotoMetadata.readGps(bytes);
       if (!mounted) return;
       setState(() {
@@ -118,6 +120,15 @@ class _SubmitScreenState extends State<SubmitScreen> {
           const SnackBar(
             content: Text(
               'Photo location detected — the pin uses where this photo was taken.',
+            ),
+          ),
+        );
+      } else {
+        // Never move the pin on a guess: the user places it explicitly.
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'No location in this photo — set the pin on the map.',
             ),
           ),
         );
@@ -145,16 +156,46 @@ class _SubmitScreenState extends State<SubmitScreen> {
       _usingDemoSeed = false;
       _cityManual = false;
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_mapReadyForPin) return;
-      try {
-        _mapController.move(point, 15);
-      } catch (_) {}
-    });
+    _movePin(point);
     _resolveAddress(point);
   }
 
+  /// Moves the map to [point], or records it until the map reports ready.
+  ///
+  /// The pin step may not be mounted yet when GPS arrives (a pick on step 0
+  /// builds the map afterwards), so dropping the move would leave the camera
+  /// on the demo seed even though the pin is correct.
+  void _movePin(LatLng point) {
+    if (!_mapReadyForPin) {
+      _pendingCenter = point;
+      return;
+    }
+    // The camera event caused by this move must not overwrite the photo pin.
+    _suppressCenterAt = point;
+    try {
+      _mapController.move(point, 15);
+    } catch (_) {
+      _suppressCenterAt = null;
+    }
+  }
+
+  void _onMapReady() {
+    _mapReadyForPin = true;
+    final pending = _pendingCenter;
+    if (pending == null) return;
+    _pendingCenter = null;
+    _movePin(pending);
+  }
+
   void _onCenterChanged(LatLng point) {
+    final suppressed = _suppressCenterAt;
+    if (suppressed != null) {
+      _suppressCenterAt = null;
+      if ((suppressed.latitude - point.latitude).abs() < 1e-6 &&
+          (suppressed.longitude - point.longitude).abs() < 1e-6) {
+        return;
+      }
+    }
     if ((_pinned.latitude - point.latitude).abs() < 1e-7 &&
         (_pinned.longitude - point.longitude).abs() < 1e-7) {
       return;
@@ -269,9 +310,15 @@ class _SubmitScreenState extends State<SubmitScreen> {
     try {
       // EXIF GPS was already extracted at pick time; compressForUpload strips
       // raw EXIF/XMP metadata before uploading to public storage.
-      final photoBytes = _photoBytes == null
+      final originalBytes = _photoBytes;
+      final photoBytes = originalBytes == null
           ? null
-          : await compressForUpload(_photoBytes!);
+          : await compressForUpload(originalBytes);
+      // Decide the viewer mode from the original dimensions, before the
+      // upload compression resizes it.
+      final isPanorama = isLikelyPanorama(
+        originalBytes == null ? null : readImageDimensions(originalBytes),
+      );
       await app.submitSpot(
         title: _draft.name.trim(),
         description: _draft.tip.trim().isEmpty
@@ -285,6 +332,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
         tripodFriendly: _draft.tripodFriendly,
         accessNote: _draft.accessNote.trim(),
         photoBytes: photoBytes,
+        photoIsPanorama: isPanorama,
       );
       if (!mounted) return;
       navigator.pop();
@@ -502,7 +550,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
                           );
                         } catch (_) {}
                       },
-                      onMapReady: () => _mapReadyForPin = true,
+                      onMapReady: _onMapReady,
                       onUseMyLocation: _useMyLocation,
                       onFallback: () {
                         if (!_streetFallback) {

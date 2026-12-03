@@ -21,6 +21,7 @@ import '../widgets/spot_image.dart';
 import '../widgets/spot_mini_map.dart';
 import '../widgets/state_views.dart';
 import 'author_profile_screen.dart';
+import 'photo_viewer_screen.dart';
 import 'spot_list_screen.dart';
 
 /// Spot detail: hero, honest facts, a location preview and one reachable
@@ -79,7 +80,9 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
     final saved = state.isSaved(spot.id);
     final hasFix = state.hasReferenceFix;
     final photos = spot.galleryPhotos;
-    if (_photoIndex >= photos.length) _photoIndex = 0;
+    // Clamp for this build instead of mutating state while building; the
+    // gallery may shrink when a photo is removed.
+    final photoIndex = _photoIndex >= photos.length ? 0 : _photoIndex;
 
     return Scaffold(
       body: Stack(
@@ -104,9 +107,14 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                       spot: spot,
                       photos: photos,
                       controller: _pageController,
-                      index: _photoIndex,
+                      index: photoIndex,
                       heroTag: widget.heroTag,
                       onPageChanged: (i) => setState(() => _photoIndex = i),
+                      onOpenPhoto: (i) => openPhotoViewer(
+                        context,
+                        photos: photos,
+                        initialIndex: i,
+                      ),
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
@@ -321,7 +329,7 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                                 separatorBuilder: (_, _) =>
                                     const SizedBox(width: 10),
                                 itemBuilder: (_, i) {
-                                  final selected = i == _photoIndex;
+                                  final selected = i == photoIndex;
                                   return GestureDetector(
                                     onTap: () {
                                       setState(() => _photoIndex = i);
@@ -508,6 +516,7 @@ class _HeroGallery extends StatelessWidget {
     required this.index,
     required this.heroTag,
     required this.onPageChanged,
+    required this.onOpenPhoto,
   });
 
   final Spot spot;
@@ -516,6 +525,7 @@ class _HeroGallery extends StatelessWidget {
   final int index;
   final String? heroTag;
   final ValueChanged<int> onPageChanged;
+  final ValueChanged<int> onOpenPhoto;
 
   @override
   Widget build(BuildContext context) {
@@ -530,7 +540,16 @@ class _HeroGallery extends StatelessWidget {
               itemCount: photos.length,
               onPageChanged: onPageChanged,
               itemBuilder: (_, i) {
-                final image = SpotImage(photo: photos[i], iconSize: 48);
+                final photo = photos[i];
+                final image = GestureDetector(
+                  onTap: () => onOpenPhoto(i),
+                  child: SpotImage(
+                    photo: photo,
+                    iconSize: 48,
+                    // A panorama must be seen whole, not cropped to a strip.
+                    fit: photo.isPanorama ? BoxFit.contain : BoxFit.cover,
+                  ),
+                );
                 if (i == 0 && heroTag != null) {
                   return Hero(tag: heroTag!, child: image);
                 }

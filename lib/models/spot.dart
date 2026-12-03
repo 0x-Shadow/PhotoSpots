@@ -11,6 +11,7 @@ class SpotPhoto {
     this.uploadedBy,
     this.takenAt,
     this.bytes,
+    this.isPanorama = false,
   });
 
   final String id;
@@ -21,6 +22,9 @@ class SpotPhoto {
 
   /// Local image data for photos submitted in demo mode (no storage bucket).
   final Uint8List? bytes;
+
+  /// True when the photo is an equirectangular 360° panorama.
+  final bool isPanorama;
 }
 
 /// A photo-worthy location on the map.
@@ -203,6 +207,7 @@ class Spot {
                   'caption': p.caption,
                   'uploadedBy': p.uploadedBy,
                   'takenAt': p.takenAt?.toIso8601String(),
+                  'isPanorama': p.isPanorama,
                 })
             .toList(),
       };
@@ -245,6 +250,7 @@ class Spot {
               takenAt: p['takenAt'] != null
                   ? DateTime.tryParse(p['takenAt'].toString())
                   : null,
+              isPanorama: p['isPanorama'] as bool? ?? false,
             ),
           )
           .toList(),

@@ -598,6 +598,7 @@ class AppState extends ChangeNotifier {
     bool? tripodFriendly,
     String? accessNote,
     Uint8List? photoBytes,
+    bool photoIsPanorama = false,
   }) async {
     final spot = await _repo.submitSpot(
       title: title,
@@ -610,6 +611,7 @@ class AppState extends ChangeNotifier {
       tripodFriendly: tripodFriendly,
       accessNote: accessNote,
       photoBytes: photoBytes,
+      photoIsPanorama: photoIsPanorama,
     );
 
     if (!_spots.any((s) => s.id == spot.id)) {

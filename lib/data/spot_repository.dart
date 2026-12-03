@@ -93,6 +93,7 @@ abstract class SpotRepository {
     bool? tripodFriendly,
     String? accessNote,
     Uint8List? photoBytes,
+    bool photoIsPanorama = false,
   });
 
   /// Updates mutable metadata on a spot owned by the active user.
@@ -297,6 +298,7 @@ class MockSpotRepository implements SpotRepository {
     bool? tripodFriendly,
     String? accessNote,
     Uint8List? photoBytes,
+    bool photoIsPanorama = false,
   }) async {
     final stamp = DateTime.now().millisecondsSinceEpoch;
     final spot = Spot(
@@ -323,6 +325,7 @@ class MockSpotRepository implements SpotRepository {
           uploadedBy: 'you',
           takenAt: DateTime.now(),
           bytes: photoBytes,
+          isPanorama: photoIsPanorama,
         ),
       ],
     );
