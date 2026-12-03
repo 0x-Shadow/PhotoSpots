@@ -76,6 +76,11 @@ class _MapScreenState extends State<MapScreen> {
   List<Spot> _memoResult = const [];
   int? _memoVersion;
 
+  /// Bumped whenever [_visible] actually recomputes. Local setState changes
+  /// (filter chip, debounced query, sort sheet) do not notify AppState, so
+  /// `spotsVersion` alone cannot invalidate the marker list.
+  int _visibleRevision = 0;
+
   /// Camera frames must not rebuild `Marker`s: a fresh list makes
   /// `MarkerLayer.didUpdateWidget` drop its projected-key cache and re-sort
   /// hundreds of pins. The key below changes only on a meaningful state change.
@@ -406,6 +411,9 @@ class _MapScreenState extends State<MapScreen> {
         list.sort((a, b) => b.saveCount.compareTo(a.saveCount));
     }
 
+    // Any real pipeline recompute makes the previously built markers stale,
+    // even when the mutation came from local setState rather than AppState.
+    _visibleRevision++;
     _memoVersion = state.spotsVersion;
     _memoFilter = _filterCategoryId;
     _memoQuery = _query;
@@ -939,10 +947,13 @@ class _MapScreenState extends State<MapScreen> {
     required List<_SpotCluster> clusters,
   }) {
     final bounds = _bufferedBounds;
-    // A coarse zoom bucket avoids rebuilding on sub-threshold camera settles.
+    // A coarse zoom bucket avoids rebuilding on sub-threshold camera settles,
+    // but the 12.2 clustering switch must be exact.
     final key = [
       state.spotsVersion,
+      _visibleRevision,
       (_zoom * 2).round(),
+      _zoom >= 12.2,
       _showPhotoPins,
       _selectedId,
       bounds?.north.toStringAsFixed(6),
