@@ -111,11 +111,14 @@ rationals.
    `MediaStore.setRequireOriginal`. Granting the permission by hand did not
    change the result. Fix must obtain unredacted bytes (or surface the
    inability to do so) rather than trusting `requestFullMetadata`.
-2. **`lib/screens/submit_screen.dart:113` — GPS badge unreachable.** `setState`
-   sets `_step = 1` in the same pick callback, so step 0 (the only place the
-   "GPS detected" badge is rendered, `submit_screen.dart:621-654`) is skipped
-   immediately after a successful pick. Observed on device: picker "Done" →
-   Pin & Details, no step-0 badge.
+2. **`lib/screens/submit_screen.dart:113` — GPS badge not shown right after a
+   pick (observation, not a confirmed defect).** `setState` sets `_step = 1` in
+   the same pick callback, so step 0 (where the "GPS detected" badge renders,
+   `submit_screen.dart:621-654`) is skipped immediately after a successful pick.
+   The badge *is* reachable — Back (`submit_screen.dart:310-312`) and the
+   "Change" button (`submit_screen.dart:493`) both return to step 0 — but in
+   this reproduction it never rendered at all, because GPS never reached the
+   app (defect 1). Whether skipping step 0 is desirable UX is a Task 3 call.
 3. **`lib/screens/submit_screen.dart:115-124` — no explicit no-GPS feedback.**
    The SnackBar is only shown when `gps != null`; when `gps == null` the user
    gets no snackbar and no "set the pin manually" message, only the small
