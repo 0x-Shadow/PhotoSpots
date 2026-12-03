@@ -1,10 +1,8 @@
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:photospot/data/spot_repository.dart';
 import 'package:photospot/screens/submit_screen.dart';
-import 'package:photospot/services/photo_picker.dart';
 import 'package:photospot/state/app_state.dart';
 import 'package:photospot/theme/app_theme.dart';
 import 'package:photospot/widgets/spot_details_form.dart';
