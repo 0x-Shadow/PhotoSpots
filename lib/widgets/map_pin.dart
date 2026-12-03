@@ -264,39 +264,42 @@ class _PulsingLocationDotState extends State<PulsingLocationDot>
   @override
   Widget build(BuildContext context) {
     final size = widget.size;
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) {
-              final t = _controller.value;
-              return Container(
-                width: size * (0.55 + 0.45 * t),
-                height: size * (0.55 + 0.45 * t),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.accent.withValues(alpha: 0.26 * (1 - t)),
-                ),
-              );
-            },
-          ),
-          Container(
-            width: size * 0.52,
-            height: size * 0.52,
-            decoration: BoxDecoration(
-              color: AppColors.accent,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2.5),
-              boxShadow: const [
-                BoxShadow(color: Color(0x66000000), blurRadius: 8),
-              ],
+    // The halo ticks every frame; without a boundary it repaints the whole map.
+    return RepaintBoundary(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) {
+                final t = _controller.value;
+                return Container(
+                  width: size * (0.55 + 0.45 * t),
+                  height: size * (0.55 + 0.45 * t),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.accent.withValues(alpha: 0.26 * (1 - t)),
+                  ),
+                );
+              },
             ),
-          ),
-        ],
+            Container(
+              width: size * 0.52,
+              height: size * 0.52,
+              decoration: BoxDecoration(
+                color: AppColors.accent,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2.5),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x66000000), blurRadius: 8),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

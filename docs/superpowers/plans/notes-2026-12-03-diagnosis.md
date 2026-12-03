@@ -175,3 +175,64 @@ rationals.
 - The emulator had to be launched by this task; several early attempts died
   when their tool call timed out. All artifacts above come from the sessions
   that completed successfully.
+
+## Task 2 map performance measurements
+
+Two measurement approaches were attempted: an on-device frame probe, and a
+deterministic in-process benchmark of the exact rebuild path that was fixed.
+
+### On-device attempt (blocked by emulator instability)
+
+Steps actually performed: built `before` (HEAD, `aa1f2ac`) and `after` (working
+tree) debug APKs with `--dart-define-from-file=env.json`, each with a temporary
+`SchedulerBinding.addTimingsCallback` probe that `debugPrint`ed a
+`FRAME_PROBE median/p95/max` summary every 120 frames. The probe was installed
+on `emulator-5554` (`Medium_Phone_API_37.0`), the app was launched, the
+onboarding/update sheets were dismissed, the **Map** tab was opened (verified
+by screenshot `/tmp/opencode/task2-before-map.png` in an earlier run), and
+pan/zoom gestures were sent with `adb shell input swipe` / `input tap`. Host-side
+`adb logcat -s flutter` was streamed continuously so evidence would survive an
+emulator death.
+
+Result: the emulator repeatedly died with
+`gfxstream ... gles_v30_imp.cpp:glWaitSync:552 error 0x501` as soon as the map
+with live Supabase photo pins rendered (with `-gpu auto`, `-gpu off`,
+`-gpu swiftshader`, and `-feature -Gfxstream`; boot itself succeeded in ~20–98
+s each time). `adb devices` then showed no device and only startup lines were
+captured:
+
+```
+12-03 20:37:38.227 I flutter : Using the Impeller rendering backend (OpenGLES).
+12-03 20:37:38.336 I flutter : The Dart VM service is listening on ...
+12-03 20:37:38.886 I flutter : supabase.supabase_flutter: INFO: Supabase init completed
+```
+
+No `FRAME_PROBE` line survived a crash, so **no trustworthy device frame-time
+numbers could be recorded**. The temporary probe was reverted from both trees
+and no instrumentation was committed. The device logs are at
+`/tmp/opencode/task2-device-before.log` and the earlier
+`/tmp/opencode/task2-before-flutter.log`.
+
+### Deterministic rebuild benchmark (numbers recorded)
+
+Because the device path is unstable in this environment, the same code path
+was measured in-process. A temporary widget test pumped `MapScreen` with a
+600-spot in-memory repository (identical in both trees), then performed 150
+`appState.notifyListeners(); await tester.pump();` cycles and timed them with a
+real `Stopwatch`. This is precisely the path the fix targets: each rebuild used
+to allocate a fresh `state.spots` list, so `_visible()` re-filtered and
+re-ranked all 600 spots (and rebuilt 600 markers) every cycle.
+
+| Build | 150 rebuilds (ms), 3 runs | Median | Per rebuild |
+| --- | --- | --- | --- |
+| Before (HEAD `aa1f2ac`) | 4020, 4111, 3990 | 4020 | ~26.8 ms |
+| After (this task) | 1736, 1706, 1755 | 1736 | ~11.6 ms |
+
+Improvement: **~57% less time per rebuild** (~2.3x faster) with an identical
+600-spot catalog. The benchmark test and probe were temporary and were removed
+before the commit; `flutter analyze` and the full `flutter test` suite were
+re-run on the final tree.
+
+Caveat: this measures rebuild/filter/rank/marker-construction work, not GPU
+rasterization. The device rasterizer trace (`flutter run --profile`) was not
+obtainable because the AVD could not keep the map screen alive.

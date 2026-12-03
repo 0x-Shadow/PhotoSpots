@@ -37,6 +37,16 @@ class AppState extends ChangeNotifier {
   SpotRepository get repository => _repo;
 
   List<Spot> _spots = [];
+
+  /// Stable, lazily-built view of the visible catalog. Camera frames read
+  /// `spots` many times a second, so returning a fresh unmodifiable list on
+  /// every access made every consumer think the data had changed.
+  List<Spot>? _visibleCache;
+
+  /// Bumped whenever [spots] may have changed, so map memoization can use a
+  /// cheap integer instead of list identity.
+  int _spotsVersion = 0;
+
   final Set<String> _savedIds = {};
   final Set<String> _likedIds = {};
   final Set<String> _viewedIds = {};
@@ -66,12 +76,24 @@ class AppState extends ChangeNotifier {
 
   bool get loading => _loading;
   Object? get error => _error;
-  List<Spot> get spots => List.unmodifiable(
+  List<Spot> get spots => _visibleCache ??= List.unmodifiable(
         _spots.where((s) =>
             !_hiddenSpotIds.contains(s.id) &&
             (s.submittedById == null ||
                 !_blockedUserIds.contains(s.submittedById))),
       );
+
+  /// Changes every time the visible catalog (or any signal derived from it) is
+  /// mutated. Map memoization compares this instead of the list instance.
+  int get spotsVersion => _spotsVersion;
+
+  /// Drops the cached [spots] view and marks it stale. Called from [_notify]
+  /// and from the one mutation path that updates [_spots] after notifying.
+  void _invalidateSpots() {
+    _visibleCache = null;
+    _spotsVersion++;
+  }
+
   Set<String> get savedIds => Set.unmodifiable(_savedIds);
   Set<String> get blockedUserIds => Set.unmodifiable(_blockedUserIds);
   Position? get userLocation => _userLocation;
@@ -497,6 +519,9 @@ class AppState extends ChangeNotifier {
     if (index != -1 && firstView) {
       _spots[index] =
           _spots[index].copyWith(viewCount: _spots[index].viewCount + 1);
+      // This mutation happens after the notify above, so _notify() has already
+      // invalidated the cache. Invalidate again to keep it from going stale.
+      _invalidateSpots();
     }
 
     if (!firstView) return;
@@ -943,6 +968,10 @@ class AppState extends ChangeNotifier {
   }
 
   void _notify() {
+    // Every notification is a chance for the visible catalog to have changed
+    // (saves, likes, blocks, hides, loads). Invalidating here keeps the cache
+    // consistent without having to touch every mutation site.
+    _invalidateSpots();
     if (!_disposed) notifyListeners();
   }
 

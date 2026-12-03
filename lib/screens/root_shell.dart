@@ -228,7 +228,8 @@ class _WarmPageGlowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _WarmPageGlowPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _WarmPageGlowPainter oldDelegate) =>
+      oldDelegate.progress != progress;
 }
 
 /// v1.0.11-style nav bar with a frosted-glass material.
@@ -262,7 +263,7 @@ class _NavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRect(
       child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        filter: ui.ImageFilter.blur(sigmaX: 8, sigmaY: 8),
         child: Container(
           decoration: BoxDecoration(
             // Frosted glass over the page; hairline top edge like v1.0.11.

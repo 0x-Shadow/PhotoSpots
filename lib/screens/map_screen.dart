@@ -41,6 +41,10 @@ class _MapScreenState extends State<MapScreen> {
   final _mapController = MapController();
   final _searchController = TextEditingController();
 
+  /// Typing filters the whole catalog, so coalesce keystrokes instead of
+  /// re-filtering + re-ranking on every character.
+  Timer? _searchDebounce;
+
   String? _selectedId;
 
   /// Category id from [spotFilters]; null means every category.
@@ -64,13 +68,22 @@ class _MapScreenState extends State<MapScreen> {
 
   /// Memoized filtered+sorted list so pan/zoom frames never recompute Haversine
   /// distances over the entire catalog.
-  List<Spot>? _memoSpots;
   String? _memoFilter;
   String? _memoQuery;
   _MapSort? _memoSort;
   LatLng? _memoOrigin;
   bool? _memoPersonalize;
   List<Spot> _memoResult = const [];
+  int? _memoVersion;
+
+  /// Camera frames must not rebuild `Marker`s: a fresh list makes
+  /// `MarkerLayer.didUpdateWidget` drop its projected-key cache and re-sort
+  /// hundreds of pins. The key below changes only on a meaningful state change.
+  List<Marker>? _memoMarkers;
+  String? _memoMarkersKey;
+
+  /// At most this many pins render an image; the rest stay cheap glyph pins.
+  static const int _photoPinCap = 60;
 
   /// The basemap actually rendered: the preferred style unless the probe
   /// found it unusable and the session fell back.
@@ -345,6 +358,7 @@ class _MapScreenState extends State<MapScreen> {
   @override
   void dispose() {
     _cameraThrottle?.cancel();
+    _searchDebounce?.cancel();
     MapScreen.focusRequest.removeListener(_onFocusRequested);
     _searchController.dispose();
     _mapController.dispose();
@@ -355,7 +369,7 @@ class _MapScreenState extends State<MapScreen> {
     final rawSpots = state.spots;
     final origin = state.referenceLocation;
     final personalize = state.personalizeFeed;
-    if (identical(_memoSpots, rawSpots) &&
+    if (_memoVersion == state.spotsVersion &&
         _memoFilter == _filterCategoryId &&
         _memoQuery == _query &&
         _memoSort == _sort &&
@@ -392,7 +406,7 @@ class _MapScreenState extends State<MapScreen> {
         list.sort((a, b) => b.saveCount.compareTo(a.saveCount));
     }
 
-    _memoSpots = rawSpots;
+    _memoVersion = state.spotsVersion;
     _memoFilter = _filterCategoryId;
     _memoQuery = _query;
     _memoSort = _sort;
@@ -567,41 +581,12 @@ class _MapScreenState extends State<MapScreen> {
               ),
               RepaintBoundary(
                 child: MarkerLayer(
-                  markers: [
-                    if (state.userLocation != null)
-                      Marker(
-                        point: origin,
-                        width: 34,
-                        height: 34,
-                        child: const PulsingLocationDot(),
-                      ),
-                    for (final cluster in grouped.clusters)
-                      Marker(
-                        point: cluster.center,
-                        width: 44,
-                        height: 44,
-                        child: GestureDetector(
-                          onTap: () => _fitSpots(cluster.spots),
-                          child: SpotClusterPin(count: cluster.spots.length),
-                        ),
-                      ),
-                    // Unselected pins first, then the selected one, so the active
-                    // pin is never buried under a neighbour.
-                    for (final spot in grouped.singles)
-                      if (spot.id != _selectedId)
-                        _spotMarker(
-                          spot: spot,
-                          selected: false,
-                          showPhoto: settings.mapPhotoPins && _showPhotoPins,
-                        ),
-                    for (final spot in grouped.singles)
-                      if (spot.id == _selectedId)
-                        _spotMarker(
-                          spot: spot,
-                          selected: true,
-                          showPhoto: settings.mapPhotoPins,
-                        ),
-                  ],
+                  markers: _markers(
+                    state: state,
+                    settings: settings,
+                    singles: grouped.singles,
+                    clusters: grouped.clusters,
+                  ),
                 ),
               ),
               MapAttribution(style: _activeStyle),
@@ -622,7 +607,15 @@ class _MapScreenState extends State<MapScreen> {
                   Expanded(
                     child: TextField(
                       controller: _searchController,
-                      onChanged: (value) => setState(() => _query = value),
+                      onChanged: (value) {
+                        _searchDebounce?.cancel();
+                        _searchDebounce = Timer(
+                          const Duration(milliseconds: 200),
+                          () {
+                            if (mounted) setState(() => _query = value);
+                          },
+                        );
+                      },
                       style: const TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 14.5,
@@ -645,6 +638,7 @@ class _MapScreenState extends State<MapScreen> {
                             : IconButton(
                                 tooltip: 'Clear search',
                                 onPressed: () {
+                                  _searchDebounce?.cancel();
                                   _searchController.clear();
                                   setState(() => _query = '');
                                   FocusManager.instance.primaryFocus?.unfocus();
@@ -769,10 +763,8 @@ class _MapScreenState extends State<MapScreen> {
                             filter.categoryId == null || active
                                 ? null
                                 : filter.categoryId;
-                        if (_selectedId != null &&
-                            !_visible(state).any((s) => s.id == _selectedId)) {
-                          _selectedId = null;
-                        }
+                        // No _visible() here: a chip tap already rebuilds and
+                        // the selected card disappears via _selectedIn().
                       }),
                       child: AnimatedContainer(
                         duration: AppMotion.instant,
@@ -935,6 +927,92 @@ class _MapScreenState extends State<MapScreen> {
         ),
       ],
     );
+  }
+
+  /// Builds the marker list once per meaningful state change. Camera frames
+  /// only change [_latestCamera] (throttled by [_cameraThrottle]), so they reuse
+  /// the exact same list instance and `MarkerLayer` keeps its projection cache.
+  List<Marker> _markers({
+    required AppState state,
+    required SettingsState settings,
+    required List<Spot> singles,
+    required List<_SpotCluster> clusters,
+  }) {
+    final bounds = _bufferedBounds;
+    // A coarse zoom bucket avoids rebuilding on sub-threshold camera settles.
+    final key = [
+      state.spotsVersion,
+      (_zoom * 2).round(),
+      _showPhotoPins,
+      _selectedId,
+      bounds?.north.toStringAsFixed(6),
+      bounds?.south.toStringAsFixed(6),
+      bounds?.east.toStringAsFixed(6),
+      bounds?.west.toStringAsFixed(6),
+      settings.mapPhotoPins,
+      settings.clusterMapPins,
+      state.userLocation != null,
+      _photoPinCap,
+    ].join('|');
+    final cached = _memoMarkers;
+    if (cached != null && key == _memoMarkersKey) return cached;
+
+    final showPhoto = settings.mapPhotoPins && _showPhotoPins;
+    final photoIds = <String>{};
+    if (showPhoto && singles.length > _photoPinCap) {
+      // Hundreds of network images decoded in one frame is the single biggest
+      // source of map jank. Keep the nearest pins as photos; the rest get the
+      // cheap glyph pin and still participate in tap/selection.
+      const distance = Distance();
+      final center = bounds?.center ?? state.referenceLocation;
+      final nearest = [...singles]..sort((a, b) => distance
+          .as(LengthUnit.Kilometer, center, a.location)
+          .compareTo(distance.as(LengthUnit.Kilometer, center, b.location)));
+      photoIds.addAll(
+        nearest.take(_photoPinCap).map((spot) => spot.id),
+      );
+    }
+
+    final markers = <Marker>[
+      if (state.userLocation != null)
+        Marker(
+          point: state.referenceLocation,
+          width: 34,
+          height: 34,
+          child: const PulsingLocationDot(),
+        ),
+      for (final cluster in clusters)
+        Marker(
+          point: cluster.center,
+          width: 44,
+          height: 44,
+          child: GestureDetector(
+            onTap: () => _fitSpots(cluster.spots),
+            child: SpotClusterPin(count: cluster.spots.length),
+          ),
+        ),
+      // Unselected pins first, then the selected one, so the active pin is
+      // never buried under a neighbour.
+      for (final spot in singles)
+        if (spot.id != _selectedId)
+          _spotMarker(
+            spot: spot,
+            selected: false,
+            showPhoto: showPhoto &&
+                (photoIds.isEmpty || photoIds.contains(spot.id)),
+          ),
+      for (final spot in singles)
+        if (spot.id == _selectedId)
+          _spotMarker(
+            spot: spot,
+            selected: true,
+            showPhoto: settings.mapPhotoPins,
+          ),
+    ];
+
+    _memoMarkers = markers;
+    _memoMarkersKey = key;
+    return markers;
   }
 
   Marker _spotMarker({
