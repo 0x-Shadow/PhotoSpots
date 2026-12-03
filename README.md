@@ -84,7 +84,27 @@ flutter analyze
 
 ## Connect a real community backend
 
-PhotoSpot uses Supabase only when both build-time values are present:
+PhotoSpot uses Supabase only when both build-time values are present. For local
+development, keep them in an `env.json` file at the repository root:
+
+```json
+{
+  "SUPABASE_URL": "https://YOUR-PROJECT.supabase.co",
+  "SUPABASE_ANON_KEY": "YOUR-PUBLISHABLE-ANON-KEY"
+}
+```
+
+`env.json` is git-ignored: it holds a local key and must never be committed or
+shared. Pass the file to Flutter instead of pasting values into a shell:
+
+```bash
+flutter run --dart-define-from-file=env.json
+flutter build apk --debug --dart-define-from-file=env.json
+flutter build apk --release --dart-define-from-file=env.json
+```
+
+The same values can be supplied directly with `--dart-define` flags if you
+prefer not to keep a file on disk:
 
 ```bash
 flutter run \
@@ -128,14 +148,13 @@ the next free patch version, builds an APK, creates a GitHub Release, and
 attaches `photospot-<version>.apk`.
 
 For a local signed release, configure an ignored `android/key.properties` that
-points at your long-lived Android signing key, then run:
+points at your long-lived Android signing key, put the backend values in the
+ignored `env.json` described above, then run:
 
 ```bash
-flutter build apk --release \
+flutter build apk --release --dart-define-from-file=env.json \
   --dart-define=APP_VERSION=1.0.16 \
-  --dart-define=ENABLE_SELF_UPDATE=true \
-  --dart-define=SUPABASE_URL=https://YOUR-PROJECT.supabase.co \
-  --dart-define=SUPABASE_ANON_KEY=YOUR-PUBLISHABLE-ANON-KEY
+  --dart-define=ENABLE_SELF_UPDATE=true
 ```
 
 The APK is written to `build/app/outputs/flutter-apk/app-release.apk`.
@@ -145,6 +164,10 @@ For GitHub Actions, configure these repository secrets:
 - `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
   `ANDROID_KEY_PASSWORD`
 - `SUPABASE_URL`, `SUPABASE_ANON_KEY`
+
+The release workflow fails the build if `SUPABASE_URL` or `SUPABASE_ANON_KEY` is
+missing: it must never publish a demo-mode APK that cannot share real community
+data.
 
 The release channel must stay publicly readable for in-app update checks.
 Every push to `main` also runs [`.github/workflows/ci.yml`](.github/workflows/ci.yml)

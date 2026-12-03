@@ -105,7 +105,8 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
         run: |
           if [[ -z "$SUPABASE_URL" || -z "$SUPABASE_ANON_KEY" ]]; then
-            echo "::warning::SUPABASE_URL / SUPABASE_ANON_KEY are not set; this build ships in demo mode (uploads are not shared)."
+            echo "::error::SUPABASE_URL / SUPABASE_ANON_KEY are not set; refusing to ship a demo-mode APK without a real backend."
+            exit 1
           fi
           flutter pub get
           flutter build apk --release \
