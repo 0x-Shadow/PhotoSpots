@@ -50,3 +50,9 @@ app.*.map.json
 
 # Local agent tooling
 .freebuff/
+
+# SDD workspace (per-plan ledger, briefs, reports)
+.superpowers/
+
+# Local backend keys used with --dart-define-from-file
+env.json
