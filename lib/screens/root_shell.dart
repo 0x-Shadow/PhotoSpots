@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/physics.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
@@ -33,11 +32,6 @@ class RootShell extends StatefulWidget {
   @override
   State<RootShell> createState() => _RootShellState();
 }
-
-/// The bar has five slots but only four screens; Add is the middle slot.
-int _screenIndexForSlot(int slot) => slot > 2 ? slot - 1 : slot;
-
-int _slotForScreenIndex(int index) => index >= 2 ? index + 1 : index;
 
 class _RootShellState extends State<RootShell> with TickerProviderStateMixin {
   /// Screen index (0–3); the Add slot sits between Map and Saved in the bar.
@@ -89,14 +83,8 @@ class _RootShellState extends State<RootShell> with TickerProviderStateMixin {
     Navigator.of(context).push(AppMotion.slideUpModal(const SubmitScreen()));
   }
 
-  /// Handles a bar slot: Add opens the flow, the other slots switch tabs and
-  /// replay a short fade + lift plus a warm ambient light bloom.
-  void _selectSlot(int slot) {
-    if (slot == 2) {
-      _openSubmit();
-      return;
-    }
-    final index = _screenIndexForSlot(slot);
+  /// Switches tab and replays a short fade + lift plus a warm ambient bloom.
+  void _selectSlot(int index) {
     if (index == _index) return;
     setState(() {
       _index = index;
@@ -164,8 +152,8 @@ class _RootShellState extends State<RootShell> with TickerProviderStateMixin {
             body: Row(
               children: [
                 _SideRail(
-                  selectedSlot: _slotForScreenIndex(_index),
-                  onSlotSelected: _selectSlot,
+                  selectedIndex: _index,
+                  onSelected: _selectSlot,
                   onAdd: _openSubmit,
                 ),
                 const VerticalDivider(width: 1, color: AppColors.hairline),
@@ -200,9 +188,13 @@ class _RootShellState extends State<RootShell> with TickerProviderStateMixin {
             ],
           ),
           bottomNavigationBar: _NavBar(
-            selectedSlot: _slotForScreenIndex(_index),
-            onSlotSelected: _selectSlot,
+            selectedIndex: _index,
+            onSelected: _selectSlot,
           ),
+          floatingActionButton: (_index == 0 || _index == 1)
+              ? _SubmitFab(onTap: _openSubmit)
+              : null,
+          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
         );
       },
     );
@@ -239,17 +231,18 @@ class _WarmPageGlowPainter extends CustomPainter {
   bool shouldRepaint(covariant _WarmPageGlowPainter oldDelegate) => true;
 }
 
-/// Floating rounded, genuinely blurred glass navigation bar.
-class _NavBar extends StatefulWidget {
-  const _NavBar({required this.selectedSlot, required this.onSlotSelected});
+/// v1.0.11-style nav bar with a frosted-glass material.
+///
+/// Four tabs; the add action is a separate FAB, not a bar slot.
+class _NavBar extends StatelessWidget {
+  const _NavBar({required this.selectedIndex, required this.onSelected});
 
-  final int selectedSlot;
-  final ValueChanged<int> onSlotSelected;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
 
-  static const _items = <({IconData icon, IconData active, String label})?>[
+  static const _items = <({IconData icon, IconData active, String label})>[
     (icon: Icons.home_outlined, active: Icons.home_rounded, label: 'Home'),
     (icon: Icons.map_outlined, active: Icons.map_rounded, label: 'Map'),
-    null,
     (
       icon: Icons.bookmark_outline_rounded,
       active: Icons.bookmark_rounded,
@@ -262,288 +255,43 @@ class _NavBar extends StatefulWidget {
     ),
   ];
 
-  /// Pill height floating above the bottom safe area.
-  static const double barHeight = 66;
-
-  @override
-  State<_NavBar> createState() => _NavBarState();
-}
-
-class _NavBarState extends State<_NavBar> with SingleTickerProviderStateMixin {
-  late final AnimationController _springController;
-  late Animation<double> _slotAnimation;
-  int _tappedSlot = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    _tappedSlot = widget.selectedSlot;
-    _springController = AnimationController.unbounded(vsync: this);
-    _slotAnimation = Tween<double>(
-      begin: widget.selectedSlot.toDouble(),
-      end: widget.selectedSlot.toDouble(),
-    ).animate(_springController);
-    _springController.value = widget.selectedSlot.toDouble();
-  }
-
-  void _animateToSlot(int slot) {
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _springController.value = slot.toDouble();
-      return;
-    }
-    final from = _slotAnimation.value;
-    final to = slot.toDouble();
-    _tappedSlot = slot;
-    _slotAnimation = Tween<double>(
-      begin: from,
-      end: to,
-    ).animate(_springController);
-    final simulation = SpringSimulation(
-      const SpringDescription(mass: 1.0, stiffness: 210.0, damping: 17.0),
-      _springController.value,
-      to,
-      0,
-    );
-    _springController.animateWith(simulation);
-  }
-
-  @override
-  void didUpdateWidget(covariant _NavBar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.selectedSlot != widget.selectedSlot) {
-      _animateToSlot(widget.selectedSlot);
-    }
-  }
-
-  @override
-  void dispose() {
-    _springController.dispose();
-    super.dispose();
-  }
-
-  void _handleSlot(int slot) {
-    _animateToSlot(slot);
-    widget.onSlotSelected(slot);
-  }
+  /// v1.0.11 bar height.
+  static const double barHeight = 62;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(18, 0, 18, 12),
-      child: SizedBox(
-        height: _NavBar.barHeight,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fill(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(_NavBar.barHeight / 2),
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      painter: _GlassBarPainter(
-                        slotAnimation: _slotAnimation,
-                        springValue: _springController,
-                        tappedSlot: _tappedSlot,
-                        slotCount: _NavBar._items.length,
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+        child: Container(
+          decoration: BoxDecoration(
+            // Frosted glass over the page; hairline top edge like v1.0.11.
+            color: AppColors.background.withValues(alpha: 0.72),
+            border: Border(top: BorderSide(color: AppColors.hairline)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: barHeight,
+              child: Row(
+                children: [
+                  for (var i = 0; i < _items.length; i++)
+                    Expanded(
+                      child: _NavItem(
+                        icon: _items[i].icon,
+                        activeIcon: _items[i].active,
+                        label: _items[i].label,
+                        selected: selectedIndex == i,
+                        onTap: () => onSelected(i),
                       ),
                     ),
-                  ),
-                ),
+                ],
               ),
             ),
-            Row(
-              children: [
-                for (var i = 0; i < _NavBar._items.length; i++)
-                  Expanded(
-                    child: _NavBar._items[i] == null
-                        ? _AddAction(onTap: () => _handleSlot(2))
-                        : _NavItem(
-                            icon: _NavBar._items[i]!.icon,
-                            activeIcon: _NavBar._items[i]!.active,
-                            label: _NavBar._items[i]!.label,
-                            selected: widget.selectedSlot == i,
-                            onTap: () => _handleSlot(i),
-                          ),
-                  ),
-              ],
-            ),
-          ],
+          ),
         ),
       ),
     );
-  }
-}
-
-class _GlassBarPainter extends CustomPainter {
-  _GlassBarPainter({
-    required this.slotAnimation,
-    required this.springValue,
-    required this.tappedSlot,
-    required this.slotCount,
-  }) : super(repaint: slotAnimation);
-
-  final Animation<double> slotAnimation;
-  final AnimationController springValue;
-  final int tappedSlot;
-  final int slotCount;
-
-  static const _liquidTop = Color(0xFFA9E4FF);
-  static const _liquidMid = Color(0xFF57B6FF);
-  static const _liquidDeep = Color(0xFF2D6CFF);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final width = size.width;
-    final height = size.height;
-    final slotWidth = width / slotCount;
-    final rect = Offset.zero & size;
-    final rrect = RRect.fromRectAndRadius(rect, const Radius.circular(31));
-
-    // 1. Floating shadow gives the material a clear edge above the content.
-    final shadowPaint = Paint()
-      ..color = const Color(0x99000000)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
-    canvas.save();
-    canvas.translate(0, 7);
-    canvas.drawRRect(rrect, shadowPaint);
-    canvas.restore();
-
-    // 2. A translucent layer over a real BackdropFilter creates the frosted
-    // glass instead of imitating blur with a solid painted background.
-    final glassPaint = Paint()
-      ..shader = ui.Gradient.linear(Offset(0, 0), Offset(0, height), const [
-        Color(0xB81E2330),
-        Color(0xA0101119),
-      ]);
-    canvas.drawRRect(rrect, glassPaint);
-
-    // Subtle top sheen
-    final sheenPaint = Paint()
-      ..shader = ui.Gradient.linear(Offset(0, 0), Offset(0, height * 0.65), [
-        Colors.white.withValues(alpha: 0.07),
-        Colors.white.withValues(alpha: 0.0),
-      ]);
-    canvas.drawRRect(rrect, sheenPaint);
-
-    // 3. Cool liquid light follows the selected destination.
-    final activeX = (slotAnimation.value + 0.5) * slotWidth;
-    final centerY = height / 2;
-    final pulseT = springValue.value.clamp(0.0, 1.0);
-    final pulseBoost = (1.0 - pulseT) * 0.22;
-
-    canvas.save();
-    canvas.clipRRect(rrect);
-    final glowPaint = Paint()
-      ..shader = ui.Gradient.radial(
-        Offset(activeX, centerY + 2),
-        slotWidth * 0.78,
-        [
-          _liquidTop.withValues(alpha: 0.28 + pulseBoost),
-          _liquidMid.withValues(alpha: 0.12 + pulseBoost * 0.5),
-          _liquidDeep.withValues(alpha: 0.0),
-        ],
-        [0.0, 0.45, 1.0],
-      );
-
-    // The add control stays quietly discoverable without competing with the
-    // selected-tab indicator.
-    final addCenterX = 2.5 * slotWidth;
-    final addGlowPaint = Paint()
-      ..shader = ui.Gradient.radial(
-        Offset(addCenterX, centerY),
-        slotWidth * 0.65,
-        [
-          _liquidMid.withValues(alpha: 0.16),
-          _liquidDeep.withValues(alpha: 0.0),
-        ],
-        [0.0, 1.0],
-      );
-
-    canvas.drawCircle(
-      Offset(activeX, centerY + 2),
-      slotWidth * 0.78,
-      glowPaint,
-    );
-    canvas.drawCircle(
-      Offset(addCenterX, centerY),
-      slotWidth * 0.65,
-      addGlowPaint,
-    );
-
-    // Expanding liquid tap ripple.
-    if (pulseT > 0 && pulseT < 1) {
-      final tappedX = (tappedSlot + 0.5) * slotWidth;
-      final rippleRadius = 8.0 + pulseT * (slotWidth * 0.65);
-      final ripplePaint = Paint()
-        ..style = PaintingStyle.fill
-        ..color = _liquidTop.withValues(alpha: (1.0 - pulseT) * 0.2);
-      canvas.drawCircle(Offset(tappedX, centerY), rippleRadius, ripplePaint);
-    }
-    canvas.restore();
-
-    // 4. Active tab capsule with a softly refracted rim.
-    final capsuleLeft = slotAnimation.value * slotWidth + 5.0;
-    final capsuleRect = Rect.fromLTWH(
-      capsuleLeft,
-      5.0,
-      slotWidth - 10.0,
-      height - 10.0,
-    );
-    final capsuleRRect = RRect.fromRectAndRadius(
-      capsuleRect,
-      const Radius.circular(26),
-    );
-
-    final capsuleFill = Paint()..color = _liquidTop.withValues(alpha: 0.10);
-    canvas.drawRRect(capsuleRRect, capsuleFill);
-
-    final rimGlowPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.2
-      ..color = _liquidMid.withValues(alpha: 0.24)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
-    canvas.drawRRect(capsuleRRect, rimGlowPaint);
-
-    final rimPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.35
-      ..shader = ui.Gradient.linear(
-        Offset(capsuleLeft, 0),
-        Offset(capsuleLeft + capsuleRect.width, 0),
-        [
-          _liquidTop.withValues(alpha: 0.05),
-          _liquidTop.withValues(alpha: 0.78),
-          _liquidMid.withValues(alpha: 0.9),
-          _liquidTop.withValues(alpha: 0.05),
-        ],
-        [0.0, 0.28, 0.72, 1.0],
-      );
-    canvas.drawRRect(capsuleRRect, rimPaint);
-
-    // 5. Outer glass border (bright specular highlight at top fading down)
-    final borderPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.25
-      ..shader = ui.Gradient.linear(
-        Offset(0, 0),
-        Offset(0, height),
-        [
-          Colors.white.withValues(alpha: 0.48),
-          Colors.white.withValues(alpha: 0.14),
-          Colors.white.withValues(alpha: 0.07),
-        ],
-        [0.0, 0.5, 1.0],
-      );
-    canvas.drawRRect(rrect.deflate(0.6), borderPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _GlassBarPainter oldDelegate) {
-    return oldDelegate.tappedSlot != tappedSlot ||
-        oldDelegate.slotAnimation != slotAnimation ||
-        oldDelegate.springValue != springValue;
   }
 }
 
@@ -564,8 +312,8 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final color = selected ? const Color(0xFFA9E4FF) : AppColors.textSecondary;
+    // v1.0.11 colours: textPrimary when selected, textFaint otherwise.
+    final color = selected ? AppColors.textPrimary : AppColors.textFaint;
     return Semantics(
       button: true,
       selected: selected,
@@ -574,52 +322,21 @@ class _NavItem extends StatelessWidget {
         onTap: onTap,
         child: SizedBox(
           height: _NavBar.barHeight,
-          child: TweenAnimationBuilder<double>(
-            tween: Tween<double>(begin: 0, end: selected ? 1 : 0),
-            duration: reduceMotion
-                ? Duration.zero
-                : const Duration(milliseconds: 260),
-            curve: Curves.easeOutBack,
-            builder: (context, t, _) {
-              final scale = 1.0 + 0.12 * math.sin(t * math.pi);
-              return Transform.scale(
-                scale: reduceMotion ? 1.0 : scale,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      selected ? activeIcon : icon,
-                      color: color,
-                      size: 21.5,
-                      shadows: selected && !reduceMotion
-                          ? [
-                              Shadow(
-                                color: const Color(0xFF57B6FF)
-                                    .withValues(alpha: 0.65 * t),
-                                blurRadius: 9,
-                              ),
-                            ]
-                          : null,
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      label,
-                      maxLines: 1,
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        color: color,
-                        fontSize: 10,
-                        height: 1.1,
-                        letterSpacing: 0.1,
-                        fontWeight: selected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                      ),
-                    ),
-                  ],
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(selected ? activeIcon : icon, color: color, size: 23),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 10.5,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  fontFamily: 'Inter',
                 ),
-              );
-            },
+              ),
+            ],
           ),
         ),
       ),
@@ -627,7 +344,7 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-/// The always-available middle slot with a refracted liquid-glass orb.
+/// The always-available middle slot with a raised, refracted glass lens.
 class _AddAction extends StatelessWidget {
   const _AddAction({required this.onTap});
 
@@ -641,32 +358,35 @@ class _AddAction extends StatelessWidget {
       child: SizedBox(
         height: _NavBar.barHeight,
         child: Center(
-          child: Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFFA9E4FF), Color(0xFF57B6FF)],
-              ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.45),
-                width: 1.2,
-              ),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x6657B6FF),
-                  blurRadius: 12,
-                  offset: Offset(0, 4),
+          child: Transform.translate(
+            offset: const Offset(0, -9),
+            child: Container(
+              width: 58,
+              height: 58,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF77777C), Color(0xFF55555A)],
                 ),
-              ],
-            ),
-            child: const Icon(
-              Icons.add_rounded,
-              color: Color(0xFF07111E),
-              size: 25,
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.70),
+                  width: 1,
+                ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0xA0000000),
+                    blurRadius: 14,
+                    offset: Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.add_rounded,
+                color: Color(0xFFF2F2F7),
+                size: 29,
+              ),
             ),
           ),
         ),
@@ -675,15 +395,47 @@ class _AddAction extends StatelessWidget {
   }
 }
 
+/// v1.0.11-style add FAB; frosted glass to match the nav bar.
+class _SubmitFab extends StatelessWidget {
+  const _SubmitFab({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return PressButton(
+      semanticLabel: 'Add a spot',
+      onTap: onTap,
+      child: Container(
+        width: 56,
+        height: 56,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: AppColors.action.withValues(alpha: 0.9),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.45)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.45),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: const Icon(Icons.add_rounded, color: AppColors.onAction, size: 28),
+      ),
+    );
+  }
+}
+
 class _SideRail extends StatelessWidget {
   const _SideRail({
-    required this.selectedSlot,
-    required this.onSlotSelected,
+    required this.selectedIndex,
+    required this.onSelected,
     required this.onAdd,
   });
 
-  final int selectedSlot;
-  final ValueChanged<int> onSlotSelected;
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
   final VoidCallback onAdd;
 
   @override
@@ -691,9 +443,8 @@ class _SideRail extends StatelessWidget {
     final labelStyle = Theme.of(context).textTheme.labelMedium!;
     return NavigationRail(
       backgroundColor: AppColors.background,
-      selectedIndex: _screenIndexForSlot(selectedSlot),
-      onDestinationSelected: (index) =>
-          onSlotSelected(_slotForScreenIndex(index)),
+      selectedIndex: selectedIndex,
+      onDestinationSelected: onSelected,
       labelType: NavigationRailLabelType.all,
       indicatorColor: const Color(0x1AFFFFFF),
       selectedIconTheme: const IconThemeData(

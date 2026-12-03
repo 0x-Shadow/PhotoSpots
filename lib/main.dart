@@ -43,20 +43,17 @@ class _PhotoSpotAppState extends State<PhotoSpotApp> {
   @override
   void initState() {
     super.initState();
-    _repository =
-        AppInfo.backendConfigured ? SupabaseSpotRepository() : MockSpotRepository();
+    _repository = AppInfo.backendConfigured
+        ? SupabaseSpotRepository()
+        : const UnconfiguredSpotRepository();
   }
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => SettingsState()..load(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => AuthState()..load(),
-        ),
+        ChangeNotifierProvider(create: (_) => SettingsState()..load()),
+        ChangeNotifierProvider(create: (_) => AuthState()..load()),
         ChangeNotifierProxyProvider2<AuthState, SettingsState, AppState>(
           create: (_) => AppState(_repository)..load(),
           update: (_, auth, settings, app) {
@@ -90,7 +87,8 @@ class _LocationResumeObserver extends StatefulWidget {
   final Widget child;
 
   @override
-  State<_LocationResumeObserver> createState() => _LocationResumeObserverState();
+  State<_LocationResumeObserver> createState() =>
+      _LocationResumeObserverState();
 }
 
 class _LocationResumeObserverState extends State<_LocationResumeObserver>

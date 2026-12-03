@@ -20,18 +20,39 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('the add action is present on every tab', (tester) async {
+  testWidgets('add action is a separate FAB on Home and Map only', (tester) async {
     await _pumpApp(tester);
+    // Four tabs, no add slot inside the bar.
     expect(find.bySemanticsLabel('Add a spot'), findsOneWidget);
 
-    for (final tab in ['Saved', 'Profile', 'Map', 'Home']) {
-      await tester.tap(find.text(tab).last);
-      await tester.pumpAndSettle();
-      expect(
-        find.bySemanticsLabel('Add a spot'),
-        findsOneWidget,
-        reason: 'Add action vanished on $tab',
-      );
+    // On Home.
+    expect(find.bySemanticsLabel('Add a spot'), findsOneWidget);
+
+    await tester.tap(find.text('Map').last);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Add a spot'), findsOneWidget,
+        reason: 'Add FAB missing on Map');
+
+    await tester.tap(find.text('Saved').last);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Add a spot'), findsNothing,
+        reason: 'Add FAB should not show on Saved');
+
+    await tester.tap(find.text('Profile').last);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Add a spot'), findsNothing,
+        reason: 'Add FAB should not show on Profile');
+  });
+
+  testWidgets('nav bar is frosted glass with icon and label', (tester) async {
+    await _pumpApp(tester);
+
+    // Glass material: a backdrop blur behind the bar.
+    expect(find.byType(BackdropFilter), findsWidgets);
+
+    // v1.0.11 style: icon + label per tab.
+    for (final tab in ['Home', 'Map', 'Saved', 'Profile']) {
+      expect(find.text(tab), findsWidgets, reason: 'missing label $tab');
     }
   });
 

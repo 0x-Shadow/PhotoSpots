@@ -27,8 +27,7 @@ abstract class SpotRepository {
     double radiusKm = 50,
     int limit = 100,
     int offset = 0,
-  }) =>
-      fetchSpots();
+  }) => fetchSpots();
 
   /// Refreshes a single spot by id when available, or returns `null`.
   Future<Spot?> fetchSpot(String spotId) async {
@@ -59,7 +58,10 @@ abstract class SpotRepository {
   Future<List<SpotComment>> fetchComments(String spotId);
 
   /// Adds a comment as the signed-in user and returns the stored row.
-  Future<SpotComment> addComment({required String spotId, required String body});
+  Future<SpotComment> addComment({
+    required String spotId,
+    required String body,
+  });
 
   /// Deletes a comment owned by the current user.
   Future<void> deleteComment(String commentId) async {}
@@ -118,6 +120,20 @@ abstract class SpotRepository {
   }
 }
 
+/// Production repository used when no backend is configured.
+///
+/// Never serves fake/seed data. Every call fails loudly so the UI shows an
+/// error state instead of pretending there is real content.
+class UnconfiguredSpotRepository implements SpotRepository {
+  const UnconfiguredSpotRepository();
+
+  static const message = 'No backend configured. Real data is unavailable.';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw const AppException(message);
+}
+
 /// In-memory repository with curated seed data. Powers the app until
 /// Supabase credentials are configured.
 class MockSpotRepository implements SpotRepository {
@@ -125,8 +141,7 @@ class MockSpotRepository implements SpotRepository {
     _comments.addAll(_seedComments(_spots));
     // Keep the badge honest: the count is the number of comments we can show.
     for (var i = 0; i < _spots.length; i++) {
-      final count =
-          _comments.where((c) => c.spotId == _spots[i].id).length;
+      final count = _comments.where((c) => c.spotId == _spots[i].id).length;
       if (count > 0) {
         _spots[i] = _spots[i].copyWith(commentCount: count);
       }
@@ -151,8 +166,7 @@ class MockSpotRepository implements SpotRepository {
     double radiusKm = 50,
     int limit = 100,
     int offset = 0,
-  }) =>
-      fetchSpots();
+  }) => fetchSpots();
 
   @override
   Future<Set<String>?> fetchSavedIds() async => null;
@@ -196,9 +210,7 @@ class MockSpotRepository implements SpotRepository {
     _comments.insert(0, comment);
     final i = _spots.indexWhere((s) => s.id == spotId);
     if (i != -1) {
-      _spots[i] = _spots[i].copyWith(
-        commentCount: _spots[i].commentCount + 1,
-      );
+      _spots[i] = _spots[i].copyWith(commentCount: _spots[i].commentCount + 1);
     }
     return comment;
   }
@@ -363,9 +375,7 @@ class MockSpotRepository implements SpotRepository {
       takenAt: DateTime.now(),
       bytes: photoBytes,
     );
-    _spots[idx] = _spots[idx].copyWith(
-      photos: [..._spots[idx].photos, photo],
-    );
+    _spots[idx] = _spots[idx].copyWith(photos: [..._spots[idx].photos, photo]);
     return photo;
   }
 }
@@ -442,8 +452,11 @@ List<Spot> _seed() {
       ['skyline', 'sunset', 'date'],
       'Golden hour',
       'Highest viewpoint in Alfama. The whole city falls away toward the river — arrive 45 min before sunset and set up against the stone wall.',
-      214, 1890, 2,
-      rating: 4.9, reviews: 12500,
+      214,
+      1890,
+      2,
+      rating: 4.9,
+      reviews: 12500,
     ),
     spot(
       'santa-luzia',
@@ -453,8 +466,11 @@ List<Spot> _seed() {
       ['tiles', 'street', 'friends', 'date'],
       'Morning light',
       'Blue-and-white azulejo wall framed by bougainvillea. Best in soft morning light before the tour groups arrive.',
-      168, 1420, 6,
-      rating: 4.8, reviews: 8400,
+      168,
+      1420,
+      6,
+      rating: 4.8,
+      reviews: 8400,
     ),
     spot(
       'praca-comercio',
@@ -464,8 +480,11 @@ List<Spot> _seed() {
       ['architecture', 'symmetry', 'date', 'friends'],
       'Blue hour',
       'Symmetrical arch and riverside square. Stand under Rua Augusta Arch to frame the whole plaza.',
-      192, 1675, 4,
-      rating: 4.9, reviews: 21000,
+      192,
+      1675,
+      4,
+      rating: 4.9,
+      reviews: 21000,
     ),
     spot(
       'belem-tower',
@@ -475,8 +494,11 @@ List<Spot> _seed() {
       ['landmark', 'water', 'date'],
       'Sunset',
       'Shoot from the far side of the water for the full silhouette. Low tide exposes reflective sand.',
-      143, 1210, 11,
-      rating: 4.7, reviews: 15600,
+      143,
+      1210,
+      11,
+      rating: 4.7,
+      reviews: 15600,
     ),
     spot(
       'lx-factory',
@@ -486,8 +508,11 @@ List<Spot> _seed() {
       ['street', 'industrial', 'friends'],
       'Afternoon',
       'Industrial chic under the 25 de Abril bridge — murals, neon signs, and gritty textures.',
-      97, 860, 9,
-      rating: 4.6, reviews: 5200,
+      97,
+      860,
+      9,
+      rating: 4.6,
+      reviews: 5200,
     ),
     spot(
       'trama-28',
@@ -497,8 +522,11 @@ List<Spot> _seed() {
       ['street', 'tram', 'friends'],
       'Golden hour',
       'The classic yellow tram shot. Stand on the pavement bend and wait for the tram to crest the hill.',
-      176, 1530, 1,
-      rating: 4.8, reviews: 9800,
+      176,
+      1530,
+      1,
+      rating: 4.8,
+      reviews: 9800,
     ),
     spot(
       'castelo',
@@ -508,8 +536,11 @@ List<Spot> _seed() {
       ['skyline', 'landmark', 'date'],
       'Sunset',
       'Ramparts look straight down over the red rooftops. Golden hour hits the castle walls first.',
-      131, 1105, 15,
-      rating: 4.7, reviews: 13400,
+      131,
+      1105,
+      15,
+      rating: 4.7,
+      reviews: 13400,
     ),
     spot(
       'augusta-arch',
@@ -519,8 +550,11 @@ List<Spot> _seed() {
       ['architecture', 'symmetry'],
       'Blue hour',
       'Perfect one-point perspective down Rua Augusta. Tripod recommended after dark.',
-      88, 790, 21,
-      rating: 4.6, reviews: 6100,
+      88,
+      790,
+      21,
+      rating: 4.6,
+      reviews: 6100,
     ),
     spot(
       'pink-street',
@@ -530,8 +564,11 @@ List<Spot> _seed() {
       ['street', 'nightlife', 'friends'],
       'Night',
       'Pink cobbles and yellow umbrellas. Empty and clean at dawn, buzzing with neon after dark.',
-      120, 1015, 3,
-      rating: 4.5, reviews: 7300,
+      120,
+      1015,
+      3,
+      rating: 4.5,
+      reviews: 7300,
     ),
     spot(
       'santa-justa',
@@ -541,8 +578,11 @@ List<Spot> _seed() {
       ['architecture', 'iron'],
       'Blue hour',
       'Gothic iron lift against the rooftops. Shoot from the upper terrace, not the street below.',
-      74, 640, 27,
-      rating: 4.4, reviews: 4900,
+      74,
+      640,
+      27,
+      rating: 4.4,
+      reviews: 4900,
     ),
     spot(
       'cais-colunas',
@@ -552,8 +592,11 @@ List<Spot> _seed() {
       ['water', 'reflection', 'date'],
       'Blue hour',
       'Two marble columns walking into the Tagus. Reflections pool around your feet at high tide.',
-      102, 895, 7,
-      rating: 4.7, reviews: 3800,
+      102,
+      895,
+      7,
+      rating: 4.7,
+      reviews: 3800,
     ),
     spot(
       'graca-rooftops',
@@ -563,8 +606,11 @@ List<Spot> _seed() {
       ['skyline', 'hidden gem', 'date'],
       'Golden hour',
       'A quiet residential ledge most tourists walk past. Full river view with no one behind you.',
-      58, 430, 0,
-      rating: 4.9, reviews: 1200,
+      58,
+      430,
+      0,
+      rating: 4.9,
+      reviews: 1200,
     ),
   ];
 }
@@ -574,21 +620,45 @@ List<SpotComment> _seedComments(List<Spot> spots) {
   final now = DateTime.now();
   final seeds = <String, List<(String, String, int)>>{
     'senhora-monte': [
-      ('Mara', 'Got here 50 minutes before sunset and the wall was free. Bring a jacket, it gets windy.', 0),
-      ('Tomás', 'Best skyline in the city. Use the low wall as a natural tripod.', 1),
-      ('Iris', 'Crowded by 19:00 in summer. Go early and shoot the west side.', 3),
+      (
+        'Mara',
+        'Got here 50 minutes before sunset and the wall was free. Bring a jacket, it gets windy.',
+        0,
+      ),
+      (
+        'Tomás',
+        'Best skyline in the city. Use the low wall as a natural tripod.',
+        1,
+      ),
+      (
+        'Iris',
+        'Crowded by 19:00 in summer. Go early and shoot the west side.',
+        3,
+      ),
     ],
     'santa-luzia': [
-      ('Nuno', 'The azulejo wall is in shade until about 09:30 — that is the soft light you want.', 2),
+      (
+        'Nuno',
+        'The azulejo wall is in shade until about 09:30 — that is the soft light you want.',
+        2,
+      ),
       ('Ana', 'Bougainvillea was blooming in May. Perfect for portraits.', 5),
     ],
     'praca-comercio': [
-      ('Leo', 'Stand under the arch at blue hour and wait for the lamps to come on.', 1),
+      (
+        'Leo',
+        'Stand under the arch at blue hour and wait for the lamps to come on.',
+        1,
+      ),
       ('Sofia', 'Wide lens needed. The square is bigger than it looks.', 4),
     ],
     'trama-28': [
       ('Rui', 'Tram comes every 8 minutes or so. Pre-focus and burst.', 0),
-      ('Bea', 'Morning is quieter and the light hits the yellow tram from the side.', 6),
+      (
+        'Bea',
+        'Morning is quieter and the light hits the yellow tram from the side.',
+        6,
+      ),
     ],
     'graca-rooftops': [
       ('Inês', 'Nobody here at sunrise. My favourite spot in Lisbon.', 1),
