@@ -1,4 +1,5 @@
-import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 
 import 'package:latlong2/latlong.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -670,18 +671,23 @@ class SupabaseSpotRepository implements SpotRepository {
     final photos = rawPhotos
         .map((p) => Map<String, dynamic>.from(p as Map))
         .map(
-          (p) => SpotPhoto(
-            id: p['id']?.toString() ?? '',
-            url: p['image_url']?.toString() ?? '',
-            caption: p['caption'] as String?,
-            uploadedBy: p['uploader']?.toString(),
-            takenAt: p['taken_at'] != null
-                ? DateTime.tryParse(p['taken_at'].toString())
-                : null,
-            is360: p['is360'] as bool? ?? false,
-          ),
+          (p) {
+            final photo = SpotPhoto(
+              id: p['id']?.toString() ?? '',
+              url: p['image_url']?.toString() ?? '',
+              caption: p['caption'] as String?,
+              uploadedBy: p['uploader']?.toString(),
+              takenAt: p['taken_at'] != null
+                  ? DateTime.tryParse(p['taken_at'].toString())
+                  : null,
+              is360: p['is360'] as bool? ?? false,
+            );
+            if (!Validators.isSafeHttpsUrl(photo.url)) {
+              debugPrint('Unsafe photo URL on spot ${row['id']}: ${photo.url}');
+            }
+            return photo;
+          },
         )
-        .where((photo) => Validators.isSafeHttpsUrl(photo.url))
         .toList();
 
     final profile = row['profiles'] == null

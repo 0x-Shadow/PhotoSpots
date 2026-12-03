@@ -25,11 +25,16 @@ class SpotImage extends StatelessWidget {
   /// multi-megapixel photo, which is the main cost of a busy map.
   final int? cacheWidth;
 
+  /// Full-screen photos are decoded at a bounded width so a 12-megapixel
+  /// upload does not blow the image cache; small thumbnails pass their own
+  /// [cacheWidth].
+  static const int defaultCacheWidth = 1024;
+
   @override
   Widget build(BuildContext context) {
     final decodeWidth = cacheWidth ??
         (width == null
-            ? null
+            ? defaultCacheWidth
             : (width! * MediaQuery.devicePixelRatioOf(context)).round());
     final placeholder = Image.asset(
       'assets/images/spot_placeholder.jpg',
@@ -69,6 +74,26 @@ class SpotImage extends StatelessWidget {
       height: height,
       cacheWidth: decodeWidth,
       gaplessPlayback: true,
+      loadingBuilder: (context, child, progress) {
+        if (progress == null) return child;
+        return SizedBox(
+          width: width,
+          height: height,
+          child: const ColoredBox(
+            color: AppColors.surfaceElevated,
+            child: Center(
+              child: SizedBox(
+                width: 16,
+                height: 16,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppColors.textFaint,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
       errorBuilder: (_, _, _) => placeholder,
     );
   }

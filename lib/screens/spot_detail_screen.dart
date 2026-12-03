@@ -81,7 +81,7 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
     final saved = state.isSaved(spot.id);
     final hasFix = state.hasReferenceFix;
     final photos = spot.galleryPhotos;
-    if (_photoIndex >= photos.length) _photoIndex = 0;
+    final photoIndex = _photoIndex >= photos.length ? 0 : _photoIndex;
 
     return Scaffold(
       body: Stack(
@@ -106,7 +106,7 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                       spot: spot,
                       photos: photos,
                       controller: _pageController,
-                      index: _photoIndex,
+                      index: photoIndex,
                       heroTag: widget.heroTag,
                       onPageChanged: (i) => setState(() => _photoIndex = i),
                       onPhotoTap: (i) {
@@ -323,7 +323,7 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                           _CommunityPhotos(
                             spot: spot,
                             photos: photos,
-                            index: _photoIndex,
+                            index: photoIndex,
                             onSelect: (i) {
                               setState(() => _photoIndex = i);
                               _pageController.animateToPage(

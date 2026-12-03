@@ -1,9 +1,15 @@
 package com.photospot.photospot
 
+import android.Manifest
+import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.provider.MediaStore
 import android.provider.Settings
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -11,15 +17,34 @@ import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
 /**
- * Hosts the Flutter UI and exposes the one Android capability Flutter cannot
- * reach on its own: handing a downloaded APK to the package installer.
+ * Hosts the Flutter UI and exposes the Android capabilities Flutter cannot
+ * reach on its own: handing a downloaded APK to the package installer, and
+ * reading the original (unredacted) bytes of picked photos so EXIF GPS is not
+ * zeroed by the system Photo Picker.
  */
 class MainActivity : FlutterActivity() {
 
     private var methodChannel: MethodChannel? = null
+    private var photoChannel: MethodChannel? = null
+    private var pendingPhotoResult: MethodChannel.Result? = null
+    private var pendingPickAfterPermission = false
+    private var pendingPickIsMulti = false
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        photoChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "photospot/photo_location"
+        ).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "pickOriginalImage" -> pickOriginalImage(result, false)
+                    "pickOriginalImages" -> pickOriginalImage(result, true)
+                    else -> result.notImplemented()
+                }
+            }
+        }
 
         methodChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -64,10 +89,155 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         methodChannel?.setMethodCallHandler(null)
         methodChannel = null
+        photoChannel?.setMethodCallHandler(null)
+        photoChannel = null
+        pendingPhotoResult = null
         super.onDestroy()
     }
 
-    /** True when this app is allowed to prompt for package installs. */
+    // -----------------------------------------------------------------------
+    // Photo location (original EXIF bytes)
+    // -----------------------------------------------------------------------
+
+    private fun pickOriginalImage(result: MethodChannel.Result, multi: Boolean) {
+        if (pendingPhotoResult != null) {
+            result.error("busy", "A photo pick is already in progress", null)
+            return
+        }
+        pendingPhotoResult = result
+        pendingPickIsMulti = multi
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_MEDIA_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            pendingPickAfterPermission = true
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.ACCESS_MEDIA_LOCATION),
+                MEDIA_LOCATION_REQUEST
+            )
+            return
+        }
+        launchImagePicker(multi)
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == MEDIA_LOCATION_REQUEST && pendingPickAfterPermission) {
+            pendingPickAfterPermission = false
+            launchImagePicker(pendingPickIsMulti)
+        }
+    }
+
+    private fun launchImagePicker(multi: Boolean) {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            Intent(MediaStore.ACTION_PICK_IMAGES).apply {
+                if (multi) {
+                    putExtra(MediaStore.EXTRA_PICK_IMAGES_MAX, 20)
+                }
+            }
+        } else {
+            Intent(Intent.ACTION_GET_CONTENT).apply {
+                type = "image/*"
+                if (multi) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+            }
+        }
+        val target = intent.resolveActivity(packageManager)
+        if (target == null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            launchActivityForResult(
+                Intent(Intent.ACTION_GET_CONTENT).apply {
+                    type = "image/*"
+                    if (multi) putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
+                },
+                PICK_IMAGE_REQUEST
+            )
+            return
+        }
+        if (target == null) {
+            finishPendingPhotoPick(null, "No photo picker is available on this device", true)
+            return
+        }
+        launchActivityForResult(intent, PICK_IMAGE_REQUEST)
+    }
+
+    private fun launchActivityForResult(intent: Intent, requestCode: Int) {
+        try {
+            startActivityForResult(intent, requestCode)
+        } catch (error: Exception) {
+            finishPendingPhotoPick(null, error.message ?: "Could not open the picker", true)
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != PICK_IMAGE_REQUEST) return
+        val result = pendingPhotoResult ?: return
+        val multi = pendingPickIsMulti
+        pendingPhotoResult = null
+        if (resultCode != Activity.RESULT_OK) {
+            result.success(null)
+            return
+        }
+        val uris = mutableListOf<Uri>()
+        data?.clipData?.let { clip ->
+            for (i in 0 until clip.itemCount) {
+                clip.getItemAt(i).uri?.let { uris.add(it) }
+            }
+        }
+        if (uris.isEmpty()) data?.data?.let { uris.add(it) }
+        if (uris.isEmpty()) {
+            result.success(null)
+            return
+        }
+        try {
+            if (multi) {
+                val bytes = uris.map { readOriginalBytes(it) }
+                result.success(bytes)
+            } else {
+                result.success(readOriginalBytes(uris.first()))
+            }
+        } catch (error: Exception) {
+            result.error("read-failed", error.message ?: "Could not read photo", null)
+        }
+    }
+
+    private fun finishPendingPhotoPick(bytes: ByteArray?, error: String, multi: Boolean) {
+        val result = pendingPhotoResult ?: return
+        pendingPhotoResult = null
+        if (bytes == null && error.isNotEmpty()) {
+            result.error("picker-unavailable", error, null)
+        } else {
+            result.success(bytes)
+        }
+    }
+
+    private fun readOriginalBytes(uri: Uri): ByteArray {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_MEDIA_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            try {
+                MediaStore.setRequireOriginal(uri)
+            } catch (_: Exception) {
+            }
+        }
+        return contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            ?: throw IllegalStateException("The picked photo could not be opened")
+    }
+
+    private companion object {
+        const val PICK_IMAGE_REQUEST = 4821
+        const val MEDIA_LOCATION_REQUEST = 4822
+    }
+
     private fun canInstallPackages(): Boolean =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             packageManager.canRequestPackageInstalls()
@@ -75,7 +245,6 @@ class MainActivity : FlutterActivity() {
             true
         }
 
-    /** Opens the system screen where the user allows installs for this app. */
     private fun openInstallSettings() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val intent = Intent(
@@ -94,11 +263,6 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    /**
-     * Launches the system installer for [apk]. The file is shared through the
-     * manifest-declared FileProvider because file:// URIs are rejected on
-     * Android 7+.
-     */
     private fun installApk(apk: File) {
         require(apk.exists()) { "The downloaded update is missing" }
 

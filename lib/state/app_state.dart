@@ -348,7 +348,13 @@ class AppState extends ChangeNotifier {
   /// [realtimeConnected] false, so the UI never shows a fake live badge.
   void _startRealtime() {
     if (_realtimeDisposer != null) return;
-    _realtimeConnected = _repo.supportsRealtime;
+    bool supported;
+    try {
+      supported = _repo.supportsRealtime;
+    } catch (_) {
+      supported = false;
+    }
+    _realtimeConnected = supported;
     if (!_realtimeConnected) return;
     _realtimeDisposer = _repo.subscribeToChanges(
       onSpotsChanged: _scheduleRealtimeRefresh,

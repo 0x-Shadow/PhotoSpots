@@ -137,6 +137,20 @@ abstract class SpotRepository {
       () {};
 }
 
+/// Production repository used when no backend is configured.
+///
+/// Never serves fake/seed data. Every call fails loudly so the UI shows an
+/// error state instead of pretending there is real content.
+class UnconfiguredSpotRepository implements SpotRepository {
+  const UnconfiguredSpotRepository();
+
+  static const message = 'No backend configured. Real data is unavailable.';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) =>
+      throw const AppException(message);
+}
+
 /// In-memory repository with curated seed data. Powers the app until
 /// Supabase credentials are configured.
 class MockSpotRepository implements SpotRepository {

@@ -15,6 +15,7 @@ import '../services/geocoding.dart';
 import '../services/photo_compression.dart';
 import '../services/photo_format.dart';
 import '../services/photo_metadata.dart';
+import '../services/photo_picker.dart';
 import '../state/app_state.dart';
 import '../widgets/photo_360_viewer.dart';
 import '../state/auth_state.dart';
@@ -78,6 +79,8 @@ class _SubmitScreenState extends State<SubmitScreen> {
   bool _searchEmpty = false;
   bool _resolving = false;
   bool _mapReadyForPin = false;
+  LatLng? _pendingCenter;
+  LatLng? _suppressCenterAt;
   bool _streetFallback = false;
   bool _submitting = false;
   List<PlaceSuggestion> _suggestions = const [];
@@ -108,30 +111,40 @@ class _SubmitScreenState extends State<SubmitScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     try {
-      final picker = ImagePicker();
-      final List<XFile> picked;
+      final List<Uint8List> rawOriginals;
       if (source == ImageSource.camera) {
-        // pickMultiImage is gallery-only; the Camera action must use pickImage.
-        // Do not resize/re-encode in the picker: read original EXIF/XMP first.
+        final picker = ImagePicker();
         final image = await picker.pickImage(
           source: ImageSource.camera,
           requestFullMetadata: true,
         );
-        picked = [?image];
+        if (image == null) return;
+        rawOriginals = [await image.readAsBytes()];
       } else {
-        // No maxWidth/maxHeight/imageQuality: picker re-encoding can strip
-        // EXIF GPS and XMP GPano. We sanitize separately AFTER reading them.
-        picked = await picker.pickMultiImage(requestFullMetadata: true);
+        // Prefer the native Android picker, which reads unredacted original
+        // bytes so EXIF GPS survives. Fall back to image_picker (iOS/tests).
+        final native = await PhotoPicker.pickMultiBytes();
+        if (native != null) {
+          if (native.isEmpty) return;
+          rawOriginals = native;
+        } else {
+          final picker = ImagePicker();
+          final picked = await picker.pickMultiImage(requestFullMetadata: true);
+          if (picked.isEmpty) return;
+          rawOriginals = <Uint8List>[];
+          for (final file in picked) {
+            rawOriginals.add(await file.readAsBytes());
+          }
+        }
       }
-      if (picked.isEmpty || !mounted) return;
+      if (rawOriginals.isEmpty || !mounted) return;
 
       final added = <Uint8List>[];
       final locations = <PhotoLocation?>[];
       final addedIs360 = <bool>[];
       PhotoLocation? firstGps;
 
-      for (final file in picked) {
-        final originalBytes = await file.readAsBytes();
+      for (final originalBytes in rawOriginals) {
         final gps = PhotoMetadata.readGps(originalBytes);
         final is360 = PhotoFormat.is360Equirectangular(originalBytes);
         firstGps ??= gps;
@@ -170,11 +183,8 @@ class _SubmitScreenState extends State<SubmitScreen> {
         );
       } else if (added.isNotEmpty) {
         messenger.showSnackBar(
-          SnackBar(
-            content: Text(
-              '${added.length} photo${added.length == 1 ? '' : 's'} added '
-              '(no GPS — you\'ll place the pin next).',
-            ),
+          const SnackBar(
+            content: Text('No location in this photo — set the pin on the map.'),
           ),
         );
       }
@@ -238,16 +248,41 @@ class _SubmitScreenState extends State<SubmitScreen> {
       _usingDemoSeed = false;
       _cityManual = false;
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_mapReadyForPin) return;
-      try {
-        _mapController.move(point, 15);
-      } catch (_) {}
-    });
+    _movePin(point);
     _resolveAddress(point);
   }
 
+  /// Moves the map to [point], or records it until the map reports ready.
+  void _movePin(LatLng point) {
+    if (!_mapReadyForPin) {
+      _pendingCenter = point;
+      return;
+    }
+    _suppressCenterAt = point;
+    try {
+      _mapController.move(point, 15);
+    } catch (_) {
+      _suppressCenterAt = null;
+    }
+  }
+
+  void _onMapReady() {
+    _mapReadyForPin = true;
+    final pending = _pendingCenter;
+    if (pending == null) return;
+    _pendingCenter = null;
+    _movePin(pending);
+  }
+
   void _onCenterChanged(LatLng point) {
+    final suppressed = _suppressCenterAt;
+    if (suppressed != null) {
+      _suppressCenterAt = null;
+      if ((suppressed.latitude - point.latitude).abs() < 1e-6 &&
+          (suppressed.longitude - point.longitude).abs() < 1e-6) {
+        return;
+      }
+    }
     if ((_pinned.latitude - point.latitude).abs() < 1e-7 &&
         (_pinned.longitude - point.longitude).abs() < 1e-7) {
       return;
@@ -633,7 +668,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
                           );
                         } catch (_) {}
                       },
-                      onMapReady: () => _mapReadyForPin = true,
+                      onMapReady: _onMapReady,
                       onUseMyLocation: _useMyLocation,
                       onFallback: () {
                         if (!_streetFallback) {
