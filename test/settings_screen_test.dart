@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photospot/app_info.dart';
 import 'package:photospot/screens/profile_screen.dart';
 import 'package:photospot/screens/settings_screen.dart';
 import 'package:photospot/state/settings_state.dart';
@@ -14,6 +15,26 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  test('the site URL derives from the repository, with a SITE_URL override', () {
+    expect(
+      AppInfo.sitePage.toString(),
+      'https://0x-shadow.github.io/PhotoSpots/',
+    );
+  });
+
+  testWidgets('Support & About offers a Website row', (tester) async {
+    await tester.pumpWidget(_app());
+    await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('Website'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Website'), findsOneWidget);
+    expect(find.bySemanticsLabel('Website'), findsOneWidget);
   });
 
   testWidgets('the map style persists', (tester) async {

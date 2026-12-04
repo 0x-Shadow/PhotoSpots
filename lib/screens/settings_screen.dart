@@ -380,6 +380,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     onTap: () => _openSupport(context),
                   ),
                   _ActionRow(
+                    icon: Icons.language_rounded,
+                    label: 'Website',
+                    subtitle: 'Lisbon photo spots · field guide',
+                    onTap: () => _openExternal(context, AppInfo.sitePage),
+                  ),
+                  _ActionRow(
                     icon: Icons.open_in_new_rounded,
                     label: 'Repository',
                     onTap: () => _openRepository(context),
@@ -672,25 +678,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
-  Future<void> _openRepository(BuildContext context) async {
+  /// Opens a URL outside the app, falling back to showing it as selectable
+  /// text when the platform refuses or throws.
+  ///
+  /// Shared by the Repository and Website rows so the two cannot drift apart
+  /// in what they do when a link will not open.
+  Future<void> _openExternal(BuildContext context, Uri uri) async {
     final messenger = ScaffoldMessenger.of(context);
     try {
-      final opened = await launchUrl(
-        AppInfo.releasesPage,
-        mode: LaunchMode.externalApplication,
-      );
+      final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
       if (!opened && context.mounted) {
         messenger.showSnackBar(
-          SnackBar(content: SelectableText(AppInfo.releasesPage.toString())),
+          SnackBar(content: SelectableText(uri.toString())),
         );
       }
     } catch (_) {
       if (!context.mounted) return;
       messenger.showSnackBar(
-        SnackBar(content: SelectableText(AppInfo.releasesPage.toString())),
+        SnackBar(content: SelectableText(uri.toString())),
       );
     }
   }
+
+  Future<void> _openRepository(BuildContext context) =>
+      _openExternal(context, AppInfo.releasesPage);
 }
 
 /// One quiet group of rows. A single surface colour, hairline dividers and a

@@ -53,6 +53,19 @@ class AppInfo {
       ? Uri.parse(releasesPageOverride)
       : Uri.parse('https://github.com/$githubRepo/releases/latest');
 
+  static const siteUrlOverride =
+      String.fromEnvironment('SITE_URL', defaultValue: '');
+
+  /// The deployed landing page, derived from the repository the same way
+  /// [releasesPage] is: a GitHub project page lives at
+  /// `<owner>.github.io/<repo>`.
+  static Uri get sitePage {
+    if (siteUrlOverride.isNotEmpty) return Uri.parse(siteUrlOverride);
+    final segments = githubRepo.split('/');
+    return Uri.parse('https://${segments.first.toLowerCase()}.'
+        'github.io/${segments.last}/');
+  }
+
   static Uri get repoPage => Uri.parse('https://github.com/$githubRepo');
 
   /// Support contact shown in Legal & Support screens (Google Play policy).
