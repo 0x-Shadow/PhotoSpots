@@ -33,9 +33,9 @@ class _SavedScreenState extends State<SavedScreen> {
       case _SavedSort.recent:
         break;
       case _SavedSort.alphabetical:
-        list.sort((a, b) => a.title.toLowerCase().compareTo(
-              b.title.toLowerCase(),
-            ));
+        list.sort(
+          (a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()),
+        );
       case _SavedSort.nearest:
         final origin = state.referenceLocation;
         list.sort(
@@ -61,7 +61,12 @@ class _SavedScreenState extends State<SavedScreen> {
       body: SafeArea(
         child: ResponsiveBody(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 130),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.xl,
+              AppSpace.sm,
+              AppSpace.xl,
+              AppLayout.pageBottomPad,
+            ),
             children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -135,11 +140,9 @@ class _SavedScreenState extends State<SavedScreen> {
                       AppMotion.slideUp(
                         SpotListScreen(
                           title: 'Find spots',
-                          subtitle:
-                              'The community favourites, ranked by saves, likes and comments.',
+                          subtitle: 'The community favourites, ranked by saves, likes and comments.',
                           spotIds: [
-                            for (final spot in state.recommendedSpots)
-                              spot.id,
+                            for (final spot in state.recommendedSpots) spot.id,
                           ],
                         ),
                       ),
@@ -158,7 +161,7 @@ class _SavedScreenState extends State<SavedScreen> {
                     final spacing = 12.0;
                     final width =
                         (constraints.maxWidth - spacing * (columns - 1)) /
-                            columns;
+                        columns;
                     return Wrap(
                       spacing: spacing,
                       runSpacing: spacing,
@@ -205,7 +208,11 @@ class _SortBar extends StatelessWidget {
 
   static const _items = <({_SavedSort value, String label, IconData icon})>[
     (value: _SavedSort.recent, label: 'Recent', icon: Icons.schedule_rounded),
-    (value: _SavedSort.alphabetical, label: 'A–Z', icon: Icons.sort_by_alpha_rounded),
+    (
+      value: _SavedSort.alphabetical,
+      label: 'A–Z',
+      icon: Icons.sort_by_alpha_rounded,
+    ),
     (value: _SavedSort.nearest, label: 'Nearest', icon: Icons.near_me_rounded),
   ];
 

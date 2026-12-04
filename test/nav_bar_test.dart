@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photospot/screens/map_screen.dart';
 import 'package:photospot/screens/root_shell.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -54,6 +55,26 @@ void main() {
           widget.properties.selected == true,
     );
     expect(home, findsOneWidget);
+  });
+
+  testWidgets('the add button steps aside while a spot card is open', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+
+    await tester.tap(find.text('Map').last);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Add a spot'), findsOneWidget);
+
+    // The map opens its card in the same corner the button floats over.
+    MapScreen.spotCardOpen.value = true;
+    addTearDown(() => MapScreen.spotCardOpen.value = false);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Add a spot'), findsNothing);
+
+    MapScreen.spotCardOpen.value = false;
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Add a spot'), findsOneWidget);
   });
 
   testWidgets('the wide rail also exposes the add action', (tester) async {

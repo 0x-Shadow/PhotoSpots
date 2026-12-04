@@ -73,8 +73,9 @@ class CategoriesScreen extends StatelessWidget {
                   ),
                   PressButton(
                     semanticLabel: 'Search photo spots',
-                    onTap: () => Navigator.of(context)
-                        .push(AppMotion.slideUp(const SearchScreen())),
+                    onTap: () =>
+                        Navigator.of(context)
+                            .push(AppMotion.slideUp(const SearchScreen())),
                     child: Container(
                       width: 44,
                       height: 44,
@@ -176,11 +177,27 @@ class _CategoryCard extends StatelessWidget {
                   width: double.infinity,
                   child: cover != null
                       ? SpotImage(photo: cover!)
-                      : Image.network(
-                          'https://picsum.photos/seed/${category.seed}/500/500',
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) =>
-                              Container(color: AppColors.surface),
+                      // No borrowable photo? Use the category's own colour
+                      // rather than downloading a stock image that pretends
+                      // to be this community's work.
+                      : DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                category.color.withValues(alpha: 0.28),
+                                AppColors.surface,
+                              ],
+                            ),
+                          ),
+                          child: Center(
+                            child: Icon(
+                              category.icon,
+                              color: category.color,
+                              size: 34,
+                            ),
+                          ),
                         ),
                 ),
               ),
@@ -212,7 +229,7 @@ class _CategoryCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: AppColors.textSecondary,
-                              fontSize: 11,
+                              fontSize: 12,
                             ),
                           ),
                         ],

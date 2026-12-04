@@ -15,7 +15,11 @@ class AppColors {
 
   static const textPrimary = Color(0xFFF5F5F7);
   static const textSecondary = Color(0xFF9298A3);
-  static const textFaint = Color(0xFF626873);
+
+  /// Lowest-emphasis type. Tuned so it still clears WCAG AA (4.5:1) on both
+  /// the page ground and raised cards: 5.3:1 on [background], 4.8:1 on
+  /// [surface]. Anything dimmer than this must not carry text.
+  static const textFaint = Color(0xFF7E8490);
 
   static const action = Color(0xFFF5F5F7);
   static const onAction = Color(0xFF08090B);
@@ -87,8 +91,10 @@ class AppTheme {
           fontSize: 15,
           fontFamily: 'Inter',
         ),
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 15,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.hairline),
@@ -226,12 +232,80 @@ class AppTheme {
   }
 }
 
+/// Corner values in use. Rounding is part of the identity — three sizes and a
+/// pill, not fourteen one-off numbers.
+class AppRadius {
+  AppRadius._();
+
+  /// Chips, small controls, tiny media.
+  static const sm = 12.0;
+
+  /// Inputs, thumbnails, compact cards.
+  static const md = 16.0;
+
+  /// Standard cards.
+  static const lg = 20.0;
+
+  /// Large media, floating panels, the spot card.
+  static const xl = 26.0;
+
+  static const pill = 999.0;
+}
+
+/// The 4pt spacing ladder. Screens pick from here instead of inventing
+/// 13/17/23 pixel gaps that no one can reproduce.
+class AppSpace {
+  AppSpace._();
+
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 20.0;
+  static const xxl = 28.0;
+  static const section = 32.0;
+}
+
+/// Two shadows only: things resting on the page, and things floating over it.
+class AppShadows {
+  AppShadows._();
+
+  static const card = <BoxShadow>[
+    BoxShadow(
+      color: Color(0x4D000000),
+      blurRadius: 24,
+      spreadRadius: -8,
+      offset: Offset(0, 10),
+    ),
+  ];
+
+  static const floating = <BoxShadow>[
+    BoxShadow(
+      color: Color(0x73000000),
+      blurRadius: 26,
+      spreadRadius: -6,
+      offset: Offset(0, 12),
+    ),
+  ];
+}
+
+/// Shared chrome metrics. The tab bar is opaque and lives outside the body,
+/// so pages pad for breathing room, never to clear the bar.
 class AppLayout {
   AppLayout._();
 
-  static const radiusCard = 20.0;
+  static const radiusCard = AppRadius.lg;
   static const pagePad = EdgeInsets.symmetric(horizontal: 20);
   static const minTapTarget = 48.0;
+
+  /// Tap area of the bottom bar, excluding the system gesture inset.
+  static const navBarHeight = 60.0;
+
+  /// Diameter of the floating Add button.
+  static const addButtonSize = 56.0;
+
+  /// Bottom padding for scrollable pages.
+  static const pageBottomPad = AppSpace.section;
 }
 
 /// The app's one push transition: a small lift and fade, identical on every
@@ -255,12 +329,9 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
         position: Tween<Offset>(
           begin: const Offset(0, 0.06),
           end: Offset.zero,
-        ).animate(
-          CurvedAnimation(parent: animation, curve: AppMotion.easeOut),
-        ),
+        ).animate(CurvedAnimation(parent: animation, curve: AppMotion.easeOut)),
         child: child,
       ),
     );
   }
 }
-

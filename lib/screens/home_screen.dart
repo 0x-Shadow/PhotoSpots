@@ -48,7 +48,12 @@ class HomeScreen extends StatelessWidget {
         children: [
           _HeroHeader(greeting: _greeting()),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 130),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.xl,
+              AppSpace.lg,
+              AppSpace.xl,
+              AppLayout.pageBottomPad,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -58,8 +63,7 @@ class HomeScreen extends StatelessWidget {
                     AppMotion.slideUp(
                       SpotListScreen(
                         title: 'Recommended by people',
-                        subtitle:
-                            'The spots the community actually saves, likes and talks about.',
+                        subtitle: 'The spots the community actually saves, likes and talks about.',
                         spotIds: [
                           for (final spot in state.recommendedSpots) spot.id,
                         ],
@@ -75,9 +79,8 @@ class HomeScreen extends StatelessWidget {
                       title: 'No spots yet',
                       message: 'Add the first photo spot and start the map.',
                       actionLabel: 'Add a spot',
-                      onAction: () => Navigator.of(context).push(
-                        AppMotion.slideUpModal(const SubmitScreen()),
-                      ),
+                      onAction: () => Navigator.of(context)
+                          .push(AppMotion.slideUpModal(const SubmitScreen())),
                     ),
                   )
                 else ...[
@@ -107,9 +110,9 @@ class HomeScreen extends StatelessWidget {
                     iconColor: AppColors.textSecondary,
                     title: 'Categories',
                     actionLabel: 'See all',
-                    onAction: () => Navigator.of(context).push(
-                      AppMotion.slideUp(const CategoriesScreen()),
-                    ),
+                    onAction: () =>
+                        Navigator.of(context)
+                            .push(AppMotion.slideUp(const CategoriesScreen())),
                   ),
                   const SizedBox(height: 14),
                   _CategoriesGrid(
@@ -119,8 +122,7 @@ class HomeScreen extends StatelessWidget {
                           title: category.label,
                           subtitle: category.subtitle,
                           spotIds: [
-                            for (final spot
-                                in state.categorySpots(category))
+                            for (final spot in state.categorySpots(category))
                               spot.id,
                           ],
                           emptyMessage:
@@ -289,9 +291,9 @@ class _HeroHeader extends StatelessWidget {
                 // rather than an icon the user has to decode.
                 PressButton(
                   semanticLabel: 'Search photo spots',
-                  onTap: () => Navigator.of(context).push(
-                    AppMotion.slideUp(const SearchScreen()),
-                  ),
+                  onTap: () =>
+                      Navigator.of(context)
+                          .push(AppMotion.slideUp(const SearchScreen())),
                   child: Container(
                     height: 50,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -485,7 +487,7 @@ class _CommunityBanner extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.textSecondary,
-                            fontSize: 11.5,
+                            fontSize: 12,
                           ),
                         ),
                       ),
@@ -633,69 +635,64 @@ class _CategoryCard extends StatelessWidget {
       child: PressButton(
         onTap: onTap,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.network(
-                'https://picsum.photos/seed/${category.seed}/400/220',
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) =>
-                    const ColoredBox(color: AppColors.surfaceElevated),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: DecoratedBox(
+            // Tinted, never borrowed. A category tile that has to download a
+            // stock photo to render is a tile that is blank on a train.
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  category.color.withValues(alpha: 0.18),
+                  AppColors.surface,
+                ],
               ),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [Color(0xF20A0A0B), Color(0xB30A0A0B)],
+              border: Border.all(color: category.color.withValues(alpha: 0.22)),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(13, 10, 6, 10),
+              child: Row(
+                children: [
+                  Icon(category.icon, color: category.color, size: 21),
+                  const SizedBox(width: 9),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          category.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.2,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          category.subtitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: AppColors.textSecondary,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.textSecondary,
+                    size: 18,
+                  ),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(13, 10, 6, 10),
-                child: Row(
-                  children: [
-                    Icon(category.icon, color: category.color, size: 21),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            category.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.2,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            category.subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 11,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Icon(
-                      Icons.chevron_right_rounded,
-                      color: AppColors.textSecondary,
-                      size: 18,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

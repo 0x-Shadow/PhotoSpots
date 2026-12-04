@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
+
 import '../models/spot.dart';
 import '../map/map_tile_layers.dart';
 import '../map/tile_sources.dart';
@@ -27,13 +28,40 @@ import '../widgets/spot_image.dart';
 
 enum _MapSort { recommended, nearest, topRated, saved }
 
+/// Metrics shared by the map's overlays, so the search field, the filter chips
+/// and the floating card agree on where each other starts and ends.
+class _MapMetrics {
+  _MapMetrics._();
+
+  static const searchRowTop = AppSpace.sm;
+  static const searchBarHeight = 48.0;
+
+  /// One gap under the search field.
+  static const filterRowTop = searchRowTop + searchBarHeight + AppSpace.sm;
+
+  static const cardPhotoHeight = 116.0;
+
+  /// Card padding (10) above and below the photo.
+  static const cardHeight = cardPhotoHeight + 20;
+
+  /// Where the right-hand control column stops so the card and the Add button
+  /// both stay clear.
+  static const controlsAboveCard = AppSpace.lg + cardHeight + AppSpace.md;
+}
+
 /// Map screen — category pins, filters, sorting, and a floating spot card.
 class MapScreen extends StatefulWidget {
   const MapScreen({super.key});
 
   /// A point requested by another screen (e.g. a spot's mini-map). The map
   /// consumes it on the next frame and clears it, so it never re-centres twice.
-  static final ValueNotifier<LatLng?> focusRequest = ValueNotifier<LatLng?>(null);
+  static final ValueNotifier<LatLng?> focusRequest = ValueNotifier<LatLng?>(
+    null,
+  );
+
+  /// Whether a spot card is open. The shell keeps the floating Add button out
+  /// of the card's corner while it is up.
+  static final ValueNotifier<bool> spotCardOpen = ValueNotifier<bool>(false);
 
   @override
   State<MapScreen> createState() => _MapScreenState();
@@ -104,6 +132,7 @@ class _MapScreenState extends State<MapScreen> {
       _filterCategoryId = null;
       _query = '';
     });
+    MapScreen.spotCardOpen.value = false;
     _moveMap(point, 15);
   }
 
@@ -140,7 +169,10 @@ class _MapScreenState extends State<MapScreen> {
         _tilesFailed = true;
         return;
       }
-      _activeStyle = TileSources.byId(styleId, cartoApiKey: settings.cartoApiKey);
+      _activeStyle = TileSources.byId(
+        styleId,
+        cartoApiKey: settings.cartoApiKey,
+      );
       _fallbackNotice = 'Basemap unavailable — using OpenStreetMap.';
       _tilesFailed = false;
     });
@@ -181,6 +213,13 @@ class _MapScreenState extends State<MapScreen> {
     });
   }
 
+  /// Selects a spot (or clears the selection) and keeps the shell in sync so
+  /// the floating Add button knows to step aside.
+  void _setSelected(String? id) {
+    _selectedId = id;
+    MapScreen.spotCardOpen.value = id != null;
+  }
+
   /// The selected spot, but only while it is visible under the active filter
   /// and search query.
   /// Coalesces camera updates so pinch-zooming in/out never triggers 60fps
@@ -211,8 +250,7 @@ class _MapScreenState extends State<MapScreen> {
   void _maybeFetchNearby(LatLng center) {
     const distance = Distance();
     final prev = _lastGeoFetchCenter;
-    if (prev != null &&
-        distance.as(LengthUnit.Kilometer, prev, center) < 25) {
+    if (prev != null && distance.as(LengthUnit.Kilometer, prev, center) < 25) {
       return;
     }
     _lastGeoFetchCenter = center;
@@ -346,6 +384,7 @@ class _MapScreenState extends State<MapScreen> {
 
   @override
   void dispose() {
+    MapScreen.spotCardOpen.value = false;
     _cameraThrottle?.cancel();
     MapScreen.focusRequest.removeListener(_onFocusRequested);
     _searchController.dispose();
@@ -558,7 +597,7 @@ class _MapScreenState extends State<MapScreen> {
                         const Duration(milliseconds: 400)) {
                   return;
                 }
-                setState(() => _selectedId = null);
+                setState(() => _setSelected(null));
               },
             ),
             children: [
@@ -736,14 +775,14 @@ class _MapScreenState extends State<MapScreen> {
                 ),
         ),
 
-        // Filter chips.
+        // Filter chips, one row under the search field.
         Positioned(
           top: 0,
           left: 0,
           right: 0,
           child: SafeArea(
             child: Padding(
-              padding: const EdgeInsets.only(top: 66),
+              padding: const EdgeInsets.only(top: _MapMetrics.filterRowTop),
               child: SizedBox(
                 height: 44,
                 child: ListView.separated(
@@ -758,13 +797,12 @@ class _MapScreenState extends State<MapScreen> {
                       onTap: () => setState(() {
                         // Tapping the active chip clears it; "All" always
                         // resets the filter.
-                        _filterCategoryId =
-                            filter.categoryId == null || active
-                                ? null
-                                : filter.categoryId;
+                        _filterCategoryId = filter.categoryId == null || active
+                            ? null
+                            : filter.categoryId;
                         if (_selectedId != null &&
                             !_visible(state).any((s) => s.id == _selectedId)) {
-                          _selectedId = null;
+                          _setSelected(null);
                         }
                       }),
                       child: AnimatedContainer(
@@ -817,13 +855,13 @@ class _MapScreenState extends State<MapScreen> {
           ),
         ),
 
-        // One control column: fit all pins, share my location, go to my
-        // location. It lifts above the spot card so the two never overlap.
+        // One control column on the right. It sits clear of the Add button
+        // when nothing is selected, and above the spot card when one is.
         AnimatedPositioned(
           duration: AppMotion.quick,
           curve: AppMotion.easeOut,
           right: 16,
-          bottom: selected != null ? 244 : 96,
+          bottom: selected != null ? _MapMetrics.controlsAboveCard : 80,
           child: Column(
             children: [
               if (allSpots.length > 1)
@@ -889,7 +927,7 @@ class _MapScreenState extends State<MapScreen> {
         Positioned(
           left: 0,
           right: 0,
-          bottom: 92,
+          bottom: AppSpace.lg,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 430),
@@ -919,7 +957,7 @@ class _MapScreenState extends State<MapScreen> {
                           distanceKm: state.hasUserLocation
                               ? state.distanceKm(origin, selected)
                               : null,
-                          onClose: () => setState(() => _selectedId = null),
+                          onClose: () => setState(() => _setSelected(null)),
                         ),
                 ),
               ),
@@ -935,16 +973,12 @@ class _MapScreenState extends State<MapScreen> {
     required bool selected,
     required bool showPhoto,
   }) {
-    final width =
-        selected ? MapPinMetrics.selectedWidth : MapPinMetrics.width;
-    final height =
-        selected ? MapPinMetrics.selectedHeight : MapPinMetrics.height;
+    final width = selected ? MapPinMetrics.selectedWidth : MapPinMetrics.width;
+    final height = selected
+        ? MapPinMetrics.selectedHeight
+        : MapPinMetrics.height;
 
-    final pin = SpotPin(
-      spot: spot,
-      selected: selected,
-      showPhoto: showPhoto,
-    );
+    final pin = SpotPin(spot: spot, selected: selected, showPhoto: showPhoto);
 
     // Only the active pin animates. A TweenAnimationBuilder per marker would
     // spawn a ticker for every pin on the map and rebuild them all on each
@@ -970,7 +1004,7 @@ class _MapScreenState extends State<MapScreen> {
         onTap: () {
           FocusManager.instance.primaryFocus?.unfocus();
           _lastMarkerTap = DateTime.now();
-          setState(() => _selectedId = spot.id);
+          setState(() => _setSelected(spot.id));
           _moveMap(spot.location, 15);
         },
         behavior: HitTestBehavior.opaque,
@@ -1083,9 +1117,8 @@ class _FallbackNotice extends StatelessWidget {
                 text,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: AppColors.textSecondary,
-                ),
+                style: Theme.of(context).textTheme.labelLarge
+                    ?.copyWith(color: AppColors.textSecondary),
               ),
             ),
             const SizedBox(width: 6),
@@ -1136,7 +1169,7 @@ class _PlaceCard extends StatelessWidget {
     return GestureDetector(
       onTap: () => openSpot(context, spot),
       child: GlassPanel(
-        borderRadius: 26,
+        borderRadius: AppRadius.xl,
         blur: 30,
         padding: const EdgeInsets.all(10),
         shadows: const [
@@ -1150,10 +1183,10 @@ class _PlaceCard extends StatelessWidget {
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(AppRadius.md),
               child: SizedBox(
                 width: 104,
-                height: 112,
+                height: _MapMetrics.cardPhotoHeight,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -1171,6 +1204,39 @@ class _PlaceCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    // Close sits on the photo with a full 44pt touch area so
+                    // it never needs a tiny circle of its own.
+                    if (onClose != null)
+                      Positioned(
+                        left: 0,
+                        top: 0,
+                        child: PressButton(
+                          semanticLabel: 'Close place card',
+                          onTap: onClose!,
+                          child: SizedBox(
+                            width: 44,
+                            height: 44,
+                            child: Center(
+                              child: Container(
+                                width: 26,
+                                height: 26,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: const Color(0xB3000000),
+                                  border: Border.all(
+                                    color: const Color(0x33FFFFFF),
+                                  ),
+                                ),
+                                child: const Icon(
+                                  Icons.close_rounded,
+                                  color: Colors.white,
+                                  size: 16,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                     if (spot.bestTime != null)
                       Positioned(
                         left: 7,
@@ -1191,7 +1257,7 @@ class _PlaceCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 9.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -1225,8 +1291,8 @@ class _PlaceCard extends StatelessWidget {
                     children: [
                       const Icon(
                         Icons.place_rounded,
-                        color: AppColors.textFaint,
-                        size: 12,
+                        color: AppColors.textSecondary,
+                        size: 13,
                       ),
                       const SizedBox(width: 3),
                       Flexible(
@@ -1240,7 +1306,7 @@ class _PlaceCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
                             color: AppColors.textSecondary,
-                            fontSize: 11.5,
+                            fontSize: 12,
                           ),
                         ),
                       ),
@@ -1294,7 +1360,7 @@ class _PlaceCard extends StatelessWidget {
                         'View spot',
                         style: TextStyle(
                           color: AppColors.textPrimary.withValues(alpha: 0.9),
-                          fontSize: 11.5,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -1309,20 +1375,18 @@ class _PlaceCard extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 6),
+            const SizedBox(width: 4),
             SizedBox(
-              height: 112,
+              height: _MapMetrics.cardPhotoHeight,
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   PressButton(
-                    semanticLabel: saved
-                        ? 'Remove from saved'
-                        : 'Save spot',
+                    semanticLabel: saved ? 'Remove from saved' : 'Save spot',
                     onTap: () => toggleSaveWithFeedback(context, spot),
                     child: Container(
-                      width: 36,
-                      height: 36,
+                      width: AppLayout.minTapTarget,
+                      height: AppLayout.minTapTarget,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: saved
@@ -1349,8 +1413,8 @@ class _PlaceCard extends StatelessWidget {
                     semanticLabel: 'Directions to ${spot.title}',
                     onTap: () => openDirections(context, spot),
                     child: Container(
-                      width: 36,
-                      height: 36,
+                      width: AppLayout.minTapTarget,
+                      height: AppLayout.minTapTarget,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: const Color(0x14FFFFFF),
@@ -1359,29 +1423,10 @@ class _PlaceCard extends StatelessWidget {
                       child: const Icon(
                         Icons.near_me_rounded,
                         color: AppColors.textPrimary,
-                        size: 17,
+                        size: 20,
                       ),
                     ),
                   ),
-                  if (onClose != null)
-                    PressButton(
-                      semanticLabel: 'Close place card',
-                      onTap: onClose!,
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: const Color(0x14FFFFFF),
-                          border: Border.all(color: AppColors.glassBorder),
-                        ),
-                        child: const Icon(
-                          Icons.close_rounded,
-                          color: AppColors.textSecondary,
-                          size: 17,
-                        ),
-                      ),
-                    ),
                 ],
               ),
             ),
@@ -1393,7 +1438,11 @@ class _PlaceCard extends StatelessWidget {
 }
 
 class _StatChip extends StatelessWidget {
-  const _StatChip({required this.icon, required this.value, required this.tint});
+  const _StatChip({
+    required this.icon,
+    required this.value,
+    required this.tint,
+  });
 
   final IconData icon;
   final String value;
@@ -1404,13 +1453,13 @@ class _StatChip extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 11.5, color: tint),
+        Icon(icon, size: 13, color: tint),
         const SizedBox(width: 3),
         Text(
           value,
           style: const TextStyle(
             color: AppColors.textSecondary,
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1430,9 +1479,7 @@ class _LiveBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.success.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: AppColors.success.withValues(alpha: 0.3),
-        ),
+        border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
       ),
       child: const Row(
         mainAxisSize: MainAxisSize.min,

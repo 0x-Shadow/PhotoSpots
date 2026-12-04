@@ -97,7 +97,7 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
               return false;
             },
             child: SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: 130),
+              padding: const EdgeInsets.only(bottom: AppSpace.section),
               child: ResponsiveBody(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

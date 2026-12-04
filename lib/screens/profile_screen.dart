@@ -33,7 +33,12 @@ class ProfileScreen extends StatelessWidget {
       body: SafeArea(
         child: ResponsiveBody(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 130),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.xl,
+              AppSpace.sm,
+              AppSpace.xl,
+              AppLayout.pageBottomPad,
+            ),
             children: [
               Row(
                 children: [

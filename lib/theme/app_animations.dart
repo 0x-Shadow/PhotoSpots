@@ -93,16 +93,15 @@ class _RevealItemState extends State<RevealItem>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: AppMotion.layout,
-    );
-    _slide = Tween<double>(begin: 0.06, end: 0.0)
-        .chain(CurveTween(curve: AppMotion.easeOut))
-        .animate(_controller);
-    _fade = Tween<double>(begin: 0.0, end: 1.0)
-        .chain(CurveTween(curve: AppMotion.easeOut))
-        .animate(_controller);
+    _controller = AnimationController(vsync: this, duration: AppMotion.layout);
+    _slide = Tween<double>(
+      begin: 0.06,
+      end: 0.0,
+    ).chain(CurveTween(curve: AppMotion.easeOut)).animate(_controller);
+    _fade = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).chain(CurveTween(curve: AppMotion.easeOut)).animate(_controller);
 
     _delayTimer = Timer(AppMotion.staggerDelay(widget.index), () {
       if (mounted) _controller.forward();
@@ -160,13 +159,11 @@ class _PressButtonState extends State<PressButton>
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: AppMotion.instant,
-    );
-    _scale = Tween<double>(begin: 1.0, end: 0.96)
-        .chain(CurveTween(curve: AppMotion.easeOut))
-        .animate(_controller);
+    _controller = AnimationController(vsync: this, duration: AppMotion.instant);
+    _scale = Tween<double>(
+      begin: 1.0,
+      end: 0.96,
+    ).chain(CurveTween(curve: AppMotion.easeOut)).animate(_controller);
   }
 
   @override
@@ -195,18 +192,35 @@ class _PressButtonState extends State<PressButton>
       button: true,
       enabled: widget.enabled,
       label: widget.semanticLabel,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapDown: _onTapDown,
-        onTapUp: _onTapUp,
-        onTapCancel: () => _controller.reverse(),
-        child: AnimatedBuilder(
-          animation: _scale,
-          builder: (context, child) => Transform.scale(
-            scale: reduceMotion ? 1.0 : _scale.value,
-            child: child,
+      child: FocusableActionDetector(
+        enabled: widget.enabled,
+        includeFocusSemantics: false,
+        mouseCursor: widget.enabled
+            ? SystemMouseCursors.click
+            : MouseCursor.defer,
+        // Enter and Space come from WidgetsApp's default shortcuts, so a
+        // keyboard user activates a PressButton exactly like a tap.
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onTap();
+              return null;
+            },
           ),
-          child: widget.child,
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: _onTapDown,
+          onTapUp: _onTapUp,
+          onTapCancel: () => _controller.reverse(),
+          child: AnimatedBuilder(
+            animation: _scale,
+            builder: (context, child) => Transform.scale(
+              scale: reduceMotion ? 1.0 : _scale.value,
+              child: child,
+            ),
+            child: widget.child,
+          ),
         ),
       ),
     );
