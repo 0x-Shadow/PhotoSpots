@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -134,5 +135,17 @@ void main() {
     final ground = _over(AppColors.glassScrim, const Color(0xFFFFFFFF));
     expect(_contrast(AppColors.textPrimary, ground), greaterThanOrEqualTo(4.5));
     expect(_contrast(AppColors.textSecondary, ground), greaterThanOrEqualTo(4.5));
+  });
+
+  test('no file outside glass.dart opens a BackdropFilter', () {
+    final offenders = Directory('lib')
+        .listSync(recursive: true)
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart') && !f.path.endsWith('glass.dart'))
+        .where((f) => f.readAsStringSync().contains('BackdropFilter'))
+        .map((f) => f.path)
+        .toList();
+    expect(offenders, isEmpty,
+        reason: 'every blur must go through GlassPanel, or the material forks');
   });
 }

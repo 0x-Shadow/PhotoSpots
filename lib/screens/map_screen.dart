@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -1053,42 +1052,22 @@ class _MapControl extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x59000000),
-            blurRadius: 16,
-            offset: Offset(0, 6),
-          ),
-        ],
-      ),
-      child: ClipOval(
-        child: BackdropFilter(
-          filter: ui.ImageFilter.blur(sigmaX: 22, sigmaY: 22),
-          child: PressButton(
-            semanticLabel: semanticLabel,
-            onTap: onTap,
-            child: Container(
-              width: 48,
-              height: 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: const Color(0x29FFFFFF),
-                shape: BoxShape.circle,
-                border: Border.all(color: AppColors.glassBorder),
-              ),
-              child: loading
-                  ? const Padding(
-                      padding: EdgeInsets.all(14),
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : Icon(icon, color: AppColors.textPrimary, size: 20),
-            ),
-          ),
+    // The map's last hand-rolled blur: the shared control takes over, so the
+    // material cannot fork here. Its fill (0x3D0A0A0B) is deliberately darker
+    // than the 0x29FFFFFF it replaces — icons need the lift over bright tiles.
+    return GlassIconButton(
+      icon: icon,
+      semanticLabel: semanticLabel,
+      onTap: onTap,
+      size: 48,
+      loading: loading,
+      shadows: const [
+        BoxShadow(
+          color: Color(0x59000000),
+          blurRadius: 16,
+          offset: Offset(0, 6),
         ),
-      ),
+      ],
     );
   }
 }
