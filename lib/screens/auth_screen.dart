@@ -481,7 +481,7 @@ class _AuthScreenState extends State<AuthScreen> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: Color(0x99FFFFFF),
-                              fontSize: 11,
+                              fontSize: 12,
                               height: 1.5,
                             ),
                           ),
@@ -491,7 +491,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               '${AppInfo.name} · secure accounts',
                               style: const TextStyle(
                                 color: Color(0x80FFFFFF),
-                                fontSize: 10.5,
+                                fontSize: 12,
                               ),
                             ),
                           ),

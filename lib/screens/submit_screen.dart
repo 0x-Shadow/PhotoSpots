@@ -606,7 +606,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
                     'Step ${_step + 1} of 2',
                     style: const TextStyle(
                       color: AppColors.textSecondary,
-                      fontSize: 11,
+                      fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -912,7 +912,7 @@ class _PhotoStudioStep extends StatelessWidget {
                                   'GPS detected · $coverLocation',
                                   style: const TextStyle(
                                     color: Colors.white,
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -947,7 +947,7 @@ class _PhotoStudioStep extends StatelessWidget {
                                   'the pin next',
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 11,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -968,7 +968,7 @@ class _PhotoStudioStep extends StatelessWidget {
                             'Cover photo',
                             style: TextStyle(
                               color: Colors.white,
-                              fontSize: 11,
+                              fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -1061,7 +1061,7 @@ class _PhotoStudioStep extends StatelessWidget {
                                     'Cover',
                                     style: TextStyle(
                                       color: Colors.white,
-                                      fontSize: 9,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
@@ -1552,7 +1552,7 @@ class _PinAndDetailsStep extends StatelessWidget {
             ),
             child: const Text(
               'By publishing you agree to our Community Guidelines',
-              style: TextStyle(color: AppColors.textFaint, fontSize: 11.5),
+              style: TextStyle(color: AppColors.textFaint, fontSize: 12),
             ),
           ),
         ),

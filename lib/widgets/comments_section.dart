@@ -188,7 +188,7 @@ class _CommentsSectionState extends State<CommentsSection> {
           const SizedBox(height: 8),
           const Text(
             'Demo mode: comments stay on this device.',
-            style: TextStyle(color: AppColors.textFaint, fontSize: 11.5),
+            style: TextStyle(color: AppColors.textFaint, fontSize: 12),
           ),
         ],
       ],
@@ -264,7 +264,7 @@ class _CommentTile extends StatelessWidget {
                       formatAgo(comment.createdAt),
                       style: const TextStyle(
                         color: AppColors.textFaint,
-                        fontSize: 11,
+                        fontSize: 12,
                       ),
                     ),
                   ],

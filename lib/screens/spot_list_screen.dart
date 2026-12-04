@@ -159,7 +159,7 @@ class _SpotListScreenState extends State<SpotListScreen> {
                           'Tuned to your saves',
                           style: TextStyle(
                             color: AppColors.accent.withValues(alpha: 0.9),
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -354,7 +354,7 @@ class _RankRow extends StatelessWidget {
                               fameLabel,
                               style: const TextStyle(
                                 color: AppColors.accent,
-                                fontSize: 9.5,
+                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -369,7 +369,7 @@ class _RankRow extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: AppColors.textFaint,
-                                fontSize: 11,
+                                fontSize: 12,
                               ),
                             ),
                           ),
@@ -465,7 +465,7 @@ class _Metric extends StatelessWidget {
           value,
           style: const TextStyle(
             color: AppColors.textSecondary,
-            fontSize: 10.5,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
         ),

@@ -668,7 +668,7 @@ class _EngagementRow extends StatelessWidget {
                 label,
                 style: const TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 11.5,
+                  fontSize: 12,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -693,7 +693,7 @@ class _EngagementRow extends StatelessWidget {
                 'Live',
                 style: TextStyle(
                   color: AppColors.success,
-                  fontSize: 11,
+                  fontSize: 12,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -930,7 +930,7 @@ class _SolarLightCard extends StatelessWidget {
             "Today's light · computed for this location",
             style: TextStyle(
               color: AppColors.textFaint,
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -991,7 +991,7 @@ class _SolarCell extends StatelessWidget {
           label,
           style: const TextStyle(
             color: AppColors.textFaint,
-            fontSize: 10.5,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1033,7 +1033,7 @@ class _GearChip extends StatelessWidget {
             label,
             style: const TextStyle(
               color: AppColors.textSecondary,
-              fontSize: 11.5,
+              fontSize: 12,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -1249,7 +1249,7 @@ class _CommunityPhotosState extends State<_CommunityPhotos> {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 9.5,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),

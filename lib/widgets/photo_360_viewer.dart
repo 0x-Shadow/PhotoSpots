@@ -105,7 +105,7 @@ class _Photo360ViewerState extends State<Photo360Viewer> {
                         '360° · drag to look around',
                         style: TextStyle(
                           color: Colors.white,
-                          fontSize: 11,
+                          fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

@@ -715,7 +715,7 @@ class _Section extends StatelessWidget {
               style: const TextStyle(
                 fontFamily: 'Inter',
                 color: AppColors.textFaint,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 1.1,
               ),

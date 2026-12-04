@@ -51,6 +51,20 @@ PhotoSpot should be useful in the moment and responsible over time:
 | Profile & settings | Preferences for updates, units, and photo map pins. |
 | Publish | Camera/gallery upload, EXIF-placed pin, and a low-friction publishing flow. |
 
+## Website
+
+[`site/`](site/) is a static, dependency-free landing page — the 3D phone
+mockup, the interactive Lisbon map, and the spot gallery are plain HTML, CSS
+and JavaScript. It is deployed to GitHub Pages by
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) at
+<https://0x-shadow.github.io/PhotoSpots/>.
+
+To preview it locally:
+
+```bash
+python3 -m http.server 8123 --directory site
+```
+
 ## Tech stack
 
 - [Flutter](https://flutter.dev/) for Android, iOS, web, and desktop targets

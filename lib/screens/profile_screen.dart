@@ -47,7 +47,7 @@ class ProfileScreen extends StatelessWidget {
                       'PROFILE',
                       style: TextStyle(
                         color: AppColors.textFaint,
-                        fontSize: 10.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w700,
                         letterSpacing: 1.6,
                       ),
@@ -113,7 +113,7 @@ class ProfileScreen extends StatelessWidget {
                   '${AppInfo.name} v${AppInfo.version}',
                   style: const TextStyle(
                     color: AppColors.textFaint,
-                    fontSize: 11.5,
+                    fontSize: 12,
                   ),
                 ),
               ),
@@ -431,7 +431,7 @@ class _Chip extends StatelessWidget {
             label,
             style: TextStyle(
               color: color,
-              fontSize: 10.5,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
             ),
           ),
@@ -590,7 +590,7 @@ class _AccountButton extends StatelessWidget {
                 maxLines: 3,
                 style: const TextStyle(
                   color: AppColors.textSecondary,
-                  fontSize: 11.5,
+                  fontSize: 12,
                   height: 1.3,
                 ),
               ),
@@ -669,7 +669,7 @@ class _Stat extends StatelessWidget {
               label,
               style: const TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 11,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -765,7 +765,7 @@ class _Interests extends StatelessWidget {
                         category.label,
                         style: TextStyle(
                           color: category.color,
-                          fontSize: 11.5,
+                          fontSize: 12,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -780,7 +780,7 @@ class _Interests extends StatelessWidget {
               'Top tags: ${tags.take(5).map((tag) => '#$tag').join('  ')}',
               style: const TextStyle(
                 color: AppColors.textFaint,
-                fontSize: 11.5,
+                fontSize: 12,
                 height: 1.5,
               ),
             ),
@@ -900,7 +900,7 @@ class _SavesPreview extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 10.5,
+                                  fontSize: 12,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -978,7 +978,7 @@ class _YourSpots extends StatelessWidget {
                             '${formatCount(spot.likeCount)} likes',
                             style: const TextStyle(
                               color: AppColors.textFaint,
-                              fontSize: 11.5,
+                              fontSize: 12,
                             ),
                           ),
                         ],
@@ -1058,7 +1058,7 @@ class _Shortcuts extends StatelessWidget {
                       '${reference.longitude.toStringAsFixed(4)}',
                       style: const TextStyle(
                         color: AppColors.textFaint,
-                        fontSize: 11.5,
+                        fontSize: 12,
                       ),
                     ),
                   ],

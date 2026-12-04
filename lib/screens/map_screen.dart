@@ -1499,7 +1499,7 @@ class _LiveBadge extends StatelessWidget {
             'Live',
             style: TextStyle(
               color: AppColors.success,
-              fontSize: 9,
+              fontSize: 12,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.2,
             ),

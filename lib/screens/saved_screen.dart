@@ -79,7 +79,7 @@ class _SavedScreenState extends State<SavedScreen> {
                           'YOUR COLLECTION',
                           style: TextStyle(
                             color: AppColors.textFaint,
-                            fontSize: 10.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 1.6,
                           ),
@@ -117,7 +117,7 @@ class _SavedScreenState extends State<SavedScreen> {
                               : '${saved.length} ${saved.length == 1 ? 'place' : 'places'}',
                           style: const TextStyle(
                             color: AppColors.textSecondary,
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -374,7 +374,7 @@ class SavedSpotCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 9.5,
+                              fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -412,7 +412,7 @@ class SavedSpotCard extends StatelessWidget {
                           spot.rating.toStringAsFixed(1),
                           style: const TextStyle(
                             color: AppColors.textSecondary,
-                            fontSize: 11.5,
+                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
@@ -426,7 +426,7 @@ class SavedSpotCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: AppColors.textFaint,
-                              fontSize: 11.5,
+                              fontSize: 12,
                             ),
                           ),
                         ),

@@ -269,7 +269,7 @@ class _MetaChip extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: AppColors.textSecondary,
-                fontSize: 10.5,
+                fontSize: 12,
                 fontWeight: FontWeight.w500,
               ),
             ),

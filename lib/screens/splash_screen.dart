@@ -119,7 +119,7 @@ class SplashScreen extends StatelessWidget {
                     '${AppInfo.name} v${AppInfo.version}',
                     style: const TextStyle(
                       color: Color(0x80FFFFFF),
-                      fontSize: 11,
+                      fontSize: 12,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -151,7 +151,7 @@ class _WelcomeTag extends StatelessWidget {
         label,
         style: const TextStyle(
           color: Color(0xE6FFFFFF),
-          fontSize: 11.5,
+          fontSize: 12,
           fontWeight: FontWeight.w600,
         ),
       ),

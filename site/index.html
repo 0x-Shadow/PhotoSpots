@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PhotoSpot — the city, mapped by the people who shoot it</title>
+    <meta
+      name="description"
+      content="PhotoSpot is a community map of places worth stepping out for. Find the light, save the spot, and share the ones you love. Free on Android."
+    />
+    <meta name="theme-color" content="#08090b" />
+    <link rel="icon" href="assets/app-icon.png" />
+    <link rel="canonical" href="https://0x-shadow.github.io/PhotoSpots/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://0x-shadow.github.io/PhotoSpots/" />
+    <meta property="og:site_name" content="PhotoSpot" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:title" content="PhotoSpot — the city, mapped by the people who shoot it" />
+    <meta
+      property="og:description"
+      content="A community map of places worth stepping out for. Golden-hour viewpoints, quiet corners, and the light that makes them work."
+    />
+    <meta property="og:image" content="https://0x-shadow.github.io/PhotoSpots/assets/img/hero.jpg" />
+    <link rel="preload" href="assets/fonts/Inter.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    <header class="site-head" id="site-head">
+      <a class="brand" href="#top" aria-label="PhotoSpot home">
+        <img src="assets/app-icon.png" alt="" width="34" height="34" />
+        <span>PhotoSpot</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#explore">Explore the map</a>
+        <a href="#spots">The spots</a>
+        <a href="#inside">Inside the app</a>
+        <a href="#download">Download</a>
+      </nav>
+      <a class="btn btn--sm btn--light" href="#download">Get the app</a>
+      <button class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="mobile-nav">
+        <span></span><span></span>
+      </button>
+    </header>
+    <div class="mobile-nav" id="mobile-nav" hidden>
+      <a href="#explore">Explore the map</a>
+      <a href="#spots">The spots</a>
+      <a href="#inside">Inside the app</a>
+      <a href="#features">Why it works</a>
+      <a href="#download">Download</a>
+    </div>
+
+    <main id="main">
+      <!-- ───────────────────────── hero ───────────────────────── -->
+      <section class="hero" id="top">
+        <div class="hero__glow" aria-hidden="true"></div>
+        <div class="hero__grid" aria-hidden="true"></div>
+
+        <div class="hero__copy">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Community map · Lisbon</p>
+          <h1>
+            Know exactly<br />
+            where the <em>light</em><br />
+            falls.
+          </h1>
+          <p class="lede">
+            PhotoSpot is a map of places worth stepping out for — a golden-hour
+            ledge, an azulejo wall at 9am, the corner nobody posts. Found by
+            people who were actually there.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--light" href="#download">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16" /></svg>
+              Download for Android
+            </a>
+            <a class="btn btn--ghost" href="#explore">Explore the map
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+            </a>
+          </div>
+          <dl class="hero__facts">
+            <div><dt>Free</dt><dd>No ads, no paywall</dd></div>
+            <div><dt>2 min</dt><dd>To publish a spot</dd></div>
+            <div><dt>No feed</dt><dd>Real places only</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero__stage" id="hero-stage">
+          <div class="stage-glow" aria-hidden="true"></div>
+          <div class="orbit" aria-hidden="true"></div>
+
+          <div class="phone phone--hero" id="hero-phone">
+            <div class="phone__frame">
+              <div class="phone__screen">
+                <div class="p-status">
+                  <span>9:41</span>
+                  <span class="p-status__icons" aria-hidden="true">
+                    <i class="sig"></i><i class="wifi"></i><i class="batt"></i>
+                  </span>
+                </div>
+
+                <div class="p-map">
+                  <div class="p-map__canvas" aria-hidden="true">
+                    <svg viewBox="0 0 280 480" preserveAspectRatio="none">
+                      <defs>
+                        <linearGradient id="river" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0" stop-color="#0d1a26" />
+                          <stop offset="1" stop-color="#0a121b" />
+                        </linearGradient>
+                      </defs>
+                      <rect width="280" height="480" fill="#0b0d11" />
+                      <g stroke="#1b2027" stroke-width="1" fill="none">
+                        <path d="M-10 40 L290 10" /><path d="M-10 78 L290 46" />
+                        <path d="M-10 118 L290 84" /><path d="M-10 158 L290 122" />
+                        <path d="M-10 198 L290 160" /><path d="M-10 238 L290 198" />
+                        <path d="M-10 278 L290 236" /><path d="M-10 318 L290 274" />
+                      </g>
+                      <g stroke="#232a33" stroke-width="1.2" fill="none" opacity=".9">
+                        <path d="M40 -10 L84 490" /><path d="M104 -10 L150 490" />
+                        <path d="M168 -10 L214 490" /><path d="M232 -10 L276 490" />
+                      </g>
+                      <path d="M-10 330 C 60 320, 120 316, 180 332 C 230 345, 262 360, 290 352 L290 490 L-10 490 Z" fill="url(#river)" />
+                      <path d="M-10 330 C 60 320, 120 316, 180 332 C 230 345, 262 360, 290 352" stroke="#1d3b52" stroke-width="1.5" fill="none" />
+                    </svg>
+                  </div>
+
+                  <div class="p-pin p-pin--sm" style="left: 62%; top: 26%"></div>
+                  <div class="p-pin p-pin--sm" style="left: 34%; top: 40%"></div>
+                  <div class="p-pin p-pin--sm" style="left: 74%; top: 52%"></div>
+                  <div class="p-pin p-pin--sm" style="left: 46%; top: 62%"></div>
+                  <div class="p-pin p-pin--active" style="left: 57%; top: 34%">
+                    <span class="p-pin__pulse" aria-hidden="true"></span>
+                  </div>
+
+                  <div class="p-search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg>
+                    <span>Where to shoot today?</span>
+                  </div>
+                  <div class="p-chips">
+                    <span class="p-chip p-chip--on">Sunset</span>
+                    <span class="p-chip">Street</span>
+                    <span class="p-chip">Hidden</span>
+                  </div>
+
+                  <div class="p-card">
+                    <img src="assets/img/spot-graca.jpg" alt="" />
+                    <div class="p-card__body">
+                      <p class="p-card__time"><span class="dot dot--amber"></span>Golden hour · 18:42</p>
+                      <h3>Graça Rooftop Ledge</h3>
+                      <p class="p-card__meta">★ 4.9 · 1.2 km · Lisbon</p>
+                      <div class="p-card__row">
+                        <span class="p-btn p-btn--save">Save</span>
+                        <span class="p-btn p-btn--go">Directions</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="p-nav">
+                    <span class="p-nav__item is-on">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" /></svg>
+                    </span>
+                    <span class="p-nav__item">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" /></svg>
+                    </span>
+                    <span class="p-nav__item">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.8C19 15.6 12 20 12 20z" /></svg>
+                    </span>
+                    <span class="p-nav__item">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" /></svg>
+                    </span>
+                    <span class="p-add" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="chip chip--time" aria-hidden="true">
+            <span class="chip__icon chip__icon--amber">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19" /></svg>
+            </span>
+            <span><strong>Golden hour</strong><small>sunset in 42 min</small></span>
+          </div>
+
+          <div class="chip chip--saved" aria-hidden="true">
+            <span class="chip__icon">
+              <svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z" /></svg>
+            </span>
+            <span><strong>Saved to trip</strong><small>Friday · 5 spots</small></span>
+          </div>
+
+          <div class="chip chip--rating" aria-hidden="true">
+            <span class="chip__icon chip__icon--star">★</span>
+            <span><strong>4.9</strong><small>12.5k ratings</small></span>
+          </div>
+        </div>
+
+        <a class="scroll-hint" href="#explore" aria-label="Scroll to the map">
+          <span></span>
+        </a>
+      </section>
+
+      <!-- ───────────────────────── marquee ───────────────────────── -->
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track">
+          <span>Miradouro da Senhora do Monte</span><i>◆</i>
+          <span>Azulejo terrace</span><i>◆</i>
+          <span>Belém at low tide</span><i>◆</i>
+          <span>Tram 28, golden hour</span><i>◆</i>
+          <span>Pink Street after rain</span><i>◆</i>
+          <span>Graça rooftop ledge</span><i>◆</i>
+          <span>LX Factory murals</span><i>◆</i>
+          <span>Cais das Colunas</span><i>◆</i>
+          <span>Miradouro da Senhora do Monte</span><i>◆</i>
+          <span>Azulejo terrace</span><i>◆</i>
+          <span>Belém at low tide</span><i>◆</i>
+          <span>Tram 28, golden hour</span><i>◆</i>
+          <span>Pink Street after rain</span><i>◆</i>
+          <span>Graça rooftop ledge</span><i>◆</i>
+          <span>LX Factory murals</span><i>◆</i>
+          <span>Cais das Colunas</span><i>◆</i>
+        </div>
+      </div>
+
+      <!-- ───────────────────────── explore ───────────────────────── -->
+      <section class="section explore" id="explore">
+        <div class="section__head reveal">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span>The map is the product</p>
+          <h2>Twelve places. Real coordinates.<br />Pick one and see why it works.</h2>
+          <p class="section__lede">
+            Every pin carries a photo, the hour it looks best, and the note that
+            actually helps — where to stand, what lens, when the wall goes into
+            shade. Tap a pin or a name.
+          </p>
+        </div>
+
+        <div class="explorer reveal">
+          <div class="explorer__panel">
+            <div class="filters" role="group" aria-label="Filter spots by type">
+              <button class="filter is-on" data-filter="all" aria-pressed="true">All 12</button>
+              <button class="filter" data-filter="sunset" aria-pressed="false">Golden hour</button>
+              <button class="filter" data-filter="street" aria-pressed="false">Street</button>
+              <button class="filter" data-filter="skyline" aria-pressed="false">Skyline</button>
+              <button class="filter" data-filter="architecture" aria-pressed="false">Architecture</button>
+            </div>
+            <ul class="spot-list" id="spot-list" aria-label="Spots on the map"></ul>
+          </div>
+
+          <div class="explorer__map">
+            <div class="map">
+              <svg class="map__art" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="mapRiver" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#0c1a26" />
+                    <stop offset="1" stop-color="#091320" />
+                  </linearGradient>
+                  <radialGradient id="mapGlow" cx="0.72" cy="0.3" r="0.65">
+                    <stop offset="0" stop-color="#328aff" stop-opacity=".16" />
+                    <stop offset="1" stop-color="#328aff" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+                <rect width="100" height="100" fill="#0a0c10" />
+                <rect width="100" height="100" fill="url(#mapGlow)" />
+                <g stroke="#171c23" stroke-width=".35">
+                  <path d="M0 12 H100" /><path d="M0 24 H100" /><path d="M0 36 H100" />
+                  <path d="M0 48 H100" /><path d="M0 60 H100" /><path d="M0 72 H100" />
+                </g>
+                <g stroke="#1e242c" stroke-width=".45">
+                  <path d="M14 0 V100" /><path d="M30 0 V100" /><path d="M47 0 V100" />
+                  <path d="M64 0 V100" /><path d="M81 0 V100" /><path d="M94 0 V100" />
+                </g>
+                <g stroke="#2b333d" stroke-width=".7" fill="none">
+                  <path d="M4 74 C 26 66, 44 70, 62 64 S 88 58, 100 60" />
+                  <path d="M0 30 C 22 36, 38 30, 56 36 S 78 46, 100 40" />
+                  <path d="M22 0 C 26 20, 20 40, 26 62 S 34 86, 30 100" />
+                  <path d="M88 0 C 84 18, 92 34, 86 52 S 78 80, 82 100" />
+                </g>
+                <path d="M0 70 C 18 74, 34 82, 52 84 C 72 86, 86 92, 100 88 L100 100 L0 100 Z" fill="url(#mapRiver)" />
+                <path d="M0 70 C 18 74, 34 82, 52 84 C 72 86, 86 92, 100 88" stroke="#1b425c" stroke-width=".6" fill="none" />
+                <text x="6" y="96" class="map__label">RIO TEJO</text>
+                <text x="52" y="14" class="map__label">ALFAMA</text>
+                <text x="10" y="46" class="map__label">BELÉM</text>
+                <text x="70" y="66" class="map__label">BAIXA</text>
+              </svg>
+
+              <div class="map__pins" id="map-pins"></div>
+              <div class="map__card" id="map-card" role="status" aria-live="polite"></div>
+              <a class="map__attrib" href="https://www.openstreetmap.org/" target="_blank" rel="noreferrer noopener">Lisbon · 38.72°N 9.14°W</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── gallery ───────────────────────── -->
+      <section class="section spots" id="spots">
+        <div class="section__head reveal">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span>The spots</p>
+          <h2>A city, in eight frames.</h2>
+          <p class="section__lede">Photographs from the community map. Open one to see the hour, the tags, and the note.</p>
+        </div>
+
+        <div class="gallery reveal" id="gallery"></div>
+      </section>
+
+      <!-- ───────────────────────── inside ───────────────────────── -->
+      <section class="section inside" id="inside">
+        <div class="inside__copy reveal">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Inside the app</p>
+          <h2>Browse, open,<br />save, go.</h2>
+          <p class="section__lede">
+            A dark map that stays out of the way, a spot page that leads with
+            the photo, and a three-step publish flow. Try the screens — they are
+            the real layout, not a slideshow.
+          </p>
+          <div class="tabs" role="tablist" aria-label="App screens">
+            <button class="tab is-on" role="tab" id="tab-home" aria-selected="true" aria-controls="screen-home" data-screen="home">Home</button>
+            <button class="tab" role="tab" id="tab-detail" aria-selected="false" aria-controls="screen-detail" data-screen="detail">Spot</button>
+            <button class="tab" role="tab" id="tab-saved" aria-selected="false" aria-controls="screen-saved" data-screen="saved">Saved</button>
+            <button class="tab" role="tab" id="tab-publish" aria-selected="false" aria-controls="screen-publish" data-screen="publish">Publish</button>
+          </div>
+          <ul class="inside__notes">
+            <li><strong>Photo first.</strong> Every card opens with the image and the exact hour it was made for.</li>
+            <li><strong>EXIF doing the work.</strong> Publish a photo with GPS metadata and the pin, address, and city fill themselves in.</li>
+            <li><strong>Save it for later.</strong> Build a shortlist, sort by distance, and hand the whole plan to your phone's maps.</li>
+          </ul>
+        </div>
+
+        <div class="inside__stage">
+          <div class="stage-glow stage-glow--soft" aria-hidden="true"></div>
+          <div class="phone phone--big" id="app-phone">
+            <div class="phone__frame">
+              <div class="phone__screen" id="app-screen">
+                <!-- home -->
+                <div class="screen is-on" id="screen-home" role="tabpanel" aria-labelledby="tab-home" data-screen="home">
+                  <div class="p-status"><span>9:41</span><span class="p-status__icons"><i class="sig"></i><i class="wifi"></i><i class="batt"></i></span></div>
+                  <div class="sc-head">
+                    <div>
+                      <p class="sc-kicker">Wednesday · 18:04</p>
+                      <h3>Good light in<br />Lisbon today</h3>
+                    </div>
+                    <span class="sc-avatar"></span>
+                  </div>
+                  <div class="sc-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4 4" /></svg><span>Search places, cities, tags</span></div>
+                  <div class="sc-cats">
+                    <span class="sc-cat" style="--c: #ff4d6d"><i>♥</i>Date</span>
+                    <span class="sc-cat" style="--c: #ff9f0a"><i>◐</i>Sunset</span>
+                    <span class="sc-cat" style="--c: #4da3ff"><i>◎</i>Photo</span>
+                    <span class="sc-cat" style="--c: #34c759"><i>❋</i>Nature</span>
+                  </div>
+                  <p class="sc-label">Golden hour, near you</p>
+                  <div class="sc-rail">
+                    <article class="sc-tile sc-tile--wide">
+                      <img src="assets/img/spot-graca.jpg" alt="" />
+                      <div><strong>Graça Rooftop Ledge</strong><span>★ 4.9 · 1.2 km</span></div>
+                    </article>
+                    <article class="sc-tile sc-tile--wide">
+                      <img src="assets/img/spot-luzia.jpg" alt="" />
+                      <div><strong>Santa Luzia</strong><span>★ 4.8 · 2.0 km</span></div>
+                    </article>
+                  </div>
+                  <p class="sc-label">New this week</p>
+                  <div class="sc-grid">
+                    <article class="sc-tile"><img src="assets/img/spot-tram.jpg" alt="" /><div><strong>Tram 28</strong><span>★ 4.8</span></div></article>
+                    <article class="sc-tile"><img src="assets/img/spot-belem.jpg" alt="" /><div><strong>Belém Tower</strong><span>★ 4.7</span></div></article>
+                  </div>
+                  <div class="p-nav p-nav--static">
+                    <span class="p-nav__item is-on"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" /></svg></span>
+                    <span class="p-nav__item"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" /></svg></span>
+                    <span class="p-nav__item"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.8C19 15.6 12 20 12 20z" /></svg></span>
+                    <span class="p-nav__item"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" /></svg></span>
+                    <span class="p-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></span>
+                  </div>
+                </div>
+
+                <!-- detail -->
+                <div class="screen" id="screen-detail" role="tabpanel" aria-labelledby="tab-detail" data-screen="detail">
+                  <div class="sc-hero">
+                    <img src="assets/img/spot-graca.jpg" alt="" />
+                    <div class="sc-hero__top">
+                      <span class="sc-back">‹</span>
+                      <span class="sc-hero__acts"><i>⚑</i><i>⋯</i></span>
+                    </div>
+                    <div class="sc-hero__grad"></div>
+                    <div class="sc-hero__title">
+                      <span class="sc-badge">#1 in Lisbon</span>
+                      <h3>Graça Rooftop Ledge</h3>
+                      <p>★ 4.9 · 1.2k ratings · 1.2 km</p>
+                    </div>
+                  </div>
+                  <div class="sc-body">
+                    <div class="sc-facts">
+                      <div><span>Best time</span><strong>Golden hour</strong></div>
+                      <div><span>Focal</span><strong>24 mm</strong></div>
+                      <div><span>Tripod</span><strong>No</strong></div>
+                    </div>
+                    <p class="sc-para">
+                      A quiet residential ledge most tourists walk past. Full
+                      river view with no one behind you — arrive 45 minutes
+                      before sunset and set up against the stone wall.
+                    </p>
+                    <div class="sc-tags"><span>skyline</span><span>hidden gem</span><span>date</span></div>
+                    <div class="sc-actions">
+                      <span class="p-btn p-btn--save">Save</span>
+                      <span class="p-btn p-btn--go">Directions</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- saved -->
+                <div class="screen" id="screen-saved" role="tabpanel" aria-labelledby="tab-saved" data-screen="saved">
+                  <div class="p-status"><span>9:41</span><span class="p-status__icons"><i class="sig"></i><i class="wifi"></i><i class="batt"></i></span></div>
+                  <div class="sc-head sc-head--tight">
+                    <h3>Saved</h3>
+                    <span class="sc-pill">Friday plan</span>
+                  </div>
+                  <p class="sc-kicker">4 spots · 6.1 km loop</p>
+                  <ul class="sc-list">
+                    <li><img src="assets/img/spot-graca.jpg" alt="" /><div><strong>Graça Rooftop Ledge</strong><span>Golden hour · 1.2 km</span></div><i>›</i></li>
+                    <li><img src="assets/img/spot-tram.jpg" alt="" /><div><strong>Tram 28 at Graça</strong><span>Golden hour · 0.8 km</span></div><i>›</i></li>
+                    <li><img src="assets/img/spot-comercio.jpg" alt="" /><div><strong>Praça do Comércio</strong><span>Blue hour · 1.9 km</span></div><i>›</i></li>
+                    <li><img src="assets/img/spot-pink.jpg" alt="" /><div><strong>Pink Street</strong><span>Night · 2.2 km</span></div><i>›</i></li>
+                  </ul>
+                  <div class="p-nav p-nav--static">
+                    <span class="p-nav__item"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z" /></svg></span>
+                    <span class="p-nav__item"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" /></svg></span>
+                    <span class="p-nav__item is-on"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.8C19 15.6 12 20 12 20z" /></svg></span>
+                    <span class="p-nav__item"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5" /><path d="M5 20c0-3.3 3.1-5.5 7-5.5s7 2.2 7 5.5" /></svg></span>
+                    <span class="p-add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></span>
+                  </div>
+                </div>
+
+                <!-- publish -->
+                <div class="screen" id="screen-publish" role="tabpanel" aria-labelledby="tab-publish" data-screen="publish">
+                  <div class="p-status"><span>9:41</span><span class="p-status__icons"><i class="sig"></i><i class="wifi"></i><i class="batt"></i></span></div>
+                  <div class="sc-head sc-head--tight">
+                    <h3>New spot</h3>
+                    <span class="sc-step">1 / 3</span>
+                  </div>
+                  <div class="sc-steps"><i class="is-on"></i><i></i><i></i></div>
+                  <div class="sc-drop">
+                    <img src="assets/img/spot-lx.jpg" alt="" />
+                    <span class="sc-drop__badge">✓ GPS found</span>
+                  </div>
+                  <p class="sc-label">Location</p>
+                  <div class="sc-field"><strong>LX Factory, Lisbon</strong><span>38.7033, −9.1786</span></div>
+                  <p class="sc-label">Best time</p>
+                  <div class="sc-segments"><span class="is-on">Golden hour</span><span>Blue hour</span><span>Night</span></div>
+                  <div class="sc-actions sc-actions--full"><span class="p-btn p-btn--go">Continue</span></div>
+                </div>
+
+                <div class="phone__home" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── features ───────────────────────── -->
+      <section class="section features" id="features">
+        <div class="section__head reveal">
+          <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Why it works</p>
+          <h2>Built to be useful<br />while you're standing there.</h2>
+        </div>
+        <div class="feature-grid reveal">
+          <article class="feature">
+            <span class="feature__icon">
+              <svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z" /><circle cx="12" cy="10" r="2.6" /></svg>
+            </span>
+            <h3>Pins that are actually where you stand</h3>
+            <p>Read GPS from the photo's EXIF, drop the pin, and fill in the address. If the file has no location, you place it by hand in one drag.</p>
+          </article>
+          <article class="feature">
+            <span class="feature__icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" /><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1" /></svg>
+            </span>
+            <h3>The hour, not just the place</h3>
+            <p>Golden hour, blue hour, morning shade. Every spot tells you when it looks the way the photo looks, so you don't arrive to flat light.</p>
+          </article>
+          <article class="feature">
+            <span class="feature__icon">
+              <svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z" /></svg>
+            </span>
+            <h3>A shortlist you can walk</h3>
+            <p>Save spots into a trip plan, sort by distance, and open turn-by-turn directions. Your list survives offline and without an account.</p>
+          </article>
+          <article class="feature">
+            <span class="feature__icon">
+              <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13" /><circle cx="18.5" cy="15.5" r="2.5" /></svg>
+            </span>
+            <h3>Community data, not engagement bait</h3>
+            <p>Ranking uses real saves, freshness, and views. There is no AI-written feed and no invented recommendations — a spot is there because a person put it there.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ───────────────────────── download ───────────────────────── -->
+      <section class="section download" id="download">
+        <div class="download__card reveal">
+          <div class="download__bg" aria-hidden="true"></div>
+          <div class="download__copy">
+            <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Free · Android 7.0+ · 63 MB</p>
+            <h2>Take the map<br />with you.</h2>
+            <p class="section__lede">
+              Install the release APK directly from GitHub. No ads, no account
+              needed to browse, and publishing stays tied to a real person.
+            </p>
+            <div class="download__actions">
+              <a class="btn btn--light btn--lg" id="dl-primary" href="https://github.com/0x-Shadow/PhotoSpots/releases/latest">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 20h16" /></svg>
+                Download PhotoSpot
+              </a>
+              <a class="btn btn--ghost" href="https://github.com/0x-Shadow/PhotoSpots" target="_blank" rel="noreferrer noopener">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 19c-4 1.5-4-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.7c3-.3 6.1-1.5 6.1-6.7A5.2 5.2 0 0 0 18.9 5a4.9 4.9 0 0 0-.1-2.7s-1.2-.4-4 1.5a13 13 0 0 0-6.8 0C5.2 1.9 4 2.3 4 2.3A4.9 4.9 0 0 0 3.9 5a5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.1 6.4 6.1 6.7A3.4 3.4 0 0 0 7.7 18v4" /></svg>
+                Source on GitHub
+              </a>
+            </div>
+            <p class="download__note">
+              Current release <strong id="release-tag">v1.0.33</strong> ·
+              signed APK · <a href="https://github.com/0x-Shadow/PhotoSpots/releases/latest" target="_blank" rel="noreferrer noopener">all releases</a>
+            </p>
+          </div>
+
+          <div class="download__stats">
+            <div><span>12</span><p>curated spots to start</p></div>
+            <div><span>3</span><p>steps to publish</p></div>
+            <div><span>0</span><p>fake reviews or AI spots</p></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-foot">
+      <div class="site-foot__brand">
+        <img src="assets/app-icon.png" alt="" width="28" height="28" />
+        <span>PhotoSpot</span>
+        <small>A community map of places worth stepping out for.</small>
+      </div>
+      <nav aria-label="Footer">
+        <a href="#explore">Map</a>
+        <a href="#spots">Spots</a>
+        <a href="#features">Why it works</a>
+        <a href="https://github.com/0x-Shadow/PhotoSpots" target="_blank" rel="noreferrer noopener">GitHub</a>
+        <a href="https://github.com/0x-Shadow/PhotoSpots/releases/latest" target="_blank" rel="noreferrer noopener">Releases</a>
+        <a href="https://github.com/0x-Shadow/PhotoSpots/blob/main/LICENSE" target="_blank" rel="noreferrer noopener">MIT license</a>
+      </nav>
+      <p class="site-foot__fine">Demo photography. Built with Flutter and a lot of walking.</p>
+    </footer>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

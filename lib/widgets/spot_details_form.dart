@@ -388,7 +388,7 @@ class _LocationSummary extends StatelessWidget {
                       : address,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.bodySmall?.copyWith(fontSize: 11.5),
+                  style: theme.bodySmall?.copyWith(fontSize: 12),
                 ),
               ],
             ),
