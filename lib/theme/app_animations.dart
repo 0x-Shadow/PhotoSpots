@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 
 /// Animation system for PhotoSpot — purposeful motion that explains state,
@@ -63,6 +64,32 @@ class AppMotion {
   /// Stagger delay for list items, capped so long lists never feel slow.
   static Duration staggerDelay(int index) {
     return Duration(milliseconds: (index * 45).clamp(0, 240));
+  }
+
+  /// Hard ceiling on [springSettle]: no spring may make the UI wait longer
+  /// than this, however slowly it converges.
+  static const Duration springSettleCap = Duration(milliseconds: 420);
+
+  /// How long [description] takes to arrive within [epsilon] of its target —
+  /// the first `t` where `|x(t) - 1| < epsilon`, stepped in whole
+  /// milliseconds, and never longer than [springSettleCap].
+  ///
+  /// The bar's indicator uses the result as its controller duration, so the
+  /// motion the user sees and the duration this function reports cannot drift
+  /// apart.
+  static Duration springSettle(
+    SpringDescription description, {
+    double epsilon = 0.001,
+  }) {
+    const step = Duration(milliseconds: 1);
+    final simulation = SpringSimulation(description, 0, 1, 0);
+    var elapsed = Duration.zero;
+    while (elapsed < springSettleCap) {
+      elapsed += step;
+      final seconds = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+      if ((simulation.x(seconds) - 1).abs() < epsilon) return elapsed;
+    }
+    return springSettleCap;
   }
 }
 

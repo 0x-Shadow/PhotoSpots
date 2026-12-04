@@ -318,6 +318,20 @@ class AppLayout {
   /// scrollable tab stops clear of the raised disc.
   static const navBarClearance = 16.0;
 
+  /// The selection indicator that slides behind the bar's active icon:
+  /// wider and taller than the icon it lights, so it reads as a lit slot
+  /// rather than a highlight drawn tight around the glyph.
+  static const navIndicatorW = 64.0;
+  static const navIndicatorH = 34.0;
+
+  /// Distance from the capsule's top rim to the indicator.
+  ///
+  /// Derived, not measured: each item centres a 28px icon box, a 3px gap and
+  /// its label inside the 76px capsule, putting the icon's centre at 29.9px —
+  /// so a 34px pill starting at 13px lands on it (30px), while the icon's own
+  /// top edge sits 19px down, clear of the 10px specular.
+  static const navIndicatorTop = 13.0;
+
   /// Diameter of the Add disc.
   static const addButtonSize = 56.0;
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
@@ -50,6 +51,12 @@ class _RootShellState extends State<RootShell> with TickerProviderStateMixin {
   late final Animation<double> _tabFade;
   late final Animation<double> _tabScale;
 
+  /// One-shot lift for the floating bar, played once when the shell first
+  /// builds. Kept here rather than in the bar so it starts with the shell and
+  /// is skipped under reduced motion in one place.
+  late final AnimationController _barEntrance;
+  bool _barEntranceStarted = false;
+
   static const _screens = <Widget>[
     HomeScreen(),
     MapScreen(),
@@ -69,8 +76,47 @@ class _RootShellState extends State<RootShell> with TickerProviderStateMixin {
       parent: _tabController,
       curve: AppMotion.easeOut,
     );
-    _tabScale = Tween<double>(begin: 0.985, end: 1.0).animate(_tabFade);
+    // Begins oversized and settles to 1.0: the incoming screen lands rather
+    // than grows into place.
+    _tabScale = Tween<double>(begin: 1.012, end: 1.0).animate(_tabFade);
+    _barEntrance = AnimationController(
+      vsync: this,
+      duration: AppMotion.layout,
+    );
     RootShell._tabOpener = _selectTab;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Runs again if the system's motion setting changes mid-session, so the
+    // bar can never be left parked at opacity 0 by a preference it started
+    // under.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _barEntrance.value = 1;
+      _barEntranceStarted = true;
+      return;
+    }
+    if (_barEntranceStarted) return;
+    _barEntranceStarted = true;
+    _barEntrance.forward();
+  }
+
+  /// The bar rises 24px into place on first build; reduced motion gets the
+  /// finished bar with no travel at all.
+  Widget _withBarEntrance(Widget child) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return FadeTransition(
+      opacity: _barEntrance,
+      child: AnimatedBuilder(
+        animation: _barEntrance,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(0, 24 * (1 - _barEntrance.value)),
+          child: child,
+        ),
+        child: child,
+      ),
+    );
   }
 
   void _openSubmit() {
@@ -121,6 +167,7 @@ class _RootShellState extends State<RootShell> with TickerProviderStateMixin {
   @override
   void dispose() {
     _tabController.dispose();
+    _barEntrance.dispose();
     if (RootShell._tabOpener == _selectTab) RootShell._tabOpener = null;
     super.dispose();
   }
@@ -176,10 +223,12 @@ class _RootShellState extends State<RootShell> with TickerProviderStateMixin {
             backgroundColor: AppColors.background,
             extendBody: true,
             body: _animatedScreen(),
-            bottomNavigationBar: _NavBar(
-              selectedIndex: _index,
-              onSelect: _selectTab,
-              onAdd: _openSubmit,
+            bottomNavigationBar: _withBarEntrance(
+              _NavBar(
+                selectedIndex: _index,
+                onSelect: _selectTab,
+                onAdd: _openSubmit,
+              ),
             ),
           );
         },
@@ -209,7 +258,7 @@ class _Destination {
 /// disc's overhang as the bar's own top padding — the disc escapes the
 /// material without ever escaping the layout box, so the body's inset stays
 /// predictable.
-class _NavBar extends StatelessWidget {
+class _NavBar extends StatefulWidget {
   const _NavBar({
     required this.selectedIndex,
     required this.onSelect,
@@ -244,11 +293,126 @@ class _NavBar extends StatelessWidget {
   ];
 
   @override
+  State<_NavBar> createState() => _NavBarState();
+}
+
+/// The bar's state: it owns the spring that slides one lit slot from icon to
+/// icon, so switching tabs reads as movement rather than a colour swap.
+class _NavBarState extends State<_NavBar> with SingleTickerProviderStateMixin {
+  /// Snappy, with no visible bounce: this is the damping *ratio* ζ = 0.85.
+  /// The plan's `damping: 0.85` is the coefficient form — with stiffness 300
+  /// that is ζ ≈ 0.024, a spring that rings for ~16s and, cut off at the cap,
+  /// stops at 52% of its travel (measured, not guessed).
+  static final SpringDescription _spring = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 300,
+    ratio: 0.85,
+  );
+
+  static final SpringSimulation _simulation = SpringSimulation(
+    _spring,
+    0,
+    1,
+    0,
+  );
+
+  /// The spring's arrival time, computed once: it is both the controller's
+  /// duration and the window the simulation is sampled over, so the two
+  /// cannot drift apart.
+  late final Duration _settle = AppMotion.springSettle(_spring);
+
+  late final AnimationController _indicator;
+
+  /// Left edge of the indicator as last painted, in capsule coordinates: the
+  /// point a new slide starts from, so interrupting a slide in flight never
+  /// jumps the pill backwards.
+  double? _lastLeft;
+  double _slideFrom = 0;
+  bool _slidePending = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Starts at rest, already lit on the selected slot.
+    _indicator = AnimationController(vsync: this, duration: _settle, value: 1);
+  }
+
+  @override
+  void didUpdateWidget(covariant _NavBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.selectedIndex == widget.selectedIndex) return;
+    _slidePending = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _indicator.value = 1;
+    } else {
+      _indicator.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _indicator.dispose();
+    super.dispose();
+  }
+
+  /// Where the spring has reached: 0 until it starts, and exactly 1 at rest
+  /// so the pill lands dead centre on the icon rather than within epsilon of
+  /// it.
+  double get _progress {
+    if (_indicator.value >= 1) return 1;
+    final seconds =
+        _indicator.value * _settle.inMicroseconds / Duration.microsecondsPerSecond;
+    return _simulation.x(seconds);
+  }
+
+  /// The lit slot: a pill riding the spring from wherever it last painted to
+  /// the newly selected icon's centre.
+  ///
+  /// Painted *behind* the row, inside the capsule's clip, so the icon it
+  /// lights always sits on top of it.
+  Widget _indicatorLayer(List<double> centres) {
+    return AnimatedBuilder(
+      animation: _indicator,
+      builder: (context, _) {
+        final target =
+            centres[widget.selectedIndex] - AppLayout.navIndicatorW / 2;
+        _lastLeft ??= target;
+        if (_slidePending) {
+          _slideFrom = _lastLeft!;
+          _slidePending = false;
+        }
+        final left = _slideFrom + (target - _slideFrom) * _progress;
+        _lastLeft = left;
+        return Transform.translate(
+          offset: Offset(left, 0),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: SizedBox(
+              width: AppLayout.navIndicatorW,
+              height: AppLayout.navIndicatorH,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: AppColors.accentSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  border: Border.all(
+                    color: AppColors.glassHighlight,
+                    width: 1,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     Widget item(int i) => _NavItem(
-      destination: destinations[i],
-      selected: selectedIndex == i,
-      onTap: () => onSelect(i),
+      destination: _NavBar.destinations[i],
+      selected: widget.selectedIndex == i,
+      onTap: () => widget.onSelect(i),
     );
 
     return SafeArea(
@@ -275,14 +439,42 @@ class _NavBar extends StatelessWidget {
                   borderRadius: AppLayout.navBarHeight / 2,
                   blur: 24,
                   padding: EdgeInsets.zero,
-                  child: Row(
-                    children: [
-                      Expanded(child: item(0)),
-                      Expanded(child: item(1)),
-                      const SizedBox(width: AppLayout.addButtonSize),
-                      Expanded(child: item(2)),
-                      Expanded(child: item(3)),
-                    ],
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      // Four equal slots either side of the Add gap — the
+                      // same arithmetic the Row below lays out, so the pill
+                      // and the icon it lights share a centre by
+                      // construction. The test asserts that alignment.
+                      final slot =
+                          (constraints.maxWidth - AppLayout.addButtonSize) / 4;
+                      final centres = <double>[
+                        slot * 0.5,
+                        slot * 1.5,
+                        slot * 2.5 + AppLayout.addButtonSize,
+                        slot * 3.5 + AppLayout.addButtonSize,
+                      ];
+                      return Stack(
+                        fit: StackFit.passthrough,
+                        children: [
+                          Positioned(
+                            top: AppLayout.navIndicatorTop,
+                            left: 0,
+                            right: 0,
+                            height: AppLayout.navIndicatorH,
+                            child: _indicatorLayer(centres),
+                          ),
+                          Row(
+                            children: [
+                              Expanded(child: item(0)),
+                              Expanded(child: item(1)),
+                              const SizedBox(width: AppLayout.addButtonSize),
+                              Expanded(child: item(2)),
+                              Expanded(child: item(3)),
+                            ],
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),
@@ -291,7 +483,7 @@ class _NavBar extends StatelessWidget {
                 left: 0,
                 right: 0,
                 height: AppLayout.addButtonSize,
-                child: Center(child: _AddButton(onTap: onAdd)),
+                child: Center(child: _AddButton(onTap: widget.onAdd)),
               ),
             ],
           ),
@@ -301,8 +493,9 @@ class _NavBar extends StatelessWidget {
   }
 }
 
-/// One destination: a capsule that lights up behind the icon, a label that
-/// never changes size between states so the bar cannot twitch when switching.
+/// One destination: an icon slot the bar's shared indicator slides behind,
+/// and a label that never changes size between states so the bar cannot
+/// twitch when switching.
 class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.destination,
@@ -316,8 +509,6 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    final duration = reduceMotion ? Duration.zero : AppMotion.quick;
     final color = selected ? AppColors.accent : AppColors.textSecondary;
 
     return Semantics(
@@ -332,20 +523,17 @@ class _NavItem extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AnimatedContainer(
-                  duration: duration,
-                  curve: AppMotion.easeOut,
-                  width: 56,
+                // The icon box keeps the item's exact historical geometry
+                // (28px + 3px gap + label, centred in the capsule) so the
+                // shared indicator's own numbers still land on the glyph.
+                SizedBox(
                   height: 28,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: selected ? AppColors.accentSoft : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
-                  child: Icon(
-                    selected ? destination.activeIcon : destination.icon,
-                    color: color,
-                    size: 22,
+                  child: Center(
+                    child: Icon(
+                      selected ? destination.activeIcon : destination.icon,
+                      color: color,
+                      size: 22,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 3),

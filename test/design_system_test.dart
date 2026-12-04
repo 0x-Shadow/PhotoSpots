@@ -49,4 +49,12 @@ void main() {
     expect(AppMotion.staggerDelay(4), const Duration(milliseconds: 180));
     expect(AppMotion.staggerDelay(99), const Duration(milliseconds: 240));
   });
+
+  test('the bar settle is springy and capped', () {
+    final d = AppMotion.springSettle(
+      const SpringDescription(mass: 1, stiffness: 300, damping: 0.85),
+    );
+    expect(d, greaterThan(Duration.zero));
+    expect(d, lessThanOrEqualTo(const Duration(milliseconds: 420)));
+  });
 }

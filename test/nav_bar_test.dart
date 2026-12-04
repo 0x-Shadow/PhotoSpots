@@ -198,4 +198,101 @@ void main() {
       );
     }
   });
+
+  testWidgets('the indicator rides the spring onto the selected icon', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+
+    // The shell rebuilds the bar on every tab change, so the widget identity
+    // is re-read per iteration rather than captured once.
+    Finder barNow() {
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      final bar = scaffold.bottomNavigationBar!;
+      return find.byWidgetPredicate((w) => identical(w, bar));
+    }
+
+    // The pill is the bar's only accentSoft-filled box now that each item
+    // paints no highlight of its own.
+    Finder pillNow() => find.descendant(
+      of: barNow(),
+      matching: find.byWidgetPredicate((w) {
+        if (w is! DecoratedBox) return false;
+        final decoration = w.decoration;
+        return decoration is BoxDecoration &&
+            decoration.color == AppColors.accentSoft;
+      }),
+    );
+
+    const activeIcons = <String, IconData>{
+      'Home': Icons.home_rounded,
+      'Map': Icons.map_rounded,
+      'Saved': Icons.bookmark_rounded,
+      'Profile': Icons.person_rounded,
+    };
+
+    for (final entry in activeIcons.entries) {
+      await tester.tap(find.text(entry.key).last);
+      await tester.pumpAndSettle();
+
+      expect(pillNow(), findsOneWidget, reason: 'no indicator on ${entry.key}');
+      final pillCentre = tester.getCenter(pillNow());
+      final iconCentre = tester.getCenter(
+        find.descendant(
+          of: barNow(),
+          matching: find.byIcon(entry.value),
+        ),
+      );
+      expect(
+        pillCentre.dx,
+        moreOrLessEquals(iconCentre.dx, epsilon: 1.0),
+        reason: '${entry.key}: the pill is ${pillCentre.dx} '
+            'against the icon at ${iconCentre.dx}',
+      );
+      expect(
+        pillCentre.dy,
+        moreOrLessEquals(iconCentre.dy, epsilon: 1.0),
+        reason: '${entry.key}: the pill is ${pillCentre.dy} '
+            'against the icon at ${iconCentre.dy}',
+      );
+    }
+  });
+
+  testWidgets('reduced motion removes the animation but keeps every control', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: const RootShell(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.bySemanticsLabel('Add a spot'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Show the spot at its best'),
+      findsOneWidget,
+      reason: 'Add stopped working under reduced motion',
+    );
+    // The submit route covers the bar; back out before walking the tabs.
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+
+    for (final tab in ['Map', 'Saved', 'Profile', 'Home']) {
+      await tester.tap(find.text(tab).last);
+      await tester.pump();
+      expect(tester.takeException(), isNull, reason: '$tab under reduced motion');
+      expect(
+        find.bySemanticsLabel('Add a spot'),
+        findsOneWidget,
+        reason: 'Add vanished on $tab under reduced motion',
+      );
+    }
+  });
 }
