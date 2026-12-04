@@ -43,149 +43,152 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          _HeroHeader(greeting: _greeting()),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpace.xl,
-              AppSpace.lg,
-              AppSpace.xl,
-              AppLayout.pageBottomPad,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _CommunityBanner(
-                  live: state.realtimeConnected,
-                  onTap: () => Navigator.of(context).push(
-                    AppMotion.slideUp(
-                      SpotListScreen(
-                        title: 'Recommended by people',
-                        subtitle: 'The spots the community actually saves, likes and talks about.',
-                        spotIds: [
-                          for (final spot in state.recommendedSpots) spot.id,
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                if (spotlight == null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 56),
-                    child: EmptyState(
-                      icon: Icons.explore_rounded,
-                      title: 'No spots yet',
-                      message: 'Add the first photo spot and start the map.',
-                      actionLabel: 'Add a spot',
-                      onAction: () => Navigator.of(context)
-                          .push(AppMotion.slideUpModal(const SubmitScreen())),
-                    ),
-                  )
-                else ...[
-                  const SizedBox(height: 28),
-                  _SectionHeader(
-                    icon: Icons.wb_sunny_rounded,
-                    iconColor: AppColors.star,
-                    title: 'Tonight’s golden hour',
-                    actionLabel: 'See map',
-                    onAction: () => RootShell.openTab(1),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Best light near ${goldenHour?.city ?? spotlight.city} — '
-                    'saved by the community.',
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13,
-                      height: 1.35,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  _SpotlightCarousel(spots: spotlightPool),
-                  const SizedBox(height: 30),
-                  _SectionHeader(
-                    icon: Icons.layers_rounded,
-                    iconColor: AppColors.textSecondary,
-                    title: 'Categories',
-                    actionLabel: 'See all',
-                    onAction: () =>
-                        Navigator.of(context)
-                            .push(AppMotion.slideUp(const CategoriesScreen())),
-                  ),
-                  const SizedBox(height: 14),
-                  _CategoriesGrid(
-                    onTap: (category) => Navigator.of(context).push(
+      body: SafeArea(
+        top: false,
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            _HeroHeader(greeting: _greeting()),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.xl,
+                AppSpace.lg,
+                AppSpace.xl,
+                AppLayout.pageBottomPad,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _CommunityBanner(
+                    live: state.realtimeConnected,
+                    onTap: () => Navigator.of(context).push(
                       AppMotion.slideUp(
                         SpotListScreen(
-                          title: category.label,
-                          subtitle: category.subtitle,
+                          title: 'Recommended by people',
+                          subtitle: 'The spots the community actually saves, likes and talks about.',
                           spotIds: [
-                            for (final spot in state.categorySpots(category))
-                              spot.id,
+                            for (final spot in state.recommendedSpots) spot.id,
                           ],
-                          emptyMessage:
-                              'No ${category.label.toLowerCase()} spots yet. Add the first one.',
                         ),
                       ),
                     ),
                   ),
-                  if (picks.isNotEmpty) ...[
+                  if (spotlight == null)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 56),
+                      child: EmptyState(
+                        icon: Icons.explore_rounded,
+                        title: 'No spots yet',
+                        message: 'Add the first photo spot and start the map.',
+                        actionLabel: 'Add a spot',
+                        onAction: () => Navigator.of(context)
+                            .push(AppMotion.slideUpModal(const SubmitScreen())),
+                      ),
+                    )
+                  else ...[
+                    const SizedBox(height: 28),
+                    _SectionHeader(
+                      icon: Icons.wb_sunny_rounded,
+                      iconColor: AppColors.star,
+                      title: 'Tonight’s golden hour',
+                      actionLabel: 'See map',
+                      onAction: () => RootShell.openTab(1),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Best light near ${goldenHour?.city ?? spotlight.city} — '
+                      'saved by the community.',
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    _SpotlightCarousel(spots: spotlightPool),
                     const SizedBox(height: 30),
                     _SectionHeader(
-                      icon: Icons.near_me_rounded,
-                      iconColor: AppColors.accent,
-                      title: state.hasUserLocation
-                          ? 'Near you'
-                          : 'Community favorites',
+                      icon: Icons.layers_rounded,
+                      iconColor: AppColors.textSecondary,
+                      title: 'Categories',
                       actionLabel: 'See all',
-                      onAction: () => Navigator.of(context).push(
+                      onAction: () =>
+                          Navigator.of(context)
+                              .push(AppMotion.slideUp(const CategoriesScreen())),
+                    ),
+                    const SizedBox(height: 14),
+                    _CategoriesGrid(
+                      onTap: (category) => Navigator.of(context).push(
                         AppMotion.slideUp(
                           SpotListScreen(
-                            title: state.hasUserLocation
-                                ? 'Near you'
-                                : 'Community favorites',
-                            subtitle: state.hasUserLocation
-                                ? 'Closest photo spots to your current location.'
-                                : 'The most saved and liked spots right now.',
-                            spotIds: [for (final spot in picks) spot.id],
-                            sort: state.hasUserLocation
-                                ? SpotListSort.nearest
-                                : SpotListSort.popular,
+                            title: category.label,
+                            subtitle: category.subtitle,
+                            spotIds: [
+                              for (final spot in state.categorySpots(category))
+                                spot.id,
+                            ],
+                            emptyMessage:
+                                'No ${category.label.toLowerCase()} spots yet. Add the first one.',
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    SizedBox(
-                      height: 208,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        clipBehavior: Clip.none,
-                        itemCount: picks.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 12),
-                        itemBuilder: (_, i) {
-                          return RevealItem(
-                            index: i + 1,
-                            total: picks.length + 1,
-                            child: SizedBox(
-                              width: 230,
-                              child: TopPickCard(
-                                spot: picks[i],
-                                heroTag: 'pick-$i-${picks[i].id}',
-                              ),
+                    if (picks.isNotEmpty) ...[
+                      const SizedBox(height: 30),
+                      _SectionHeader(
+                        icon: Icons.near_me_rounded,
+                        iconColor: AppColors.accent,
+                        title: state.hasUserLocation
+                            ? 'Near you'
+                            : 'Community favorites',
+                        actionLabel: 'See all',
+                        onAction: () => Navigator.of(context).push(
+                          AppMotion.slideUp(
+                            SpotListScreen(
+                              title: state.hasUserLocation
+                                  ? 'Near you'
+                                  : 'Community favorites',
+                              subtitle: state.hasUserLocation
+                                  ? 'Closest photo spots to your current location.'
+                                  : 'The most saved and liked spots right now.',
+                              spotIds: [for (final spot in picks) spot.id],
+                              sort: state.hasUserLocation
+                                  ? SpotListSort.nearest
+                                  : SpotListSort.popular,
                             ),
-                          );
-                        },
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 14),
+                      SizedBox(
+                        height: 208,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          clipBehavior: Clip.none,
+                          itemCount: picks.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 12),
+                          itemBuilder: (_, i) {
+                            return RevealItem(
+                              index: i + 1,
+                              total: picks.length + 1,
+                              child: SizedBox(
+                                width: 230,
+                                child: TopPickCard(
+                                  spot: picks[i],
+                                  heroTag: 'pick-$i-${picks[i].id}',
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

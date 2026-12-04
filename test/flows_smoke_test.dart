@@ -89,6 +89,11 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
+    // scrollUntilVisible stops once the item is *built*, which can be inside
+    // the cache extent but outside the viewport — the same trap line 54
+    // avoids for TrendingCard.
+    await tester.ensureVisible(find.text('Plan a trip'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Plan a trip').first);
     await tester.pumpAndSettle();
     expect(find.text('Plan Your Trip'), findsOneWidget);

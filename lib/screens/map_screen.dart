@@ -927,7 +927,9 @@ class _MapScreenState extends State<MapScreen> {
         Positioned(
           left: 0,
           right: 0,
-          bottom: AppSpace.lg,
+          // Positioned ignores MediaQuery, so the card is told where the
+          // floating bar starts instead of inheriting it.
+          bottom: AppLayout.floatingBarTopOf(context) + AppLayout.navBarClearance,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 430),

@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import '../widgets/glass.dart';
 import '../widgets/state_views.dart';
 import 'home_screen.dart';
 import 'map_screen.dart';
@@ -16,8 +17,9 @@ import 'submit_screen.dart';
 /// The app shell: four destinations plus one primary action.
 ///
 /// The bar holds only real destinations, so every tab means "go somewhere".
-/// Adding a spot is a FloatingActionButton, the one thing on screen that is
-/// always allowed to float above the content and be found without reading.
+/// Adding a spot lives *inside* the bar, in a raised centre slot: the one
+/// control that must be reachable one-handed from every tab, and the one
+/// element allowed to break the glass.
 class RootShell extends StatefulWidget {
   const RootShell({super.key});
 
@@ -85,13 +87,26 @@ class _RootShellState extends State<RootShell> with TickerProviderStateMixin {
     _tabController.forward(from: 0.4);
   }
 
+  /// Scrollable tabs stop this far above the floating bar. The map is
+  /// full-bleed and sets its own inset, so it is never padded here.
+  static const _paddedTabs = {0, 2, 3};
+
+  Widget _tabScreen(int i) {
+    final screen = _screens[i];
+    if (!_paddedTabs.contains(i)) return screen;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: AppLayout.navBarClearance),
+      child: screen,
+    );
+  }
+
   Widget _animatedScreen() {
     final stack = IndexedStack(
       index: _index,
       children: [
         for (var i = 0; i < _screens.length; i++)
           if (_built.contains(i))
-            TickerMode(enabled: i == _index, child: _screens[i])
+            TickerMode(enabled: i == _index, child: _tabScreen(i))
           else
             const SizedBox.shrink(),
       ],
@@ -159,22 +174,13 @@ class _RootShellState extends State<RootShell> with TickerProviderStateMixin {
 
           return Scaffold(
             backgroundColor: AppColors.background,
+            extendBody: true,
             body: _animatedScreen(),
             bottomNavigationBar: _NavBar(
               selectedIndex: _index,
               onSelect: _selectTab,
+              onAdd: _openSubmit,
             ),
-            // The Add button sits above the bar, at the end of the thumb's
-            // reach. It steps aside on the map while a spot card is open so
-            // the card never has to fight it for the same corner.
-            floatingActionButton: ValueListenableBuilder<bool>(
-              valueListenable: MapScreen.spotCardOpen,
-              builder: (context, cardOpen, _) {
-                if (_index == 1 && cardOpen) return const SizedBox.shrink();
-                return _AddButton(onTap: _openSubmit);
-              },
-            ),
-            floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
           );
         },
       ),
@@ -195,16 +201,24 @@ class _Destination {
   final String label;
 }
 
-/// The bottom bar: one opaque strip, one hairline, four destinations.
+/// The bottom bar: a floating glass capsule, four destinations, and Add
+/// breaking through its top edge.
 ///
-/// Opaque rather than frosted on purpose — a bar that is part of the chrome
-/// never makes the user wonder how much content is hiding behind it, and it
-/// costs nothing to scroll.
+/// `SafeArea` first so the gesture inset is absorbed outside the capsule, then
+/// a lift so the capsule touches no edge, then a stack that reserves the Add
+/// disc's overhang as the bar's own top padding — the disc escapes the
+/// material without ever escaping the layout box, so the body's inset stays
+/// predictable.
 class _NavBar extends StatelessWidget {
-  const _NavBar({required this.selectedIndex, required this.onSelect});
+  const _NavBar({
+    required this.selectedIndex,
+    required this.onSelect,
+    required this.onAdd,
+  });
 
   final int selectedIndex;
   final ValueChanged<int> onSelect;
+  final VoidCallback onAdd;
 
   static const destinations = <_Destination>[
     _Destination(
@@ -231,25 +245,54 @@ class _NavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        border: Border(top: BorderSide(color: AppColors.hairline)),
-      ),
-      child: SafeArea(
-        top: false,
+    Widget item(int i) => _NavItem(
+      destination: destinations[i],
+      selected: selectedIndex == i,
+      onTap: () => onSelect(i),
+    );
+
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppLayout.navBarSideMargin,
+          0,
+          AppLayout.navBarSideMargin,
+          AppLayout.navBarLift,
+        ),
         child: SizedBox(
-          height: AppLayout.navBarHeight,
-          child: Row(
+          height: AppLayout.navBarHeight + AppLayout.navBarAddOverhang,
+          child: Stack(
             children: [
-              for (var i = 0; i < destinations.length; i++)
-                Expanded(
-                  child: _NavItem(
-                    destination: destinations[i],
-                    selected: selectedIndex == i,
-                    onTap: () => onSelect(i),
+              Positioned(
+                top: AppLayout.navBarAddOverhang,
+                left: 0,
+                right: 0,
+                height: AppLayout.navBarHeight,
+                child: GlassPanel(
+                  tone: GlassTone.strong,
+                  form: GlassForm.blur,
+                  borderRadius: AppLayout.navBarHeight / 2,
+                  blur: 24,
+                  padding: EdgeInsets.zero,
+                  child: Row(
+                    children: [
+                      Expanded(child: item(0)),
+                      Expanded(child: item(1)),
+                      const SizedBox(width: AppLayout.addButtonSize),
+                      Expanded(child: item(2)),
+                      Expanded(child: item(3)),
+                    ],
                   ),
                 ),
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: AppLayout.addButtonSize,
+                child: Center(child: _AddButton(onTap: onAdd)),
+              ),
             ],
           ),
         ),
@@ -330,7 +373,11 @@ class _NavItem extends StatelessWidget {
   }
 }
 
-/// The primary action: the app's white treatment on a floating disc.
+/// The primary action: the app's white treatment on a disc that rises through
+/// the bar's top edge.
+///
+/// A plain control rather than a FloatingActionButton — the bar owns it now,
+/// and the wide rail's `leading` shares the same widget.
 class _AddButton extends StatelessWidget {
   const _AddButton({required this.onTap});
 
@@ -341,18 +388,28 @@ class _AddButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Add a spot',
-      child: SizedBox(
-        width: AppLayout.addButtonSize,
-        height: AppLayout.addButtonSize,
-        child: FloatingActionButton(
-          heroTag: 'add-spot',
-          onPressed: onTap,
-          elevation: 8,
-          highlightElevation: 4,
-          backgroundColor: AppColors.action,
-          foregroundColor: AppColors.onAction,
-          shape: const CircleBorder(),
-          child: const Icon(Icons.add_rounded, size: 28),
+      child: PressButton(
+        onTap: onTap,
+        child: Container(
+          width: AppLayout.addButtonSize,
+          height: AppLayout.addButtonSize,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppColors.action,
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x66000000),
+                blurRadius: 16,
+                offset: Offset(0, 6),
+              ),
+            ],
+          ),
+          child: const Icon(
+            Icons.add_rounded,
+            size: 28,
+            color: AppColors.onAction,
+          ),
         ),
       ),
     );
@@ -373,50 +430,59 @@ class _SideRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final labelStyle = Theme.of(context).textTheme.labelMedium!;
-    return NavigationRail(
-      backgroundColor: AppColors.background,
-      selectedIndex: selectedIndex,
-      onDestinationSelected: onSelect,
-      labelType: NavigationRailLabelType.all,
-      indicatorColor: AppColors.accentSoft,
-      selectedIconTheme: const IconThemeData(color: AppColors.accent, size: 24),
-      unselectedIconTheme: const IconThemeData(
-        color: AppColors.textSecondary,
-        size: 23,
-      ),
-      selectedLabelTextStyle: labelStyle.copyWith(
-        color: AppColors.accent,
-        fontWeight: FontWeight.w700,
-      ),
-      unselectedLabelTextStyle: labelStyle.copyWith(
-        color: AppColors.textSecondary,
-      ),
-      leading: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 18),
-        child: _AddButton(onTap: onAdd),
-      ),
-      destinations: const [
-        NavigationRailDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home_rounded),
-          label: Text('Home'),
+    return GlassPanel(
+      // Flat: the rail sits beside the content over a static background,
+      // so a blur there would sample one colour and change no pixel.
+      form: GlassForm.flat,
+      tone: GlassTone.subtle,
+      borderRadius: 0,
+      padding: EdgeInsets.zero,
+      shadows: const [],
+      child: NavigationRail(
+        backgroundColor: Colors.transparent,
+        selectedIndex: selectedIndex,
+        onDestinationSelected: onSelect,
+        labelType: NavigationRailLabelType.all,
+        indicatorColor: AppColors.accentSoft,
+        selectedIconTheme: const IconThemeData(color: AppColors.accent, size: 24),
+        unselectedIconTheme: const IconThemeData(
+          color: AppColors.textSecondary,
+          size: 23,
         ),
-        NavigationRailDestination(
-          icon: Icon(Icons.map_outlined),
-          selectedIcon: Icon(Icons.map_rounded),
-          label: Text('Map'),
+        selectedLabelTextStyle: labelStyle.copyWith(
+          color: AppColors.accent,
+          fontWeight: FontWeight.w700,
         ),
-        NavigationRailDestination(
-          icon: Icon(Icons.bookmark_outline_rounded),
-          selectedIcon: Icon(Icons.bookmark_rounded),
-          label: Text('Saved'),
+        unselectedLabelTextStyle: labelStyle.copyWith(
+          color: AppColors.textSecondary,
         ),
-        NavigationRailDestination(
-          icon: Icon(Icons.person_outline_rounded),
-          selectedIcon: Icon(Icons.person_rounded),
-          label: Text('Profile'),
+        leading: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 18),
+          child: _AddButton(onTap: onAdd),
         ),
-      ],
+        destinations: const [
+          NavigationRailDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home_rounded),
+            label: Text('Home'),
+          ),
+          NavigationRailDestination(
+            icon: Icon(Icons.map_outlined),
+            selectedIcon: Icon(Icons.map_rounded),
+            label: Text('Map'),
+          ),
+          NavigationRailDestination(
+            icon: Icon(Icons.bookmark_outline_rounded),
+            selectedIcon: Icon(Icons.bookmark_rounded),
+            label: Text('Saved'),
+          ),
+          NavigationRailDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(Icons.person_rounded),
+            label: Text('Profile'),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -298,14 +298,47 @@ class AppLayout {
   static const pagePad = EdgeInsets.symmetric(horizontal: 20);
   static const minTapTarget = 48.0;
 
-  /// Tap area of the bottom bar, excluding the system gesture inset.
-  static const navBarHeight = 60.0;
+  /// Height of the floating bar's capsule — the glass itself, excluding the
+  /// room the raised Add disc needs above it and the system gesture inset.
+  static const navBarHeight = 76.0;
 
-  /// Diameter of the floating Add button.
+  /// Air between the physical bottom and the capsule: the bar floats, so it
+  /// never touches an edge.
+  static const navBarLift = 10.0;
+
+  /// How far the Add disc rises above the capsule. Doubles as the bar's own
+  /// top padding, so the disc breaks the material without ever overflowing the
+  /// bar's layout box — and therefore without perturbing the body's inset.
+  static const navBarAddOverhang = 10.0;
+
+  /// Air on the left and right of the capsule.
+  static const navBarSideMargin = 16.0;
+
+  /// Air above the whole bar, added by the shell so the last row of a
+  /// scrollable tab stops clear of the raised disc.
+  static const navBarClearance = 16.0;
+
+  /// Diameter of the Add disc.
   static const addButtonSize = 56.0;
 
   /// Bottom padding for scrollable pages.
   static const pageBottomPad = AppSpace.section;
+
+  /// Distance from the physical bottom to the top of the whole bar widget:
+  /// lift + capsule + the room the raised Add disc needs above it, plus the
+  /// system gesture inset.
+  ///
+  /// Reads [MediaQuery.viewPaddingOf], never [MediaQuery.paddingOf]. The shell
+  /// runs `extendBody: true`, and Scaffold *replaces* `MediaQuery.padding.bottom`
+  /// inside the body with the bar's own height — reading `padding` here would
+  /// count the bar twice and park anything positioned from this figure ~96px
+  /// too high. `viewPadding` is the raw system inset, and Scaffold does not
+  /// rewrite it.
+  static double floatingBarTopOf(BuildContext context) =>
+      navBarLift +
+      navBarHeight +
+      navBarAddOverhang +
+      MediaQuery.viewPaddingOf(context).bottom;
 }
 
 /// The app's one push transition: a small lift and fade, identical on every
