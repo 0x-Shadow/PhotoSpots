@@ -114,7 +114,7 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
-          side: const BorderSide(color: AppColors.hairline),
+          side: const BorderSide(color: AppColors.glassBorder),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(
@@ -123,6 +123,7 @@ class AppTheme {
         modalBackgroundColor: AppColors.surfaceElevated,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          side: BorderSide(color: AppColors.glassBorder),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
@@ -136,7 +137,7 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.hairline),
+          side: const BorderSide(color: AppColors.glassBorder),
         ),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(

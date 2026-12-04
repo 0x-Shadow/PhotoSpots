@@ -57,4 +57,12 @@ void main() {
     expect(d, greaterThan(Duration.zero));
     expect(d, lessThanOrEqualTo(const Duration(milliseconds: 420)));
   });
+
+  test('every overlay carries the glass rim', () {
+    final theme = AppTheme.dark;
+    BorderSide? sideOf(ShapeBorder? s) => (s as RoundedRectangleBorder?)?.side;
+    expect(sideOf(theme.bottomSheetTheme.shape)?.color, AppColors.glassBorder);
+    expect(sideOf(theme.dialogTheme.shape)?.color, AppColors.glassBorder);
+    expect(sideOf(theme.snackBarTheme.shape)?.color, AppColors.glassBorder);
+  });
 }
