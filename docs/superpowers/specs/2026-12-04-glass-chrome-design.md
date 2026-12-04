@@ -116,7 +116,8 @@ gaining the specular edge (below).
 `shadows` (§4.4); its blur stays a hard-coded 18, which suits a 44–48dp
 control.
 
-Two forms, because blurring behind a modal barrier is wasted work:
+Two forms, because a blur is only worth its cost when live content scrolls
+behind it:
 
 - **`GlassForm.blur`** — for chrome that sits over *live content*: the current
   `ClipRRect → BackdropFilter → Container` chain, unchanged. Used by the
@@ -202,11 +203,16 @@ glass form: it sits *beside* the content rather than over it, so a
 ```dart
 /// Distance from the physical bottom to the top of the whole bar widget:
 /// lift + capsule + the room the raised Add disc needs above it, plus the
-/// system gesture inset. `extendBody` reports this same figure to the body as
-/// MediaQuery padding, which is what keeps the two in step.
+/// system gesture inset.
+///
+/// Reads `viewPadding`, never `padding`. The shell runs `extendBody: true`,
+/// and Scaffold *replaces* `MediaQuery.padding.bottom` inside the body with
+/// the bar's own height — reading `padding` here would count the bar twice
+/// and park anything positioned from this figure ~96px too high. `viewPadding`
+/// is the raw system inset, and Scaffold does not rewrite it.
 static double floatingBarTopOf(BuildContext context) =>
     navBarLift + navBarHeight + navBarAddOverhang +
-    MediaQuery.of(context).padding.bottom;
+    MediaQuery.viewPaddingOf(context).bottom;
 ```
 
 The bar widget is built with nothing overflowing, so no clip can surprise it:
@@ -221,7 +227,7 @@ SafeArea(                                   // absorbs the gesture inset
       child: Stack(children: [
         Positioned(top: 10, left: 0, right: 0, height: 76,
                    child: GlassPanel(tone: strong, form: blur,
-                                     borderRadius: pill, blur: 24, ...)),
+                                     borderRadius: 38, blur: 24, ...)),
         Positioned(top: 0, left: 0, right: 0, height: 56,
                    child: Center(child: _AddButton(...))),   // the disc
       ]),
