@@ -8,38 +8,38 @@
     {
       id: "senhora-monte",
       name: "Miradouro da Senhora do Monte",
-      lat: 38.7223,
-      lng: -9.1335,
+      lat: 38.7192,
+      lng: -9.1325,
       best: "Golden hour",
       tags: ["skyline", "sunset", "date"],
       rating: 4.9,
       saves: 214,
       img: "assets/img/hero.jpg",
-      note: "Highest viewpoint in Alfama. The whole city falls away toward the river — arrive 45 minutes before sunset and set up against the stone wall.",
+      note: "Highest viewpoint in the city. The whole of Lisbon falls away toward the river — arrive 45 minutes before sunset and set up against the stone wall.",
     },
     {
       id: "santa-luzia",
       name: "Miradouro de Santa Luzia",
-      lat: 38.7121,
-      lng: -9.1305,
+      lat: 38.7117,
+      lng: -9.1303,
       best: "Morning light",
       tags: ["tiles", "street", "date"],
       rating: 4.8,
       saves: 168,
       img: "assets/img/spot-luzia.jpg",
-      note: "Blue-and-white azulejo wall framed by bougainvillea. Best in soft morning light before the tour groups arrive.",
+      note: "Blue-and-white azulejo wall framed by bougainvillea. Best in soft morning light, before the tour groups arrive.",
     },
     {
       id: "praca-comercio",
       name: "Praça do Comércio",
-      lat: 38.7077,
-      lng: -9.1365,
+      lat: 38.7075,
+      lng: -9.1364,
       best: "Blue hour",
       tags: ["architecture", "symmetry", "date"],
       rating: 4.9,
       saves: 192,
       img: "assets/img/spot-comercio.jpg",
-      note: "Symmetrical arch and riverside square. Stand under Rua Augusta Arch to frame the whole plaza.",
+      note: "Symmetrical arch and riverside square. Stand under the Rua Augusta arch to frame the whole plaza.",
     },
     {
       id: "belem-tower",
@@ -63,7 +63,7 @@
       rating: 4.6,
       saves: 97,
       img: "assets/img/spot-lx.jpg",
-      note: "Industrial chic under the 25 de Abril bridge — murals, neon signs, and gritty textures.",
+      note: "Industrial bones under the 25 de Abril bridge — murals, signs and gritty texture in every direction.",
     },
     {
       id: "tram-28",
@@ -75,7 +75,7 @@
       rating: 4.8,
       saves: 176,
       img: "assets/img/spot-tram.jpg",
-      note: "The classic yellow tram shot. Stand on the pavement bend and wait for the tram to crest the hill.",
+      note: "The classic yellow tram. Stand on the pavement on the bend and wait for it to crest the hill.",
     },
     {
       id: "castelo",
@@ -151,19 +151,40 @@
     },
   ];
 
-  /* Real coordinates → position on the map artwork. The projection is inset
-     so no pin lands in the river band or underneath the spot card: x 6–94%,
-     y 8–68% of the frame. */
-  const BOUNDS = { west: -9.235, east: -9.12, south: 38.683, north: 38.727 };
-  const INSET = { x: 6, width: 88, y: 8, height: 60 };
-  const project = (spot) => ({
-    x:
-      INSET.x +
-      ((spot.lng - BOUNDS.west) / (BOUNDS.east - BOUNDS.west)) * INSET.width,
-    y:
-      INSET.y +
-      ((BOUNDS.north - spot.lat) / (BOUNDS.north - BOUNDS.south)) * INSET.height,
-  });
+  /* Both basemaps were rendered from OSM tiles for exactly these boxes, so
+     real coordinates project onto them linearly. The portrait crop exists so a
+     phone-shaped frame shows every pin instead of cropping the west end. */
+  const MAPS = {
+    wide: {
+      src: "assets/img/map.jpg",
+      w: 1900,
+      h: 927,
+      bounds: { west: -9.226, east: -9.124, south: 38.6876, north: 38.7264 },
+    },
+    tall: {
+      src: "assets/img/map-tall.jpg",
+      w: 1200,
+      h: 980,
+      bounds: { west: -9.226, east: -9.124, south: 38.6745, north: 38.7395 },
+    },
+  };
+  const TALL = window.matchMedia("(max-width: 620px)");
+  let map = TALL.matches ? MAPS.tall : MAPS.wide;
+
+  const mercY = (lat) => {
+    const r = (lat * Math.PI) / 180;
+    return Math.log(Math.tan(Math.PI / 4 + r / 2));
+  };
+
+  function project(spot) {
+    const b = map.bounds;
+    const top = mercY(b.north);
+    const bottom = mercY(b.south);
+    return {
+      u: (spot.lng - b.west) / (b.east - b.west),
+      v: (top - mercY(spot.lat)) / (top - bottom),
+    };
+  }
 
   const $ = (sel, root = document) => root.querySelector(sel);
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -176,7 +197,7 @@
 
   /* ── header ───────────────────────────────────────────────── */
   const head = $("#site-head");
-  const onScroll = () => head.classList.toggle("is-stuck", window.scrollY > 24);
+  const onScroll = () => head.classList.toggle("is-stuck", window.scrollY > 40);
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
@@ -195,7 +216,7 @@
   );
 
   /* ── active section in the nav ────────────────────────────── */
-  const navLinks = $$('.site-nav a[href^="#"]');
+  const navLinks = $$('.nav__links a[href^="#"]');
   if (navLinks.length && "IntersectionObserver" in window) {
     const spy = new IntersectionObserver(
       (entries) => {
@@ -211,29 +232,50 @@
       },
       { rootMargin: "-45% 0px -50% 0px" },
     );
-    ["explore", "spots", "inside", "download"].forEach((id) => {
+    ["map", "photographs", "app", "download"].forEach((id) => {
       const section = document.getElementById(id);
       if (section) spy.observe(section);
     });
   }
 
-  /* ── reveal on scroll ─────────────────────────────────────── */
-  const reveals = $$(".reveal");
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-in");
-          io.unobserve(entry.target);
-        });
-      },
-      { rootMargin: "0px 0px -12% 0px", threshold: 0.08 },
-    );
-    reveals.forEach((node) => io.observe(node));
-  } else {
-    reveals.forEach((node) => node.classList.add("is-in"));
-  }
+  /* ── the golden hour, in Lisbon ───────────────────────────── */
+  (function goldenHour() {
+    const out = $("#golden-hour");
+    if (!out) return;
+    const lat = 38.7223;
+    const lng = -9.1393;
+    const now = new Date();
+    const start = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    const day = Math.floor((start - Date.UTC(now.getUTCFullYear(), 0, 0)) / 86400000);
+    const phi = (lat * Math.PI) / 180;
+    const decl = (23.44 * Math.PI) / 180 * Math.sin((2 * Math.PI * (day - 81)) / 365);
+    const cosH =
+      (Math.sin((-0.833 * Math.PI) / 180) - Math.sin(phi) * Math.sin(decl)) /
+      (Math.cos(phi) * Math.cos(decl));
+    if (Math.abs(cosH) > 1) return;
+    const H = (Math.acos(cosH) * 180) / Math.PI / 15;
+    const B = (2 * Math.PI * (day - 81)) / 364;
+    const eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B);
+    const noonUTC = 12 - lng / 15 - eot / 60;
+    const sunset = Date.UTC(
+      now.getUTCFullYear(),
+      now.getUTCMonth(),
+      now.getUTCDate(),
+    ) + (noonUTC + H) * 3600000;
+    const golden = new Date(sunset - 40 * 60000);
+    let label;
+    try {
+      label = new Intl.DateTimeFormat("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: "Europe/Lisbon",
+      }).format(golden);
+    } catch (error) {
+      label = `${golden.getUTCHours()}:${String(golden.getUTCMinutes()).padStart(2, "0")}`;
+    }
+    out.textContent = label;
+  })();
 
   /* ── pointer parallax on the hero phone ───────────────────── */
   const stage = $("#hero-stage");
@@ -250,7 +292,7 @@
         const box = stage.getBoundingClientRect();
         const px = (event.clientX - box.left) / box.width - 0.5;
         const py = (event.clientY - box.top) / box.height - 0.5;
-        phone.style.transform = `rotateY(${-15 + px * 13}deg) rotateX(${7 - py * 11}deg) rotateZ(${1.4 + px * 2}deg) translateY(${py * -8}px)`;
+        phone.style.transform = `rotateY(${-16 + px * 12}deg) rotateX(${6 - py * 10}deg) rotateZ(${1.5 + px * 2}deg) translateY(${py * -6}px)`;
       });
     });
     stage.addEventListener("pointerleave", () => {
@@ -259,7 +301,8 @@
     });
   }
 
-  /* ── the explorer ─────────────────────────────────────────── */
+  /* ── the atlas ────────────────────────────────────────────── */
+  const atlas = $("#atlas");
   const pinsWrap = $("#map-pins");
   const listWrap = $("#spot-list");
   const card = $("#map-card");
@@ -272,6 +315,26 @@
     return spot.tags.includes(key);
   };
 
+  /* Pins live in the image's coordinate space. `cover` on the image crops it
+     to the frame, so measure the real rendered box before placing them. */
+  function layoutPins() {
+    if (!atlas) return;
+    const rect = atlas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const scale = Math.max(rect.width / map.w, rect.height / map.h);
+    const w = map.w * scale;
+    const h = map.h * scale;
+    const ox = (rect.width - w) / 2;
+    const oy = (rect.height - h) / 2;
+    $$(".map__pin", pinsWrap).forEach((pin) => {
+      const spot = SPOTS.find((s) => s.id === pin.dataset.id);
+      if (!spot) return;
+      const { u, v } = project(spot);
+      pin.style.left = `${ox + u * w}px`;
+      pin.style.top = `${oy + v * h}px`;
+    });
+  }
+
   function renderCard(spot) {
     if (!spot) {
       card.classList.remove("is-on");
@@ -280,14 +343,14 @@
     }
     card.classList.add("is-on");
     card.innerHTML = `
-      <img src="${spot.img}" alt="${spot.name} at ${spot.best.toLowerCase()}" width="92" height="112" loading="lazy" />
+      <img src="${spot.img}" alt="${spot.name} at ${spot.best.toLowerCase()}" width="78" height="96" loading="lazy" />
       <div class="map__card__body">
-        <p class="map__card__time"><span class="dot dot--amber"></span>${spot.best}</p>
+        <p class="map__card__time">${spot.best}</p>
         <h3>${spot.name}</h3>
         <p>${spot.note}</p>
         <div class="map__card__row">
           <span class="map__card__stat">★ ${spot.rating.toFixed(1)}</span>
-          <span class="map__card__tag">${spot.tags[0]}</span>
+          <span class="map__card__tag">${spot.saves} saves</span>
           <a class="map__card__link" href="https://www.openstreetmap.org/?mlat=${spot.lat}&mlon=${spot.lng}#map=17/${spot.lat}/${spot.lng}" target="_blank" rel="noreferrer noopener">
             Directions
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
@@ -296,7 +359,7 @@
       </div>`;
   }
 
-  function select(id, { scroll = false } = {}) {
+  function select(id) {
     selectedId = id;
     const spot = SPOTS.find((s) => s.id === id) || null;
     $$(".map__pin", pinsWrap).forEach((pin) =>
@@ -306,30 +369,21 @@
       item.setAttribute("aria-pressed", String(item.dataset.id === id)),
     );
     renderCard(spot);
-    if (scroll && spot) {
-      const pin = $(`.map__pin[data-id="${id}"]`, pinsWrap);
-      if (pin && window.matchMedia("(max-width: 1020px)").matches) {
-        pin.scrollIntoView({ block: "center", behavior: "smooth" });
-      }
-    }
   }
 
   function renderPins() {
     pinsWrap.innerHTML = "";
     SPOTS.forEach((spot) => {
-      const { x, y } = project(spot);
       const pin = el("button", "map__pin");
       pin.type = "button";
       pin.dataset.id = spot.id;
-      pin.style.left = `${x}%`;
-      pin.style.top = `${y}%`;
       pin.setAttribute("aria-pressed", "false");
       pin.setAttribute("aria-label", `${spot.name} — ${spot.best}`);
-      const label = el("span", "map__pin__label", `${spot.name} · ${spot.best}`);
-      pin.appendChild(label);
+      pin.appendChild(el("span", "map__pin__label", `${spot.name} · ${spot.best}`));
       pin.addEventListener("click", () => select(spot.id));
       pinsWrap.appendChild(pin);
     });
+    layoutPins();
   }
 
   function renderList() {
@@ -372,45 +426,68 @@
     }),
   );
 
-  renderPins();
-  renderList();
-  select(SPOTS[0].id);
+  if (pinsWrap) {
+    renderPins();
+    renderList();
+    select(SPOTS[0].id);
+    if ("ResizeObserver" in window) new ResizeObserver(layoutPins).observe(atlas);
+    window.addEventListener("resize", layoutPins);
 
-  /* ── gallery ──────────────────────────────────────────────── */
+    // Swap to the crop that matches the frame, then re-place the pins against
+    // its bounds.
+    const syncMap = () => {
+      const next = TALL.matches ? MAPS.tall : MAPS.wide;
+      if (next === map) return;
+      map = next;
+      const img = document.getElementById("atlas-img");
+      if (img) {
+        img.src = map.src;
+        img.width = map.w;
+        img.height = map.h;
+      }
+      layoutPins();
+    };
+    if (TALL.addEventListener) TALL.addEventListener("change", syncMap);
+    else if (TALL.addListener) TALL.addListener(syncMap);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(layoutPins);
+    }
+  }
+
+  /* ── photographs ──────────────────────────────────────────── */
   const GALLERY = [
-    { id: "graca-rooftops", img: "assets/img/spot-graca.jpg", alt: "Red rooftops and the river from the Graça ledge at sunrise", meta: "Graça · Golden hour" },
-    { id: "santa-luzia", img: "assets/img/spot-luzia.jpg", alt: "Azulejo tiled terrace with bougainvillea in morning light", meta: "Santa Luzia · Morning" },
-    { id: "tram-28", img: "assets/img/spot-tram.jpg", alt: "A yellow tram climbing a steep cobbled street", meta: "Graça · Golden hour" },
-    { id: "belem-tower", img: "assets/img/spot-belem.jpg", alt: "Belém Tower silhouetted at sunset over reflective sand", meta: "Belém · Sunset" },
-    { id: "pink-street", img: "assets/img/spot-pink.jpg", alt: "Pink Street glowing with neon after rain", meta: "Cais do Sodré · Night" },
-    { id: "praca-comercio", img: "assets/img/spot-comercio.jpg", alt: "Praça do Comércio arch at blue hour", meta: "Baixa · Blue hour" },
-    { id: "lx-factory", img: "assets/img/spot-lx.jpg", alt: "Street art murals in the LX Factory courtyard", meta: "Alcântara · Afternoon" },
-    { id: "senhora-monte", img: "assets/img/hero.jpg", alt: "The Lisbon skyline at golden hour from Senhora do Monte", meta: "Alfama · Golden hour" },
+    { id: "graca-rooftops", img: "assets/img/spot-graca.jpg", alt: "Red rooftops and the river from the Graça ledge at sunrise", name: "Graça", meta: "Golden hour" },
+    { id: "santa-luzia", img: "assets/img/spot-luzia.jpg", alt: "Azulejo tiled terrace with bougainvillea in morning light", name: "Santa Luzia", meta: "Morning light" },
+    { id: "tram-28", img: "assets/img/spot-tram.jpg", alt: "A yellow tram climbing a steep cobbled street", name: "Tram 28", meta: "Golden hour" },
+    { id: "belem-tower", img: "assets/img/spot-belem.jpg", alt: "Belém Tower silhouetted at sunset over reflective sand", name: "Belém", meta: "Sunset" },
+    { id: "pink-street", img: "assets/img/spot-pink.jpg", alt: "Pink Street glowing with neon after rain", name: "Pink Street", meta: "Night" },
+    { id: "praca-comercio", img: "assets/img/spot-comercio.jpg", alt: "Praça do Comércio arch at blue hour", name: "Comércio", meta: "Blue hour" },
+    { id: "lx-factory", img: "assets/img/spot-lx.jpg", alt: "Street art murals in the LX Factory courtyard", name: "LX Factory", meta: "Afternoon" },
+    { id: "senhora-monte", img: "assets/img/hero.jpg", alt: "The Lisbon skyline at golden hour from Senhora do Monte", name: "Senhora do Monte", meta: "Golden hour" },
   ];
 
   const gallery = $("#gallery");
-  GALLERY.forEach((item) => {
-    const btn = el("button", "gal");
-    btn.type = "button";
-    btn.dataset.id = item.id;
-    btn.innerHTML = `
-      <img src="${item.img}" alt="${item.alt}" loading="lazy" />
-      <span class="gal__info">
-        <span>
-          <span class="gal__name">${item.meta.split(" · ")[0]}</span>
-          <span class="gal__meta">${item.meta.split(" · ")[1]}</span>
-        </span>
-        <span class="gal__plus" aria-hidden="true">
-          <svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" /></svg>
-        </span>
-      </span>`;
-    btn.setAttribute("aria-label", `${item.meta} — show on the map`);
-    btn.addEventListener("click", () => {
-      select(item.id);
-      $("#explore").scrollIntoView({ behavior: "smooth", block: "start" });
+  if (gallery) {
+    GALLERY.forEach((item, index) => {
+      const btn = el("button", "frame");
+      btn.type = "button";
+      btn.dataset.id = item.id;
+      btn.innerHTML = `
+        <span class="frame__media"><img src="${item.img}" alt="${item.alt}" loading="lazy" /></span>
+        <span class="frame__cap">
+          <span class="frame__num">${String(index + 1).padStart(2, "0")}</span>
+          <span class="frame__name">${item.name}</span>
+          <span class="frame__meta">${item.meta}</span>
+          <span class="frame__open">Find on map <span aria-hidden="true">→</span></span>
+        </span>`;
+      btn.setAttribute("aria-label", `${item.name}, ${item.meta} — show on the map`);
+      btn.addEventListener("click", () => {
+        select(item.id);
+        $("#map").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      gallery.appendChild(btn);
     });
-    gallery.appendChild(btn);
-  });
+  }
 
   /* ── inside-app tabs ──────────────────────────────────────── */
   const tabs = $$(".tab");
