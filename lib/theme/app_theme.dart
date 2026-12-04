@@ -33,7 +33,7 @@ class AppColors {
   static const glassFillStrong = Color(0x24FFFFFF);
   static const glassBorder = Color(0x26FFFFFF);
   static const glassHighlight = Color(0x59FFFFFF);
-  static const glassScrim = Color(0xB308090B);
+  static const glassScrim = Color(0xD908090B);
 
   static const star = Color(0xFFFFB84D);
   static const trending = Color(0xFFFF6B4A);
