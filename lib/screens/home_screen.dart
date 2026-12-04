@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
 import '../utils/categories.dart';
+import '../widgets/glass.dart';
 import '../widgets/place_card.dart';
 import '../widgets/state_views.dart';
 import 'categories_screen.dart';
@@ -290,41 +291,43 @@ class _HeroHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                // Floating search: one frosted pill sitting on the photo,
-                // rather than an icon the user has to decode.
+                // Floating search: one frosted pill — a real backdrop blur
+                // over the hero photo, not just a translucent fill — rather
+                // than an icon the user has to decode.
                 PressButton(
                   semanticLabel: 'Search photo spots',
                   onTap: () =>
                       Navigator.of(context)
                           .push(AppMotion.slideUp(const SearchScreen())),
-                  child: Container(
-                    height: 50,
+                  child: GlassPanel(
+                    form: GlassForm.blur,
+                    tone: GlassTone.subtle,
+                    borderRadius: 16,
+                    blur: 24,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: const Color(0x1FFFFFFF),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: AppColors.glassBorder),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(
-                          Icons.search_rounded,
-                          color: AppColors.textSecondary,
-                          size: 20,
-                        ),
-                        SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                            'Search spots, cities or views',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 14,
+                    child: const SizedBox(
+                      height: 50,
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.search_rounded,
+                            color: AppColors.textSecondary,
+                            size: 20,
+                          ),
+                          SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Search spots, cities or views',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: AppColors.textSecondary,
+                                fontSize: 14,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
