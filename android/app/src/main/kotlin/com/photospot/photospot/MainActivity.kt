@@ -2,6 +2,7 @@ package com.photospot.photospot
 
 import android.Manifest
 import android.app.Activity
+import android.content.ContentUris
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -99,6 +100,20 @@ class MainActivity : FlutterActivity() {
     // Photo location (original EXIF bytes)
     // -----------------------------------------------------------------------
 
+    /** Runtime permissions needed to read the original (unredacted) media. */
+    private fun missingMediaPermissions(): List<String> {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return emptyList()
+        val wanted = mutableListOf(Manifest.permission.ACCESS_MEDIA_LOCATION)
+        // The Android 13+ Photo Picker returns a redacted copy; the original
+        // lives in MediaStore, which needs the image read permission.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            wanted.add(Manifest.permission.READ_MEDIA_IMAGES)
+        }
+        return wanted.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
+    }
+
     private fun pickOriginalImage(result: MethodChannel.Result, multi: Boolean) {
         if (pendingPhotoResult != null) {
             result.error("busy", "A photo pick is already in progress", null)
@@ -106,16 +121,12 @@ class MainActivity : FlutterActivity() {
         }
         pendingPhotoResult = result
         pendingPickIsMulti = multi
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.ACCESS_MEDIA_LOCATION
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
+        val missing = missingMediaPermissions()
+        if (missing.isNotEmpty()) {
             pendingPickAfterPermission = true
             ActivityCompat.requestPermissions(
                 this,
-                arrayOf(Manifest.permission.ACCESS_MEDIA_LOCATION),
+                missing.toTypedArray(),
                 MEDIA_LOCATION_REQUEST
             )
             return
@@ -131,6 +142,8 @@ class MainActivity : FlutterActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == MEDIA_LOCATION_REQUEST && pendingPickAfterPermission) {
             pendingPickAfterPermission = false
+            // A denied permission is not fatal: the picker still opens and the
+            // photo still uploads, it just arrives without EXIF GPS.
             launchImagePicker(pendingPickIsMulti)
         }
     }
@@ -217,7 +230,35 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    /**
+     * The Android 13+ Photo Picker hands back `content://media/picker/...` URIs
+     * whose stream is a redacted copy with the GPS tags zeroed. The id at the
+     * end of that URI is the MediaStore `_ID`, so the original row can be
+     * opened with `setRequireOriginal` while the media read permission is held.
+     */
+    private fun originalMediaUri(uri: Uri): Uri? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        if (uri.scheme != "content") return null
+        if (!uri.pathSegments.contains("picker")) return null
+        val id = uri.lastPathSegment?.toLongOrNull() ?: return null
+        val candidate = ContentUris.withAppendedId(
+            MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL),
+            id
+        )
+        // The item may have been deleted between picking and reading.
+        val exists = contentResolver.query(
+            candidate,
+            arrayOf(MediaStore.Images.Media._ID),
+            null,
+            null,
+            null
+        )?.use { cursor -> cursor.moveToFirst() } ?: false
+        return if (exists) candidate else null
+    }
+
     private fun readOriginalBytes(uri: Uri): ByteArray {
+        val mediaUri = originalMediaUri(uri)
+        val source = mediaUri ?: uri
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
             ContextCompat.checkSelfPermission(
                 this,
@@ -225,11 +266,13 @@ class MainActivity : FlutterActivity() {
             ) == PackageManager.PERMISSION_GRANTED
         ) {
             try {
-                MediaStore.setRequireOriginal(uri)
+                MediaStore.setRequireOriginal(source)
             } catch (_: Exception) {
+                // Not a MediaStore row, or the permission was revoked: the
+                // regular (possibly redacted) stream is still readable.
             }
         }
-        return contentResolver.openInputStream(uri)?.use { it.readBytes() }
+        return contentResolver.openInputStream(source)?.use { it.readBytes() }
             ?: throw IllegalStateException("The picked photo could not be opened")
     }
 

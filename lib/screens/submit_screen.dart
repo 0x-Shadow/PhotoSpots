@@ -184,18 +184,25 @@ class _SubmitScreenState extends State<SubmitScreen> {
       } else if (added.isNotEmpty) {
         messenger.showSnackBar(
           const SnackBar(
-            content: Text('No location in this photo — set the pin on the map.'),
+            content: Text(
+              'No GPS in this photo — set the pin on the map. If your camera '
+              'saves location, allow photo access so the app can read it.',
+            ),
           ),
         );
       }
-    } catch (_) {
+    } catch (error, stack) {
+      // Never hide the reason: a picker/permission/decoder failure and an
+      // unsupported file need different fixes, and the message is the only
+      // thing the person holding the phone can act on.
+      debugPrint('Photo pick failed ($source): $error\n$stack');
       if (!navigator.mounted) return;
       messenger.showSnackBar(
         SnackBar(
           content: Text(
             source == ImageSource.camera
-                ? 'Could not open the camera.'
-                : 'Could not open the photo picker.',
+                ? 'Could not open the camera. $error'
+                : 'Could not read that photo. $error',
           ),
         ),
       );
@@ -864,6 +871,16 @@ class _PhotoStudioStep extends StatelessWidget {
                       coverPhotoBytes,
                       fit: BoxFit.cover,
                       cacheWidth: 1080,
+                      errorBuilder: (_, _, _) => const ColoredBox(
+                        color: AppColors.surfaceElevated,
+                        child: Center(
+                          child: Icon(
+                            Icons.image_outlined,
+                            color: AppColors.textFaint,
+                            size: 28,
+                          ),
+                        ),
+                      ),
                     ),
                   const DecoratedBox(
                     decoration: BoxDecoration(
@@ -1015,6 +1032,9 @@ class _PhotoStudioStep extends StatelessWidget {
                             photoBytesList[i],
                             fit: BoxFit.cover,
                             cacheWidth: 220,
+                            errorBuilder: (_, _, _) => const ColoredBox(
+                              color: AppColors.surfaceElevated,
+                            ),
                           ),
                         ),
                         Positioned(
