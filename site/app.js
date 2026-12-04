@@ -164,8 +164,8 @@
     tall: {
       src: "assets/img/map-tall.jpg",
       w: 1200,
-      h: 980,
-      bounds: { west: -9.226, east: -9.124, south: 38.6745, north: 38.7395 },
+      h: 801,
+      bounds: { west: -9.226, east: -9.126, south: 38.6815, north: 38.7336 },
     },
   };
   const TALL = window.matchMedia("(max-width: 620px)");
@@ -427,6 +427,14 @@
   );
 
   if (pinsWrap) {
+    // Start on the crop that matches the frame: phones get the portrait box so
+    // the west end of the city (and Belém's pin) is never cropped away.
+    const atlasImg = document.getElementById("atlas-img");
+    if (atlasImg && !atlasImg.currentSrc.endsWith(map.src.split("/").pop())) {
+      atlasImg.src = map.src;
+      atlasImg.width = map.w;
+      atlasImg.height = map.h;
+    }
     renderPins();
     renderList();
     select(SPOTS[0].id);

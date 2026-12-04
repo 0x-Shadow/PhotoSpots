@@ -2240,7 +2240,7 @@ ul {
     width: 240px;
   }
   .atlas__frame {
-    aspect-ratio: 1200 / 980;
+    aspect-ratio: 1200 / 801;
   }
   .atlas__side {
     grid-template-columns: 1fr;
