@@ -375,11 +375,13 @@ class _StickyBar extends StatelessWidget {
         duration: AppMotion.instant,
         child: IgnorePointer(
           ignoring: !scrolled,
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.background.withValues(alpha: 0.92),
-              border: const Border(bottom: BorderSide(color: AppColors.hairline)),
-            ),
+          // Full-bleed top bar: no radius, and the rim comes from the
+          // material's glassBorder rather than a hairline of its own.
+          child: GlassPanel(
+            form: GlassForm.blur,
+            tone: GlassTone.strong,
+            borderRadius: 0,
+            blur: 24,
             child: SafeArea(
               bottom: false,
               child: Padding(

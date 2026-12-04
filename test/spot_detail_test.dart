@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photospot/screens/spot_detail_screen.dart';
+import 'package:photospot/widgets/glass.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/test_harness.dart';
@@ -44,6 +45,11 @@ void main() {
     expect(
       find.descendant(of: bar, matching: find.byIcon(Icons.ios_share_rounded)),
       findsOneWidget,
+    );
+    expect(
+      find.descendant(of: bar, matching: find.byType(GlassPanel)),
+      findsOneWidget,
+      reason: 'the sticky bar always has photography behind it — it must blur',
     );
     expect(tester.widget<AnimatedOpacity>(bar).opacity, 0.0);
 
