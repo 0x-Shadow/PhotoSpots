@@ -164,7 +164,7 @@ p {
   padding: clamp(88px, 11vw, 160px) var(--pad);
   /* cancel most of the section's own top padding so an anchor jump lands the
      eyebrow just under the fixed header on every screen size */
-  scroll-margin-top: calc(clamp(88px, 11vw, 160px) - 88px);
+  scroll-margin-top: calc(96px - clamp(88px, 11vw, 160px));
 }
 
 .section__head {
