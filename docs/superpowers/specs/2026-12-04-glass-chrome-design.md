@@ -133,8 +133,8 @@ Material recipe:
 | fill, `subtle` | unchanged: the existing gradient from `glassFillStrong` (`0x24FFFFFF`) to `0x08FFFFFF` |
 | fill, `strong` | **flat** `AppColors.glassScrim`, value changed from `0xB308090B` to `0xD908090B` — no white gradient (see below) |
 | border | `glassBorder` (`0x26FFFFFF`), 1px — already the default |
-| specular edge | new: 1px vertical gradient from `glassHighlight` (`0x59FFFFFF`) to transparent over the top ~48px, painted above the fill and below the child |
-| shadow | existing default (`0x73000000`, 26 blur) unless `shadows` is passed |
+| specular edge | new: `glassHighlight` (`0x59FFFFFF`) at the very top rim, fading to transparent by **y = 10px**, painted above the fill and below the child |
+| shadow | existing default (`AppShadows.floating`: `0x73000000`, 26 blur, −6 spread, offset (0,12)) unless `shadows` is passed |
 | blur | existing default 26; the navbar passes 24 |
 
 **Tone rule:** any surface that carries text *without its own opaque fill*
@@ -145,21 +145,36 @@ small controls stay `subtle`.
 
 **Why strong tone drops the white gradient.** The naive approach — keep
 `GlassPanel`'s white gradient and put a scrim under it — fails. `glassScrim`
-at `0xB3` (70%) over bright content gives `#525354`; laying the gradient's
-`glassFillStrong` (`0x24`, 14% white) over that lands at ≈`#6A6A6A`, against
-which `textSecondary #9298A3` manages only **1.9:1**. So strong tone uses a
-flat scrim with no gradient on top. At `0xD908090B` (85% of the page ground)
-the same worst case (pure white content passing underneath) gives:
+at `0xB3` (70%) over bright content gives `#525254`; laying the gradient's
+`glassFillStrong` (white at 14%) over that lands at `#6A6A6C`, against which
+`textSecondary #9298A3` manages only **1.86:1**. So strong tone uses a flat
+scrim with no gradient on top. At `0xD908090B` the same worst case (pure white
+content passing underneath) gives `#2D2E2F`:
 
 | text | token | worst-case contrast |
 |---|---|---|
-| primary | `textPrimary #F5F5F7` | ≈12.6:1 |
-| secondary | `textSecondary #9298A3` | ≈4.8:1 |
+| primary | `textPrimary #F5F5F7` | **12.50:1** |
+| secondary | `textSecondary #9298A3` | **4.69:1** |
 
-Both clear WCAG AA. The bar still reads as glass — 15% of the blurred content
-shows through, and the border plus specular edge carry the material — while
-text on it cannot fail. A widget test computes this composite and asserts
-≥4.5:1 for both tokens, so the value cannot drift.
+Both clear WCAG AA, and 15% of the blurred content still shows through, so it
+reads as glass.
+
+**The specular edge is the trap, so the spec pins it.** `textSecondary` sits at
+relative luminance 0.312; against pure white it needs the ground at luminance
+≤ 0.030, i.e. **no brighter than `#2D2D2D`**. Our composite is `#2D2E2F` — the
+margin is 0.19 of a ratio point, and *any* added white on top of it destroys
+the pass: a specular reaching y = 16px would drop the ground to ≈`#646464` and
+the label to **2.04:1**. Therefore:
+
+- The specular fades out by **y = 10px**, and
+- every `strong`-tone surface must keep **≥16px of clearance above its first
+  line of text or icon**. The navbar clears this naturally (its icon column
+  starts at y ≈ 16 in a 76px capsule); an app bar clears it (toolbar title is
+  centred in 56px).
+
+A widget test computes the ground at y = 10 — the specular's outer edge, the
+brightest point any glyph can sit on — and asserts ≥4.5:1 for both tokens, so
+neither the alpha nor the falloff can drift.
 
 `GlassPanel` must not alter semantics (no `ExcludeSemantics`), must render its
 child identically when `disableAnimations` is on (blur is not motion), and
@@ -168,10 +183,9 @@ must keep clipping its child to the radius.
 ### 4.2 The floating navbar
 
 All in `lib/screens/root_shell.dart`, narrow layout only. The wide
-`NavigationRail` keeps its structure and adopts the new indicator and Add
-treatment, but uses the **flat** glass form: it sits *beside* the content
-rather than over it, so a `BackdropFilter` there would only blur the scaffold
-background.
+`NavigationRail` keeps its own (already animated) indicator and gains the flat
+glass form: it sits *beside* the content rather than over it, so a
+`BackdropFilter` there would only blur the scaffold background.
 
 **Geometry** (constants in `AppLayout`):
 
@@ -179,21 +193,39 @@ background.
 |---|---|---|
 | `navBarHeight` | `60 → 76` | capsule height |
 | `navBarLift` | `10` (new) | air between the capsule and the physical bottom — the bar's own bottom padding |
+| `navBarAddOverhang` | `10` (new) | how far the Add disc rises above the capsule; also the bar's top padding, so the disc never overflows the bar's layout box |
 | `navBarSideMargin` | `16` (new) | air on the left and right |
-| `navBarClearance` | `16` (new) | air above the capsule, added by the shell |
+| `navBarClearance` | `16` (new) | air above the whole bar widget, added by the shell |
 | `addButtonSize` | `56` (unchanged) | diameter of the Add disc |
 
 ```dart
-/// Distance from the physical bottom to the top of the floating capsule:
-/// lift + capsule + the system gesture inset the bar sits above.
-static double floatingBarExtentOf(BuildContext context) =>
-    navBarLift + navBarHeight + MediaQuery.of(context).padding.bottom;
+/// Distance from the physical bottom to the top of the whole bar widget:
+/// lift + capsule + the room the raised Add disc needs above it, plus the
+/// system gesture inset. `extendBody` reports this same figure to the body as
+/// MediaQuery padding, which is what keeps the two in step.
+static double floatingBarTopOf(BuildContext context) =>
+    navBarLift + navBarHeight + navBarAddOverhang +
+    MediaQuery.of(context).padding.bottom;
 ```
 
-The bar widget is `SafeArea(top: false) → Padding(h: 16, b: 10) →
-GlassPanel(tone: strong, form: blur, borderRadius: 38, blur: 24) → Row of
-five slots`, so it reports a height of `10 + 76 + gesture inset` and touches no
-edge: 16px of air on both sides and 10px below.
+The bar widget is `SafeArea(top: false) → Padding(t: 10, h: 16, b: 10) →
+Stack(clip: none) [ GlassPanel(tone: strong, form: blur, borderRadius: 38,
+blur: 24) sized 76 tall, Add disc Positioned 10 above its top ]`, so it
+reports a height of `10 + 76 + 10 + gesture inset` and touches no edge: 16px
+of air on both sides, 10px below, 10px of disc room above.
+
+Measured from the physical bottom (inset `i`):
+
+| edge | y |
+|---|---|
+| capsule bottom | `i + 10` |
+| capsule top | `i + 86` |
+| Add disc top | `i + 96` |
+| bar widget top | `i + 96` |
+| scrollable content bottom | `i + 112` (bar top + `navBarClearance`) |
+
+so content clears the Add disc by 16px and the capsule by 26px — no overlap
+at any inset.
 
 **How the body learns where the bar is.** With `extendBody: true`, Flutter's
 `_BodyBuilder` sets the body's `MediaQuery.padding.bottom` to
@@ -208,19 +240,20 @@ exactly where the bar is; the shell must not add that distance again.
   do visible work.
 - The shell wraps each **scrollable** tab (`Home`, `Saved`, `Profile`) in
   `Padding(bottom: navBarClearance)`. Each of those tabs is or gains
-  `SafeArea(top: false)`, which absorbs the framework's bar-height padding; the
-  shell's 16px then sits on top, so the last row stops 16px above the capsule.
-  `HomeScreen` is the only tab without a `SafeArea` today and gains one —
-  without it its `ListView` would receive no padding at all and would run
-  straight under the capsule.
+  `SafeArea(top: false)`, which absorbs the framework's bar-height padding;
+  the shell's 16px then sits on top, so the last row stops 16px above the
+  raised Add disc. `HomeScreen` is the only tab without a `SafeArea` today and
+  gains one — without it its `ListView` would receive no padding at all and
+  would run straight under the capsule.
 - `MapScreen` stays full-bleed and is the one tab the shell does **not** pad.
   Its floating place card is `Positioned`, which ignores `MediaQuery`, so it
-  sets `bottom: AppLayout.floatingBarExtentOf(context) + navBarClearance`
-  explicitly.
+  sets `bottom: AppLayout.floatingBarTopOf(context) + navBarClearance`
+  explicitly — the same figure the scrollable tabs arrive at by a different
+  route.
 - `pageBottomPad` (32) is unchanged for every non-shell screen.
 
 The invariant, asserted by a test: for any scrollable tab, the gap between the
-last item's bottom edge and the capsule's top edge is ≥ `navBarClearance`, and
+last item's bottom edge and the Add disc's top edge is ≥ `navBarClearance`, and
 never negative.
 
 This also deletes `floatingActionButton`, `floatingActionButtonLocation` and
@@ -238,10 +271,13 @@ stays: the map screen still sets it.
 - Slots are `Expanded`, so the weight change between states cannot move the
   row — only the label's own width changes inside a fixed box, and the bar
   never twitches.
-- **Add**: a 56px white disc (`AppColors.action`) in the centre slot, built
-  *outside* the glass `ClipRRect` so it can break the capsule's top edge by
-  ~14px — the one element allowed to escape the material. Keeps the semantic
-  label `Add a spot`, opens `SubmitScreen` exactly as today.
+- **Add**: a 56px white disc (`AppColors.action`) in the centre slot, drawn in
+  the bar's `Stack` **outside** the glass `ClipRRect` and pushed 10px above the
+  capsule's top edge — the one element allowed to escape the material. Because
+  the bar reserves that 10px as its own top padding, the disc never overflows
+  the bar's layout box, so `bottomWidgetsHeight` (and therefore the body's
+  inset) stays predictable. Keeps the semantic label `Add a spot`, opens
+  `SubmitScreen` exactly as today.
 
 **Semantics** are unchanged in shape: each destination is
 `Semantics(button, selected, label)`; Add stays `Semantics(button, 'Add a
@@ -266,23 +302,46 @@ Added to `AppMotion` / the shell, all behind `disableAnimations`:
 
 Surfaces only — no screen's content order changes.
 
+**The rule applied to every candidate: a `BackdropFilter` only earns its cost
+if live content scrolls behind it.** Each row below was checked for that, and
+the surfaces that fail the check are listed afterwards with the reason, so a
+later reader does not "fix" them by adding a blur that cannot change a pixel.
+
 | surface | file | form / tone |
 |---|---|---|
-| Submit modal app bar, back button, step chip | `screens/submit_screen.dart` | blur / strong (the title sits on it) |
-| Spot detail sticky action bar | `screens/spot_detail_screen.dart` | blur / strong (its labels sit on it) |
-| Map chrome: *My location* pill, filter/sort chips, search field | `screens/map_screen.dart` | blur / subtle (each carries its own opaque pill fill) |
-| Search screen field | `screens/search_screen.dart` | blur / subtle |
-| Map circular controls (`_MapControl`, 3 call sites) | `screens/map_screen.dart` | migrate onto `GlassIconButton`, gaining an optional `loading` flag and an optional `shadows` so the map's drop shadow survives — today it hand-rolls `ClipOval → BackdropFilter(22)` and is the last blur in the app defined outside `glass.dart`. Its fill moves from `0x29FFFFFF` to `GlassIconButton`'s `0x3D0A0A0B`: a deliberate darkening that lifts icon contrast over bright map tiles |
+| Home hero search pill — its own comment calls it "one frosted pill sitting on the photo", but it is only a `0x1FFFFFFF` fill with no blur | `screens/home_screen.dart:292-320` | blur / subtle (its label sits on its own fill) |
+| Spot detail sticky action bar (`_StickyBar`) — appears only once the hero has scrolled away, so it always has photography behind it | `screens/spot_detail_screen.dart:360-434` | blur / strong (the spot title sits on it) |
+| Map circular controls (`_MapControl`, 3 call sites) | `screens/map_screen.dart:1038-1092` | migrate onto `GlassIconButton`, gaining an optional `loading` flag and an optional `shadows` so the map's drop shadow survives — today it hand-rolls `ClipOval → BackdropFilter(22)` and is the last blur in the app defined outside `glass.dart`. Its fill moves from `0x29FFFFFF` to `GlassIconButton`'s `0x3D0A0A0B`: a deliberate darkening that lifts icon contrast over bright map tiles |
 | Bottom sheets (update prompt, location prompt, edit profile, edit spot, preferences) | `widgets/update_sheet.dart`, `widgets/location_prompt.dart`, `widgets/edit_profile_sheet.dart`, `widgets/edit_spot_sheet.dart`, theme `bottomSheetTheme` | flat / strong |
 | Dialogs (confirmations, moderation) | theme `dialogTheme` | flat / strong |
 | Snackbars | theme `snackBarTheme` | flat / strong |
+
+**Already glass — no work, verified:** the map search field (`GlassPanel`,
+`map_screen.dart:664`), the map sort control (`GlassIconButton`, `:723`), the
+map place card (`GlassPanel`, `:1171`), the spot detail bottom action bar
+(`GlassPanel`, `spot_detail_screen.dart:1285`), and both auth surfaces
+(`auth_screen.dart:210,253`).
+
+**Deliberately not glassed, and why:**
+
+- **Submit modal app bar, back button and step chip** (`submit_screen.dart:576-624`)
+  — the body is inside a `SafeArea` below a reserved app bar, so nothing
+  scrolls behind it; it sits on flat `AppColors.background`. A blur there
+  samples one solid colour.
+- **Map filter chips** (`map_screen.dart:808-849`) — each already carries an
+  `0xD90F0F11` fill, which is the same 85%-opaque dark the strong tone derives,
+  and there are up to eight of them in one row. One `BackdropFilter` per chip
+  would put eight live blurs on screen for no visible difference.
+- **Search screen field** (`search_screen.dart:84-111`) — its fill comes from
+  the theme at `AppColors.scrim` (`0xF215171B`, 95% opaque) over flat
+  background. Glassing it would mean changing `inputDecorationTheme`, which
+  would restyle every text field in the app including sign-in.
 
 Theme-level changes belong in `AppTheme.dark` so every sheet and dialog gets
 the material without touching its call site: `backgroundColor: Colors.transparent`
 on `bottomSheetTheme`/`dialogTheme`, with the visible surface supplied by
 `GlassPanel(form: flat, tone: strong)` in the sheet's own builder. Material
-will not wrap itself in a surface, so each sheet body gains one wrapper — five
-builders, listed above.
+will not wrap itself in a surface, so each sheet body gains one wrapper.
 
 Where a sheet already sits over a scrim, the flat form is used deliberately and
 the reason is recorded in the widget's doc comment, so a later reader does not
@@ -316,17 +375,34 @@ Settings (`screens/settings_screen.dart`, *Support & About* section) gains an
 
 - icon `Icons.language_rounded`, label `Website`, subtitle `Lisbon photo spots
   · field guide`
-- opens with `launchUrl(uri, mode: LaunchMode.externalApplication)`; on failure
-  copies the URL to the clipboard and confirms with a SnackBar — mirroring
-  `_openRepository` exactly, extracted into one shared `_openExternal` helper
-  so the two rows cannot drift.
+- opened by a new shared helper, extracted from today's `_openRepository` so
+  the two rows cannot drift:
+
+```dart
+Future<void> _openExternal(BuildContext context, Uri uri) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && context.mounted) {
+      messenger.showSnackBar(SnackBar(content: SelectableText(uri.toString())));
+    }
+  } catch (_) {
+    if (!context.mounted) return;
+    messenger.showSnackBar(SnackBar(content: SelectableText(uri.toString())));
+  }
+}
+```
+
+  Repository keeps its exact current behaviour; the failure surface is a
+  `SelectableText` SnackBar, not a clipboard write — the same thing
+  `_openRepository` does today.
 
 ## 5. Data and dependencies
 
 - No new packages, no new preferences, no new network calls.
-- `AppLayout`: `navBarHeight` changes value, three constants are added
-  (`navBarLift`, `navBarSideMargin`, `navBarClearance`) and one context-aware
-  helper (`floatingBarExtentOf`).
+- `AppLayout`: `navBarHeight` changes value, four constants are added
+  (`navBarLift`, `navBarAddOverhang`, `navBarSideMargin`, `navBarClearance`)
+  and one context-aware helper (`floatingBarTopOf`).
 - `GlassPanel`: two new enums plus two defaulted parameters. `GlassIconButton`:
   two new optional parameters (`loading`, `shadows`).
 - `AppInfo`: one new getter (`sitePage`) plus one optional build-time define,
@@ -338,7 +414,7 @@ Settings (`screens/settings_screen.dart`, *Support & About* section) gains an
 
 | Failure | Behaviour |
 |---|---|
-| Website link cannot be opened | URL copied to clipboard + confirming SnackBar (same as the repository row) |
+| Website link cannot be opened | URL shown in a SnackBar as `SelectableText`, exactly as the repository row does today |
 | Reduced motion enabled | all new animation durations become zero; indicator appears in place; nothing becomes unreachable |
 | Very small viewport (<360dp wide) | the capsule's inner width is the viewport minus 32px; five `Expanded` slots share it and labels ellipsize rather than wrap, so nothing overflows |
 | Bright content under the bar | strong tone guarantees AA (§4.1), enforced by a test |
@@ -348,34 +424,49 @@ Settings (`screens/settings_screen.dart`, *Support & About* section) gains an
 
 **Updated**
 
-- `test/nav_bar_test.dart` — delete "the add button steps aside while a spot
-  card is open" (the behaviour is intentionally gone); keep the remaining four
-  assertions (Add present on every tab, Add opens submit, selected semantics,
-  wide rail exposes Add); add: the bar contains a `BackdropFilter`, Add is
-  inside the bar rather than a `FloatingActionButton`, and the last item of a
-  scrollable tab stops ≥ `navBarClearance` above the capsule's top edge —
-  measured from real laid-out rectangles, so both double-padding (a large gap)
-  and under-padding (content tucked under the glass) fail.
-- `test/settings_screen_test.dart` — assert the *Website* row exists and opens
-  the derived URL.
-- `test/design_system_test.dart` — strong-tone glass clears 4.5:1 against a
-  white backdrop; `navBarHeight`, `navBarLift`, `navBarSideMargin` and
-  `navBarClearance` hold their specified values, so a drift in any of them
-  fails loudly rather than silently opening a gap or closing one.
-- `test/responsive_smoke_test.dart`, `test/flows_smoke_test.dart` — update any
-  assertion that assumed a FAB.
+- `test/nav_bar_test.dart` — delete only *"the add button steps aside while a
+  spot card is open"* (line 60; the behaviour is intentionally gone). Keep the
+  other four by name: *"the add action is present on every tab"* (24),
+  *"tapping add opens the submit flow"* (39), *"the selected tab exposes
+  semantics"* (48), *"the wide rail also exposes the add action"* (80) — all
+  four survive because `Add a spot` and the tab labels are preserved. Add:
+  the bar contains a `BackdropFilter`; `Add a spot` is inside the bar and there
+  is no `FloatingActionButton` in the tree; and the clearance invariant —
+  measure the last item of a scrollable tab and the Add disc from real
+  laid-out rectangles and assert the gap is ≥ `navBarClearance`, so both
+  double-padding (a large gap) and under-padding (content tucked under the
+  glass) fail.
+- `test/settings_screen_test.dart` — add a test that the *Website* row exists
+  and resolves to `AppInfo.sitePage`. The existing *"guest settings expose an
+  honest account state and legal docs"* (line 61) scrolls with a fixed delta
+  of 280 to `Privacy Policy`; a row added above it must not break that, so it
+  is re-run as the regression guard rather than edited.
+- `test/design_system_test.dart` — add: strong-tone glass clears 4.5:1 for
+  both `textPrimary` and `textSecondary` measured at y = 10 (the specular's
+  outer edge, the brightest point a glyph can reach), computed from the real
+  token values rather than hard-coded; and `navBarHeight`, `navBarLift`,
+  `navBarAddOverhang`, `navBarSideMargin` and `navBarClearance` hold their
+  specified values, so a drift in any of them fails loudly rather than silently
+  opening a gap or closing one.
+- `test/responsive_smoke_test.dart`, `test/flows_smoke_test.dart` — expected
+  to pass unchanged: they tap `find.bySemanticsLabel('Add a spot')` and
+  `find.text(tab).last`, and both survive. If either fails, the regression is
+  in the bar's labels or semantics, not in the test.
 
 **New**
 
-- `test/glass_panel_test.dart` — `GlassForm.flat` builds no `BackdropFilter`
-  while `blur` does; `GlassTone.strong` renders a flat `glassScrim` fill and
-  no white gradient while `subtle` keeps the existing gradient; the specular
-  edge is painted; child semantics survive; reduced-motion keeps the control
-  interactive.
-- `test/glass_panel_test.dart` also asserts, by reading `lib/`, that no file
-  other than `lib/widgets/glass.dart` contains `BackdropFilter`. This is the
-  regression guard for acceptance criterion 4 — a future screen that hand-rolls
-  a blur fails the suite instead of quietly forking the material.
+- `test/glass_panel_test.dart` —
+  - `GlassForm.flat` builds no `BackdropFilter` while `blur` does;
+  - `GlassTone.strong` renders a flat `glassScrim` fill and no white gradient
+    while `subtle` keeps the existing gradient;
+  - the specular edge is painted and has faded to zero by y = 10;
+  - child semantics survive (no `ExcludeSemantics`);
+  - reduced-motion keeps the control interactive;
+  - **the isolation guard:** reading `lib/`, assert no file other than
+    `lib/widgets/glass.dart` contains `BackdropFilter`. This is the regression
+    guard for acceptance criterion 4 — a future screen that hand-rolls a blur
+    fails the suite instead of quietly forking the material. It is added last,
+    once `_MapControl` has been migrated, because it fails until then.
 
 **Gate:** `flutter analyze` → `flutter test` → `flutter build web --release`
 → `flutter build apk --debug`.
@@ -403,5 +494,5 @@ option *Remove animations*) leaves everything usable.
 5. Every new animation is spring/settle based and disappears under
    reduced-motion without removing any control.
 6. Settings links to `https://0x-shadow.github.io/PhotoSpots/` (or the fork's
-   own site), with a clipboard fallback.
+   own site), with the same selectable-URL fallback the repository row uses.
 7. `flutter analyze` clean, all tests green, web release builds.
