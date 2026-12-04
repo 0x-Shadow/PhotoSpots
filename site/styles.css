@@ -163,8 +163,8 @@ p {
   margin: 0 auto;
   padding: clamp(88px, 11vw, 160px) var(--pad);
   /* cancel most of the section's own top padding so an anchor jump lands the
-     heading just under the fixed header instead of 250px down the page */
-  scroll-margin-top: -40px;
+     eyebrow just under the fixed header on every screen size */
+  scroll-margin-top: calc(clamp(88px, 11vw, 160px) - 88px);
 }
 
 .section__head {
