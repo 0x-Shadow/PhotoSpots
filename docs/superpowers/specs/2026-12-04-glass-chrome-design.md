@@ -121,10 +121,11 @@ Two forms, because blurring behind a modal barrier is wasted work:
 - **`GlassForm.blur`** — for chrome that sits over *live content*: the current
   `ClipRRect → BackdropFilter → Container` chain, unchanged. Used by the
   navbar, app bars, sticky bars and map chips.
-- **`GlassForm.flat`** — for surfaces over an already-dimmed barrier (bottom
-  sheets, dialogs, snackbars): the same fill, border, specular edge and
-  shadow, with the `BackdropFilter` omitted. It looks identical to the eye and
-  costs nothing; a blur behind a flat barrier cannot change any pixel.
+- **`GlassForm.flat`** — for a surface that sits over a *static* background,
+  where a blur would only sample one colour: the wide `NavigationRail`, which
+  sits beside the content over flat `AppColors.background`. Same fill, border,
+  specular edge and shadow, `BackdropFilter` omitted. Sheets and dialogs do
+  **not** use it — they are themed instead (§4.4).
 
 Material recipe:
 
@@ -139,8 +140,8 @@ Material recipe:
 
 **Tone rule:** any surface that carries text *without its own opaque fill*
 uses `GlassTone.strong`; surfaces whose text sits on a child fill (a map
-chip's pill, a text field's `fillColor`) keep `subtle`. The navbar, submit app
-bar and spot-detail action bar are `strong`; map chips, the search field and
+chip's pill, a text field's `fillColor`) keep `subtle`. The navbar and the
+spot-detail sticky bar are `strong`; the home hero pill, the wide rail and
 small controls stay `subtle`.
 
 **Why strong tone drops the white gradient.** The naive approach — keep
@@ -208,11 +209,33 @@ static double floatingBarTopOf(BuildContext context) =>
     MediaQuery.of(context).padding.bottom;
 ```
 
-The bar widget is `SafeArea(top: false) → Padding(t: 10, h: 16, b: 10) →
-Stack(clip: none) [ GlassPanel(tone: strong, form: blur, borderRadius: 38,
-blur: 24) sized 76 tall, Add disc Positioned 10 above its top ]`, so it
-reports a height of `10 + 76 + 10 + gesture inset` and touches no edge: 16px
-of air on both sides, 10px below, 10px of disc room above.
+The bar widget is built with nothing overflowing, so no clip can surprise it:
+
+```dart
+SafeArea(                                   // absorbs the gesture inset
+  top: false,
+  child: Padding(
+    padding: EdgeInsets.fromLTRB(16, 0, 16, 10),   // side margin + lift
+    child: SizedBox(
+      height: 76 + 10,                      // capsule + Add overhang
+      child: Stack(children: [
+        Positioned(top: 10, left: 0, right: 0, height: 76,
+                   child: GlassPanel(tone: strong, form: blur,
+                                     borderRadius: pill, blur: 24, ...)),
+        Positioned(top: 0, left: 0, right: 0, height: 56,
+                   child: Center(child: _AddButton(...))),   // the disc
+      ]),
+    ),
+  ),
+)
+```
+
+so it reports a height of `10 + 76 + 10 + gesture inset` and touches no edge:
+16px of air on both sides, 10px below, 10px of disc room above. The Add disc
+sits at `top: 0` of the stack, i.e. exactly at the bar widget's top edge, and
+its lower 46px fall inside the capsule — it breaks the material without ever
+overflowing the layout box, so `bottomWidgetsHeight` (and therefore the body's
+inset) stays predictable.
 
 Measured from the physical bottom (inset `i`):
 
@@ -312,9 +335,9 @@ later reader does not "fix" them by adding a blur that cannot change a pixel.
 | Home hero search pill — its own comment calls it "one frosted pill sitting on the photo", but it is only a `0x1FFFFFFF` fill with no blur | `screens/home_screen.dart:292-320` | blur / subtle (its label sits on its own fill) |
 | Spot detail sticky action bar (`_StickyBar`) — appears only once the hero has scrolled away, so it always has photography behind it | `screens/spot_detail_screen.dart:360-434` | blur / strong (the spot title sits on it) |
 | Map circular controls (`_MapControl`, 3 call sites) | `screens/map_screen.dart:1038-1092` | migrate onto `GlassIconButton`, gaining an optional `loading` flag and an optional `shadows` so the map's drop shadow survives — today it hand-rolls `ClipOval → BackdropFilter(22)` and is the last blur in the app defined outside `glass.dart`. Its fill moves from `0x29FFFFFF` to `GlassIconButton`'s `0x3D0A0A0B`: a deliberate darkening that lifts icon contrast over bright map tiles |
-| Bottom sheets (update prompt, location prompt, edit profile, edit spot, preferences) | `widgets/update_sheet.dart`, `widgets/location_prompt.dart`, `widgets/edit_profile_sheet.dart`, `widgets/edit_spot_sheet.dart`, theme `bottomSheetTheme` | flat / strong |
-| Dialogs (confirmations, moderation) | theme `dialogTheme` | flat / strong |
-| Snackbars | theme `snackBarTheme` | flat / strong |
+| Bottom sheets (9 call sites: settings ×2, map sort, location prompt ×2, report, edit spot, edit profile, update) | `theme bottomSheetTheme` | theme — gains `side: BorderSide(color: AppColors.glassBorder)`, which it has none of today |
+| Dialogs (6: account gate ×2, change password, delete account, reset password, delete spot) | `theme dialogTheme` | theme — existing `hairline` side moves to `glassBorder` |
+| Snackbars | `theme snackBarTheme` | theme — existing `hairline` side moves to `glassBorder` |
 
 **Already glass — no work, verified:** the map search field (`GlassPanel`,
 `map_screen.dart:664`), the map sort control (`GlassIconButton`, `:723`), the
@@ -337,15 +360,30 @@ map place card (`GlassPanel`, `:1171`), the spot detail bottom action bar
   background. Glassing it would mean changing `inputDecorationTheme`, which
   would restyle every text field in the app including sign-in.
 
-Theme-level changes belong in `AppTheme.dark` so every sheet and dialog gets
-the material without touching its call site: `backgroundColor: Colors.transparent`
-on `bottomSheetTheme`/`dialogTheme`, with the visible surface supplied by
-`GlassPanel(form: flat, tone: strong)` in the sheet's own builder. Material
-will not wrap itself in a surface, so each sheet body gains one wrapper.
+**Why the overlays are themed rather than wrapped.** A sheet's surface *is*
+its theme entry, and wrapping its body in `GlassPanel` would fight three things
+the sheet owns:
 
-Where a sheet already sits over a scrim, the flat form is used deliberately and
-the reason is recorded in the widget's doc comment, so a later reader does not
-"fix" it by adding a blur that does nothing.
+1. the Material's `shape` clips the body to the rounded top, so a child with
+   its own radius either double-rounds or notches the bottom screen corners;
+2. `showDragHandle` draws the handle as a **sibling above** the builder's
+   child — it would land outside the glass, on the transparent backdrop, with a
+   seam beneath it;
+3. `isScrollControlled` sheets (edit spot at 85% of screen height) size
+   themselves, and another surface widget in the chain perturbs that.
+
+And `GlassForm.flat` was never going to blur behind them anyway: the modal
+barrier already dims the page, and a blur behind a flat barrier changes no
+pixel. So the material reaches overlays **at the token level** — every overlay
+surface carries the same `glassBorder` rim as the navbar, over the existing
+`surfaceElevated` ground. One line per theme entry, no call site touched, no
+flow at risk.
+
+**Recorded trade-off:** overlays do not get the specular edge. The rim, the
+ground and the drag handle carry the material there; the specular stays on the
+surfaces `GlassPanel` actually builds.
+
+The three entries are `AppTheme.dark` lines 111–141.
 
 ### 4.5 Website link
 
@@ -444,10 +482,12 @@ Future<void> _openExternal(BuildContext context, Uri uri) async {
 - `test/design_system_test.dart` — add: strong-tone glass clears 4.5:1 for
   both `textPrimary` and `textSecondary` measured at y = 10 (the specular's
   outer edge, the brightest point a glyph can reach), computed from the real
-  token values rather than hard-coded; and `navBarHeight`, `navBarLift`,
+  token values rather than hard-coded; `navBarHeight`, `navBarLift`,
   `navBarAddOverhang`, `navBarSideMargin` and `navBarClearance` hold their
   specified values, so a drift in any of them fails loudly rather than silently
-  opening a gap or closing one.
+  opening a gap or closing one; and `bottomSheetTheme`, `dialogTheme` and
+  `snackBarTheme` all carry a `glassBorder` side, so an overlay cannot quietly
+  lose the rim that is the whole of its glass treatment (§4.4).
 - `test/responsive_smoke_test.dart`, `test/flows_smoke_test.dart` — expected
   to pass unchanged: they tap `find.bySemanticsLabel('Add a spot')` and
   `find.text(tab).last`, and both survive. If either fails, the regression is
@@ -485,10 +525,11 @@ option *Remove animations*) leaves everything usable.
    AA contrast over bright content.
 3. Add lives inside the bar, is labelled `Add a spot`, works from every tab,
    and the FAB plus its `spotCardOpen` workaround are gone from the shell.
-4. `GlassPanel` is the only glass primitive: it supplies the material for the
-   bar, the app's chrome, sheets and dialogs, and no surface outside
-   `lib/widgets/glass.dart` opens a `BackdropFilter` — `_MapControl` in
-   `map_screen` is migrated to `GlassIconButton` to get there. The existing
+4. `GlassPanel` is the only place a `BackdropFilter` is opened: it supplies
+   the bar, the home hero pill, the sticky bar and the wide rail, and no
+   surface outside `lib/widgets/glass.dart` opens one — `_MapControl` in
+   `map_screen` is migrated to `GlassIconButton` to get there. Overlays take
+   the same material through `glassBorder` in the theme (§4.4). The existing
    call sites in `auth_screen`, `spot_detail_screen` and `map_screen` keep
    compiling and keep their current appearance apart from the specular edge.
 5. Every new animation is spring/settle based and disappears under
