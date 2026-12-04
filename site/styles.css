@@ -2250,14 +2250,25 @@ p {
 
 /* ── reveal ──────────────────────────────────────────────────── */
 
-.reveal {
+.js .reveal {
   opacity: 0;
   transform: translateY(22px);
   transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
 }
-.reveal.is-in {
+.js .reveal.is-in {
   opacity: 1;
   transform: none;
+}
+
+@media print {
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .site-head,
+  .mobile-nav {
+    display: none !important;
+  }
 }
 
 /* ── responsive ──────────────────────────────────────────────── */
