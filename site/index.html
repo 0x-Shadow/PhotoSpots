@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://0x-shadow.github.io/PhotoSpots/assets/img/hero.jpg" />
     <link rel="preload" href="assets/fonts/Inter.ttf" as="font" type="font/ttf" crossorigin />
     <!-- the ?v= is a cache-bust: Pages caches for ten minutes, browsers longer -->
-    <link rel="stylesheet" href="styles.css?v=41" />
+    <link rel="stylesheet" href="styles.css?v=42" />
     <script>
       // Reveal-on-scroll is an enhancement only: without this class every
       // section stays visible, so no-JS and print views keep their content.
@@ -151,7 +151,7 @@
       <!-- ─────────────────────────── map ─────────────────────────── -->
       <section class="band" id="map">
         <div class="wrap">
-          <header class="sec-head">
+          <header class="sec-head reveal">
             <p class="kicker">01 — The map</p>
             <h2 class="display">Twelve places.<br />Real coordinates.</h2>
             <p class="sec-lede">
@@ -170,7 +170,7 @@
               </p>
             </div>
 
-            <div class="atlas__card" id="map-card" role="status" aria-live="polite"></div>
+            <div class="atlas__card reveal" id="map-card" role="status" aria-live="polite"></div>
 
             <aside class="atlas__side" aria-label="Spots on the map">
               <div class="filters" role="group" aria-label="Filter spots by type">
@@ -189,7 +189,7 @@
       <!-- ─────────────────────────── photographs ─────────────────────────── -->
       <section class="band band--tight" id="photographs">
         <div class="wrap">
-          <header class="sec-head sec-head--row">
+          <header class="sec-head sec-head--row reveal">
             <div>
               <p class="kicker">02 — Photographs</p>
               <h2 class="display">Eight frames<br />from the map.</h2>
@@ -369,11 +369,11 @@
       <!-- ─────────────────────────── steps ─────────────────────────── -->
       <section class="band" id="steps">
         <div class="wrap">
-          <header class="sec-head">
+          <header class="sec-head reveal">
             <p class="kicker">04 — How it works</p>
             <h2 class="display">Three steps,<br />standing on the pavement.</h2>
           </header>
-          <ol class="steps">
+          <ol class="steps reveal">
             <li class="step">
               <span class="step__num">01</span>
               <h3>Shoot it, upload it</h3>
@@ -397,7 +397,7 @@
       <section class="download" id="download">
         <img class="download__photo" src="assets/img/spot-comercio.jpg" alt="" aria-hidden="true" loading="lazy" />
         <div class="download__scrim" aria-hidden="true"></div>
-        <div class="wrap download__inner">
+        <div class="wrap download__inner reveal">
           <p class="kicker kicker--light">05 — Download</p>
           <h2 class="display display--light">Take the map<br />with you.</h2>
           <p class="download__lede">

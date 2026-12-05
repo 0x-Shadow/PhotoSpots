@@ -201,6 +201,37 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
+  /* ── scroll parallax (transform only, compositor) ─────────── */
+  const mastheadPhoto = $(".masthead__photo");
+  const downloadPhoto = $(".download__photo");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  if (!reduceMotion.matches) {
+    let ticking = false;
+    const updateParallax = () => {
+      ticking = false;
+      const y = window.scrollY;
+      if (mastheadPhoto) {
+        const limit = window.innerHeight * 0.9;
+        const p = Math.min(y, limit) / limit;
+        mastheadPhoto.style.transform = `translate3d(0, ${p * 60}px, 0)`;
+      }
+      if (downloadPhoto) {
+        const rect = downloadPhoto.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const p = (vh - rect.top) / (vh + rect.height);
+        const clamped = Math.max(0, Math.min(1, p));
+        downloadPhoto.style.transform = `translate3d(0, ${(clamped - 0.5) * -40}px, 0)`;
+      }
+    };
+    const onParallax = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(updateParallax);
+    };
+    window.addEventListener("scroll", onParallax, { passive: true });
+    updateParallax();
+  }
+
   const menuBtn = $("#menu-btn");
   const mobileNav = $("#mobile-nav");
   menuBtn.addEventListener("click", () => {
@@ -481,7 +512,7 @@
       btn.type = "button";
       btn.dataset.id = item.id;
       btn.innerHTML = `
-        <span class="frame__media"><img src="${item.img}" alt="${item.alt}" loading="lazy" /></span>
+        <span class="frame__media reveal-img"><img src="${item.img}" alt="${item.alt}" loading="lazy" /></span>
         <span class="frame__cap">
           <span class="frame__num">${String(index + 1).padStart(2, "0")}</span>
           <span class="frame__name">${item.name}</span>
@@ -528,4 +559,21 @@
     .catch(() => {
       /* offline or rate-limited: the static link to /releases/latest still works */
     });
+
+  /* ── scroll reveal (runs after all dynamic render) ─────────── */
+  if ("IntersectionObserver" in window) {
+    const revealObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add("is-in");
+          revealObs.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0.12 },
+    );
+    $$(".reveal, .reveal-img").forEach((node) => revealObs.observe(node));
+  } else {
+    $$(".reveal, .reveal-img").forEach((node) => node.classList.add("is-in"));
+  }
 })();

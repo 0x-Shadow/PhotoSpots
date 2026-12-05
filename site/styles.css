@@ -46,6 +46,8 @@
   --max: 1240px;
   --pad: clamp(20px, 5vw, 52px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   color-scheme: light;
 }
 
@@ -227,8 +229,11 @@ ul {
   font-weight: 600;
   letter-spacing: -0.005em;
   white-space: nowrap;
-  transition: transform 0.4s var(--ease), background 0.3s ease,
-    color 0.3s ease, box-shadow 0.4s var(--ease);
+  transition: transform 0.4s var(--ease-out), background 0.3s ease,
+    color 0.3s ease, box-shadow 0.4s var(--ease-out);
+}
+.btn:active {
+  transform: scale(0.97);
 }
 .btn svg {
   width: 17px;
@@ -424,6 +429,36 @@ ul {
   background: var(--paper-2);
 }
 
+/* ── masthead entrance (once, on load) ──────────────────────── */
+
+.js .masthead__copy > * {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: mastheadIn 0.85s var(--ease-out) forwards;
+}
+.js .masthead__copy > *:nth-child(1) {
+  animation-delay: 0.08s;
+}
+.js .masthead__copy > *:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.js .masthead__copy > *:nth-child(3) {
+  animation-delay: 0.32s;
+}
+.js .masthead__copy > *:nth-child(4) {
+  animation-delay: 0.44s;
+}
+.js .masthead__stage {
+  opacity: 0;
+  animation: mastheadIn 1s var(--ease-out) 0.28s forwards;
+}
+@keyframes mastheadIn {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* ── masthead ───────────────────────────────────────────────── */
 
 .masthead {
@@ -440,6 +475,10 @@ ul {
   scroll-margin-top: 104px;
 }
 
+.masthead__photo,
+.download__photo {
+  will-change: transform;
+}
 .masthead__photo {
   position: absolute;
   inset: 0;
@@ -1467,13 +1506,18 @@ ul {
 
 /* inside-app screens */
 .screen {
-  display: none;
-  position: relative;
+  position: absolute;
+  inset: 0;
   height: 100%;
   overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s var(--ease-out);
 }
 .screen.is-on {
-  display: block;
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1;
 }
 
 .sc-head {
@@ -2063,12 +2107,21 @@ ul {
 
 .js .reveal {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.85s var(--ease), transform 0.85s var(--ease);
+  transform: translateY(22px);
+  transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
 }
 .js .reveal.is-in {
   opacity: 1;
   transform: none;
+}
+
+/* image reveal: clip up from the bottom, marketing surfaces only */
+.js .reveal-img {
+  clip-path: inset(0 0 100% 0);
+  transition: clip-path 0.8s var(--ease-in-out);
+}
+.js .reveal-img.is-in {
+  clip-path: inset(0 0 0 0);
 }
 
 @media print {
