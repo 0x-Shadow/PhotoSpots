@@ -2,6 +2,23 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+/// One picked photo: its original bytes and, when the platform could read one,
+/// the position the photo was taken at.
+///
+/// The coordinates come from Android's MediaStore, which is a fallback for
+/// files whose EXIF block the picker redacted. Dart reads EXIF first and only
+/// uses these when the file itself carries no GPS.
+@immutable
+class PickedPhoto {
+  const PickedPhoto({required this.bytes, this.latitude, this.longitude});
+
+  final Uint8List bytes;
+  final double? latitude;
+  final double? longitude;
+
+  bool get hasLocation => latitude != null && longitude != null;
+}
+
 /// The bytes of a photo the user picked, plus whether the native picker handled
 /// the request at all.
 ///
@@ -10,9 +27,11 @@ import 'package:image_picker/image_picker.dart';
 /// native picker, and the caller should fall back to `image_picker`.
 @immutable
 class OriginalPhotoBytes {
-  const OriginalPhotoBytes({this.bytes});
+  const OriginalPhotoBytes({this.bytes, this.latitude, this.longitude});
 
   final Uint8List? bytes;
+  final double? latitude;
+  final double? longitude;
 }
 
 /// Reads the photo the user picked, preferring original (unredacted) bytes on
@@ -22,8 +41,9 @@ class OriginalPhotoBytes {
 /// unless the app reads the original media with `ACCESS_MEDIA_LOCATION` and
 /// `MediaStore.setRequireOriginal`. `image_picker` cannot do that, so the
 /// native picker in `MainActivity` does it and hands the bytes back over a
-/// method channel. When that channel is unavailable (iOS, tests, a plain
-/// Flutter host) the normal `image_picker` path is used.
+/// method channel, together with the coordinates MediaStore holds for the
+/// file. When that channel is unavailable (iOS, tests, a plain Flutter host)
+/// the normal `image_picker` path is used.
 class PhotoPicker {
   PhotoPicker._();
 
@@ -47,22 +67,37 @@ class PhotoPicker {
   /// platform picker degrades to `image_picker` and, if that fails too, to the
   /// no-photo flow.
   static Future<Uint8List?> pickBytes(ImageSource source) async {
-    final override = debugOverride;
-    if (override != null) return override(source);
+    final picked = await pickPhotos(source);
+    if (picked == null) return null;
+    return picked.isEmpty ? null : picked.first.bytes;
+  }
 
-    if (source == ImageSource.gallery && defaultTargetPlatform == TargetPlatform.android) {
-      final original = await requestOriginalBytes();
-      if (original != null) return original.bytes;
+  /// Picks one or more photos and returns their bytes plus any position the
+  /// platform knows for them.
+  ///
+  /// `null` means the platform has no native picker and the caller should use
+  /// `image_picker`; an empty list means the user cancelled.
+  static Future<List<PickedPhoto>?> pickPhotos(ImageSource source) async {
+    if (source == ImageSource.camera) return null;
+
+    final overrideMulti = debugOverrideMulti;
+    if (overrideMulti != null) {
+      final bytes = await overrideMulti();
+      if (bytes == null) return null;
+      return bytes.map((b) => PickedPhoto(bytes: b)).toList();
     }
 
-    final picked = await ImagePicker().pickImage(
-      source: source,
-      // iOS honors this; on Android it is a no-op and the native path above
-      // is what preserves GPS.
-      requestFullMetadata: true,
-    );
-    if (picked == null) return null;
-    return picked.readAsBytes();
+    final override = debugOverride;
+    if (override != null) {
+      final single = await override(source);
+      if (single == null) return const <PickedPhoto>[];
+      return <PickedPhoto>[PickedPhoto(bytes: single)];
+    }
+
+    if (defaultTargetPlatform != TargetPlatform.android) return null;
+    final photos = await _requestOriginalPhotos();
+    if (photos == null) return null;
+    return photos;
   }
 
   /// Picks multiple photos on Android using the native original-bytes picker.
@@ -71,18 +106,9 @@ class PhotoPicker {
   /// caller can fall back to `image_picker`. An empty list means the user
   /// cancelled.
   static Future<List<Uint8List>?> pickMultiBytes() async {
-    final overrideMulti = debugOverrideMulti;
-    if (overrideMulti != null) return overrideMulti();
-
-    final override = debugOverride;
-    if (override != null) {
-      final single = await override(ImageSource.gallery);
-      if (single == null) return <Uint8List>[];
-      return <Uint8List>[single];
-    }
-
-    if (defaultTargetPlatform != TargetPlatform.android) return null;
-    return requestOriginalImages();
+    final photos = await pickPhotos(ImageSource.gallery);
+    if (photos == null) return null;
+    return photos.map((photo) => photo.bytes).toList();
   }
 
   /// Asks the native Android picker for the original image bytes.
@@ -92,8 +118,14 @@ class PhotoPicker {
   @visibleForTesting
   static Future<OriginalPhotoBytes?> requestOriginalBytes() async {
     try {
-      final bytes = await channel.invokeMethod<Uint8List>('pickOriginalImage');
-      return OriginalPhotoBytes(bytes: bytes);
+      final raw = await channel.invokeMethod<Object?>('pickOriginalImage');
+      if (raw == null) return const OriginalPhotoBytes();
+      final photo = _parse(raw);
+      return OriginalPhotoBytes(
+        bytes: photo.bytes,
+        latitude: photo.latitude,
+        longitude: photo.longitude,
+      );
     } on MissingPluginException {
       return null;
     } on PlatformException {
@@ -110,12 +142,20 @@ class PhotoPicker {
   /// empty list means the user cancelled.
   @visibleForTesting
   static Future<List<Uint8List>?> requestOriginalImages() async {
+    final photos = await _requestOriginalPhotos();
+    if (photos == null) return null;
+    return photos.map((photo) => photo.bytes).toList();
+  }
+
+  /// Same pick as [requestOriginalImages], keeping the positions the platform
+  /// attached to each photo.
+  static Future<List<PickedPhoto>?> _requestOriginalPhotos() async {
     try {
-      final result = await channel.invokeMethod<List<dynamic>>('pickOriginalImages');
-      if (result == null) return <Uint8List>[];
-      return result
-          .map((e) => e is Uint8List ? e : Uint8List.fromList((e as List).cast<int>()))
-          .toList();
+      final result = await channel.invokeMethod<List<dynamic>>(
+        'pickOriginalImages',
+      );
+      if (result == null) return const <PickedPhoto>[];
+      return result.map(_parse).toList();
     } on MissingPluginException {
       return null;
     } on PlatformException {
@@ -123,5 +163,22 @@ class PhotoPicker {
     } catch (_) {
       return null;
     }
+  }
+
+  /// Reads one item off the channel. Older builds of `MainActivity` return the
+  /// raw bytes; current ones return a map of bytes plus MediaStore coordinates.
+  static PickedPhoto _parse(Object? raw) {
+    if (raw is Uint8List) return PickedPhoto(bytes: raw);
+    if (raw is Map) {
+      final bytes = raw['bytes'];
+      return PickedPhoto(
+        bytes: bytes is Uint8List
+            ? bytes
+            : Uint8List.fromList((bytes as List).cast<int>()),
+        latitude: (raw['lat'] as num?)?.toDouble(),
+        longitude: (raw['lng'] as num?)?.toDouble(),
+      );
+    }
+    throw FormatException('Unexpected photo payload: ${raw.runtimeType}');
   }
 }

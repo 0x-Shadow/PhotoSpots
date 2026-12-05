@@ -35,8 +35,9 @@ class SpotPin extends StatelessWidget {
   Widget build(BuildContext context) {
     final style = pinStyleForSpot(spot);
     final width = selected ? MapPinMetrics.selectedWidth : MapPinMetrics.width;
-    final height =
-        selected ? MapPinMetrics.selectedHeight : MapPinMetrics.height;
+    final height = selected
+        ? MapPinMetrics.selectedHeight
+        : MapPinMetrics.height;
     final head = width * 0.44;
     final center = Offset(width / 2, head + 0.5);
 
@@ -50,11 +51,7 @@ class SpotPin extends StatelessWidget {
               cacheWidth: 128,
             ),
           )
-        : Icon(
-            style.icon,
-            color: Colors.white,
-            size: head * 0.88,
-          );
+        : Icon(style.icon, color: Colors.white, size: head * 0.88);
 
     return RepaintBoundary(
       child: SizedBox(
@@ -264,39 +261,43 @@ class _PulsingLocationDotState extends State<PulsingLocationDot>
   @override
   Widget build(BuildContext context) {
     final size = widget.size;
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          AnimatedBuilder(
-            animation: _controller,
-            builder: (context, _) {
-              final t = _controller.value;
-              return Container(
-                width: size * (0.55 + 0.45 * t),
-                height: size * (0.55 + 0.45 * t),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.accent.withValues(alpha: 0.26 * (1 - t)),
-                ),
-              );
-            },
-          ),
-          Container(
-            width: size * 0.52,
-            height: size * 0.52,
-            decoration: BoxDecoration(
-              color: AppColors.accent,
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2.5),
-              boxShadow: const [
-                BoxShadow(color: Color(0x66000000), blurRadius: 8),
-              ],
+    // Its own layer: without this, the halo's 60fps ticker repaints every
+    // pin in the marker layer on every frame, map idle or not.
+    return RepaintBoundary(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) {
+                final t = _controller.value;
+                return Container(
+                  width: size * (0.55 + 0.45 * t),
+                  height: size * (0.55 + 0.45 * t),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.accent.withValues(alpha: 0.26 * (1 - t)),
+                  ),
+                );
+              },
             ),
-          ),
-        ],
+            Container(
+              width: size * 0.52,
+              height: size * 0.52,
+              decoration: BoxDecoration(
+                color: AppColors.accent,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2.5),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x66000000), blurRadius: 8),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -366,7 +367,10 @@ class SpotPinBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: style.color,
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.white.withValues(alpha: 0.9), width: 2),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.9),
+          width: 2,
+        ),
       ),
       child: Icon(style.icon, color: Colors.white, size: 18),
     );

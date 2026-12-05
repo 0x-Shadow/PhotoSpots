@@ -335,10 +335,10 @@ class _HeroHeader extends StatelessWidget {
                   onTap: () =>
                       Navigator.of(context)
                           .push(AppMotion.slideUp(const SearchScreen())),
-                  // Flat: the hero image behind this pill never moves, so a
-                  // backdrop blur would resample one fixed photo every frame.
+                  // Blurred, not flat: this pill is the clearest read of the
+                  // material in the app, and it is small enough that sampling
+                  // the hero photo behind it costs nothing worth counting.
                   child: GlassPanel(
-                    form: GlassForm.flat,
                     tone: GlassTone.subtle,
                     borderRadius: AppRadius.pill,
                     padding: const EdgeInsets.symmetric(horizontal: 16),

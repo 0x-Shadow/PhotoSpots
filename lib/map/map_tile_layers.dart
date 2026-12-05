@@ -70,19 +70,23 @@ class MapTileLayersState extends State<MapTileLayers> {
     // template without `{r}` flutter_map "simulates" retina by loading the
     // next zoom level and scaling it down — four times the tiles and decode
     // work, which is what makes a phone map crawl. Esri and OSM have no @2x.
-    final retina = RetinaMode.isHighDensity(context) &&
-        _style.urlTemplate.contains('{r}');
+    final retina =
+        RetinaMode.isHighDensity(context) && _style.urlTemplate.contains('{r}');
     final base = TileLayer(
       urlTemplate: _style.urlTemplate,
       subdomains: _style.subdomains,
       userAgentPackageName: 'com.photospot.app',
       maxZoom: _style.maxZoom.toDouble(),
       retinaMode: retina,
-      // Two rings of off-screen tiles: a fast fling reaches new tiles before
-      // the blanks are visible, instead of showing empty squares that fill in
-      // a beat later.
-      panBuffer: 2,
-      keepBuffer: 3,
+      // Tiles appear the frame they decode instead of fading in. The default
+      // fade wraps every new tile in an opacity animation, so while panning
+      // each arriving tile repaints its own square every frame — the steadiest
+      // and least obvious source of map jank.
+      tileDisplay: const TileDisplay.instantaneous(),
+      // One ring of off-screen tiles: enough that a normal pan never shows a
+      // blank, without decoding four screens' worth of imagery on every move.
+      panBuffer: 1,
+      keepBuffer: 2,
       evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
     );
     final referenceUrl = _style.referenceUrlTemplate;
@@ -99,8 +103,9 @@ class MapTileLayersState extends State<MapTileLayers> {
               userAgentPackageName: 'com.photospot.app',
               maxZoom: _style.maxZoom.toDouble(),
               retinaMode: retina,
-              panBuffer: 2,
-              keepBuffer: 3,
+              tileDisplay: const TileDisplay.instantaneous(),
+              panBuffer: 1,
+              keepBuffer: 2,
               evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
             ),
         ],
@@ -192,7 +197,9 @@ class MapAttribution extends StatelessWidget {
     if (source.contains('OpenStreetMap')) {
       return Uri.parse('https://www.openstreetmap.org/copyright');
     }
-    if (source.contains('CARTO')) return Uri.parse('https://carto.com/attributions');
+    if (source.contains('CARTO')) {
+      return Uri.parse('https://carto.com/attributions');
+    }
     if (source.contains('Esri')) return Uri.parse('https://www.esri.com/');
     return null;
   }

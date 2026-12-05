@@ -7,11 +7,12 @@ import '../theme/app_theme.dart';
 
 /// How much contrast a glass surface guarantees to whatever sits on it.
 enum GlassTone {
-  /// The historical material: a white gradient over live content. Only for
-  /// text that sits on its own opaque child fill.
+  /// The historical material: a dark slab that clears towards its bottom edge,
+  /// so the colour behind it still reads through. Used where the child carries
+  /// its own solid fill (photos, control icons).
   subtle,
 
-  /// A flat dark scrim with no white on top, so `textPrimary` and
+  /// An almost-opaque scrim with no see-through gradient, so `textPrimary` and
   /// `textSecondary` clear WCAG AA even when pure white scrolls underneath.
   /// Used by any surface that carries text without its own fill.
   strong,
@@ -25,15 +26,30 @@ enum GlassForm {
 
   /// Same fill, rim, specular edge and shadow with no `BackdropFilter`,
   /// for a surface over a static background or a live map, where the blur
-  /// would sample one colour and only cost a frame.
+  /// would sample every frame and only cost frames.
   flat,
 }
 
+/// The backdrop filter a material is made of.
+///
+/// Apple's materials also push the colour of the blurred backdrop back up
+/// (CSS's `saturate()`). Flutter's `BackdropFilter` only takes an
+/// `ImageFilter`, and the only saturation available there is a `ColorFilter`
+/// applied to the whole subtree — text included — so this material gets its
+/// vibrancy from the fill instead: a neutral dark slab that keeps the colours
+/// behind it legible rather than greying them under a white wash.
+class GlassMaterial {
+  GlassMaterial._();
+
+  static ui.ImageFilter filter(double blur) {
+    return ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur);
+  }
+}
+
 /// The app's one frosted material, modelled on Apple's Liquid Glass: the
-/// backdrop is blurred, the rim is denser than the middle so the surface reads
-/// as a solid slab with thickness, a gradient ring catches light strongest at
-/// the upper-left, a specular band runs under the top edge, and a wide soft
-/// shadow lifts the whole thing off the page.
+/// backdrop is blurred and re-saturated, the rim is a hairline that catches
+/// light strongest at the upper-left, a specular band runs under the top edge,
+/// and a soft two-layer shadow lifts the slab off the page.
 class GlassPanel extends StatelessWidget {
   const GlassPanel({
     super.key,
@@ -115,10 +131,7 @@ class GlassPanel extends StatelessWidget {
       child: ClipRRect(
         borderRadius: radius,
         child: form == GlassForm.blur
-            ? BackdropFilter(
-                filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-                child: body,
-              )
+            ? BackdropFilter(filter: GlassMaterial.filter(blur), child: body)
             : body,
       ),
     );
@@ -126,28 +139,30 @@ class GlassPanel extends StatelessWidget {
 
   /// Fill, rim, specular and child — the part that is identical in both forms.
   Widget _body(BorderRadius radius) {
+    // The hairline is 0.8, not 1: at 2x-3x density a 1px ring reads as a drawn
+    // outline, while anything under a device pixel disappears on some panels.
     final fill = tone == GlassTone.strong
         ? BoxDecoration(
             borderRadius: radius,
             color: tint ?? AppColors.glassScrim,
             border: Border.all(
               color: borderColor ?? AppColors.glassBorder,
-              width: 1,
+              width: 0.8,
             ),
           )
         : BoxDecoration(
             borderRadius: radius,
             gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
               colors: [
-                tint ?? AppColors.glassFillStrong,
-                tint?.withValues(alpha: 0.03) ?? const Color(0x08FFFFFF),
+                tint ?? AppColors.glassFillTop,
+                tint?.withValues(alpha: 0.62) ?? AppColors.glassFillBottom,
               ],
             ),
             border: Border.all(
               color: borderColor ?? AppColors.glassBorder,
-              width: 1,
+              width: 0.8,
             ),
           );
 
@@ -172,12 +187,12 @@ class GlassPanel extends StatelessWidget {
                       ? const [
                           Color(0x0AFFFFFF),
                           Color(0x00000000),
-                          Color(0x1A000000),
+                          Color(0x14000000),
                         ]
                       : const [
-                          Color(0x1CFFFFFF),
+                          Color(0x12FFFFFF),
                           Color(0x00FFFFFF),
-                          Color(0x14FFFFFF),
+                          Color(0x0CFFFFFF),
                         ],
                   stops: const [0.0, 0.55, 1.0],
                 ),
@@ -185,9 +200,10 @@ class GlassPanel extends StatelessWidget {
             ),
           ),
         ),
-        // The rim: a 1px ring, brightest where the light hits it (upper-left),
-        // faint along the sides and lifting again at the lower-right. A flat
-        // white border reads as a sticker; this reads as a bevelled edge.
+        // The rim: a hairline ring, brightest where the light hits it
+        // (upper-left), faint along the sides and lifting again at the
+        // lower-right. A flat white border reads as a sticker; this reads as a
+        // bevelled edge.
         Positioned.fill(
           child: IgnorePointer(
             child: CustomPaint(
@@ -233,15 +249,15 @@ class _GlassRimPainter extends CustomPainter {
     final strength = tone == GlassTone.strong ? 0.5 : 1.0;
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
+      ..strokeWidth = 0.9
       ..shader = LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          base.withValues(alpha: 0.52 * strength),
-          base.withValues(alpha: 0.10 * strength),
-          base.withValues(alpha: 0.06 * strength),
-          base.withValues(alpha: 0.30 * strength),
+          base.withValues(alpha: 0.46 * strength),
+          base.withValues(alpha: 0.09 * strength),
+          base.withValues(alpha: 0.05 * strength),
+          base.withValues(alpha: 0.26 * strength),
         ],
         stops: const [0.0, 0.42, 0.68, 1.0],
       ).createShader(rect);
@@ -302,15 +318,16 @@ class GlassIconButton extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: filled ? AppColors.action : const Color(0x3D0A0A0B),
+          color: filled ? AppColors.action : AppColors.glassControl,
           border: Border.all(
             color: filled ? AppColors.action : AppColors.glassBorder,
+            width: 0.8,
           ),
         ),
         child: loading
-            ? const Padding(
-                padding: EdgeInsets.all(14),
-                child: CircularProgressIndicator(strokeWidth: 2),
+            ? Padding(
+                padding: EdgeInsets.all(size * 0.29),
+                child: const CircularProgressIndicator(strokeWidth: 2),
               )
             : Icon(
                 icon,
@@ -324,7 +341,7 @@ class GlassIconButton extends StatelessWidget {
         ? button
         : ClipOval(
             child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+              filter: GlassMaterial.filter(20),
               child: button,
             ),
           );

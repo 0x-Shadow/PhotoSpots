@@ -210,10 +210,10 @@ class MainActivity : FlutterActivity() {
         }
         try {
             if (multi) {
-                val bytes = uris.map { readOriginalBytes(it) }
-                result.success(bytes)
+                val photos = uris.map { readOriginalPhoto(it) }
+                result.success(photos)
             } else {
-                result.success(readOriginalBytes(uris.first()))
+                result.success(readOriginalPhoto(uris.first()))
             }
         } catch (error: Exception) {
             result.error("read-failed", error.message ?: "Could not read photo", null)
@@ -254,6 +254,56 @@ class MainActivity : FlutterActivity() {
             null
         )?.use { cursor -> cursor.moveToFirst() } ?: false
         return if (exists) candidate else null
+    }
+
+    /**
+     * One picked photo: the original bytes plus the GPS MediaStore has for it.
+     *
+     * The coordinates are a fallback only. EXIF is the better source and is
+     * read in Dart; MediaStore still knows the location of a file whose EXIF
+     * block the picker redacted, which is the common case on Android 13+ when
+     * the user grants this app access to the original media.
+     */
+    private fun readOriginalPhoto(uri: Uri): Map<String, Any?> {
+        val bytes = readOriginalBytes(uri)
+        val location = mediaLocation(originalMediaUri(uri) ?: uri)
+        return mapOf(
+            "bytes" to bytes,
+            "lat" to location?.first,
+            "lng" to location?.second
+        )
+    }
+
+    /**
+     * `LATITUDE`/`LONGITUDE` for a MediaStore image. Both are null unless the
+     * app holds `ACCESS_MEDIA_LOCATION`, which is exactly the guard we want:
+     * without it Android reports the values as redacted (null) rather than
+     * handing over the real position.
+     */
+    private fun mediaLocation(uri: Uri): Pair<Double, Double>? {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+        if (uri.scheme != "content") return null
+        return try {
+            contentResolver.query(
+                uri,
+                arrayOf(
+                    MediaStore.Images.Media.LATITUDE,
+                    MediaStore.Images.Media.LONGITUDE
+                ),
+                null,
+                null,
+                null
+            )?.use { cursor ->
+                if (!cursor.moveToFirst() || cursor.isNull(0) || cursor.isNull(1)) {
+                    null
+                } else {
+                    cursor.getDouble(0) to cursor.getDouble(1)
+                }
+            }
+        } catch (_: Exception) {
+            // Some providers reject the projection; EXIF still gets a chance.
+            null
+        }
     }
 
     private fun readOriginalBytes(uri: Uri): ByteArray {

@@ -357,9 +357,11 @@ class _MapScreenState extends State<MapScreen> {
     // A dense city should never build thousands of pins in one frame. The best
     // rated survive; the selected spot is re-added below so its pin never
     // disappears from under its own card.
-    if (visible.length > 260) {
+    // Every pin is a widget that MarkerLayer re-lays out on each camera frame,
+    // so the ceiling is what keeps a dense city scrolling at frame rate.
+    if (visible.length > 140) {
       visible.sort((a, b) => b.rating.compareTo(a.rating));
-      visible = visible.sublist(0, 260);
+      visible = visible.sublist(0, 140);
     }
     final selected = _selectedId;
     if (selected != null && !visible.any((spot) => spot.id == selected)) {
@@ -920,6 +922,15 @@ class _MapScreenState extends State<MapScreen> {
             ),
           ),
 
+        // Frame-rate graph, compiled in only with
+        // `--dart-define=PERF_OVERLAY=true`. Panning is the one thing that has
+        // to be judged on a real phone, and this is what makes that possible
+        // without a profiler attached.
+        if (const bool.fromEnvironment('PERF_OVERLAY'))
+          const Positioned.fill(
+            child: IgnorePointer(child: PerformanceOverlay()),
+          ),
+
         // Floating spot card, animated in and out as the selection changes.
         Positioned(
           left: 0,
@@ -1146,16 +1157,11 @@ class _PlaceCard extends StatelessWidget {
       onTap: () => openSpot(context, spot),
       child: GlassPanel(
         borderRadius: AppRadius.xl,
-        blur: 30,
+        // Flat, like the rest of the map's chrome: this card floats over a map
+        // that is still moving, so a backdrop blur would re-sample the whole
+        // viewport under it on every frame of a pan.
+        form: GlassForm.flat,
         padding: const EdgeInsets.all(10),
-        shadows: const [
-          BoxShadow(
-            color: Color(0x8C000000),
-            blurRadius: 30,
-            spreadRadius: -6,
-            offset: Offset(0, 16),
-          ),
-        ],
         child: Row(
           children: [
             ClipRRect(

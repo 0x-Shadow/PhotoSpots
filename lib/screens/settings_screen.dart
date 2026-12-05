@@ -694,9 +694,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
     } catch (_) {
       if (!context.mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: SelectableText(uri.toString())),
-      );
+      messenger.showSnackBar(SnackBar(content: SelectableText(uri.toString())));
     }
   }
 
@@ -881,9 +879,9 @@ class _ActionRow extends StatelessWidget {
                 height: 30,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: const Color(0x0FFFFFFF),
-                  borderRadius: BorderRadius.circular(9),
-                  border: Border.all(color: const Color(0x14FFFFFF)),
+                  color: AppColors.glassFill,
+                  borderRadius: BorderRadius.circular(11),
+                  border: Border.all(color: AppColors.glassBorder, width: 0.8),
                 ),
                 child: Icon(icon, color: tint, size: 17),
               ),

@@ -29,11 +29,22 @@ class AppColors {
   /// Frosted surfaces. One material everywhere: nav bar, sheets, map chrome
   /// and auth. Keeping the tint neutral is what makes the glass read as glass
   /// rather than a coloured panel.
+  ///
+  /// The slab is dark but never black: it is nearly opaque at the top, where
+  /// type sits, and clears towards the bottom so the blurred, re-saturated
+  /// backdrop still shows through. That transparency gradient — not a white
+  /// wash — is what makes it read as glass instead of a painted card.
+  static const glassFillTop = Color(0xE6191A1E);
+  static const glassFillBottom = Color(0xB00D0E11);
   static const glassFill = Color(0x14FFFFFF);
   static const glassFillStrong = Color(0x24FFFFFF);
   static const glassBorder = Color(0x26FFFFFF);
   static const glassHighlight = Color(0x59FFFFFF);
-  static const glassScrim = Color(0xD908090B);
+  static const glassScrim = Color(0xE80B0C0E);
+
+  /// Round controls on top of live content: dark enough for a white glyph
+  /// over a bright photo, still translucent enough to be the same material.
+  static const glassControl = Color(0x8A16171B);
 
   static const star = Color(0xFFFFB84D);
   static const trending = Color(0xFFFF6B4A);
@@ -283,17 +294,21 @@ class AppShadows {
     ),
   ];
 
+  /// Floating glass. A wide, very soft ambient shadow plus a tight contact
+  /// shadow — the pair is what reads as a slab hovering above the page. Values
+  /// stay low-opacity on purpose: a dark, heavy shadow is what makes glass look
+  /// like a sticker.
   static const floating = <BoxShadow>[
     BoxShadow(
-      color: Color(0x5C000000),
-      blurRadius: 40,
-      spreadRadius: -14,
-      offset: Offset(0, 18),
+      color: Color(0x38000000),
+      blurRadius: 34,
+      spreadRadius: -16,
+      offset: Offset(0, 16),
     ),
     BoxShadow(
-      color: Color(0x2E000000),
-      blurRadius: 8,
-      spreadRadius: -3,
+      color: Color(0x1F000000),
+      blurRadius: 6,
+      spreadRadius: -2,
       offset: Offset(0, 2),
     ),
   ];
@@ -301,13 +316,13 @@ class AppShadows {
   /// Round floating controls: the same idea at a smaller scale.
   static const control = <BoxShadow>[
     BoxShadow(
-      color: Color(0x66000000),
-      blurRadius: 20,
+      color: Color(0x4D000000),
+      blurRadius: 18,
       spreadRadius: -6,
-      offset: Offset(0, 8),
+      offset: Offset(0, 7),
     ),
     BoxShadow(
-      color: Color(0x26000000),
+      color: Color(0x1F000000),
       blurRadius: 4,
       spreadRadius: -1,
       offset: Offset(0, 1),

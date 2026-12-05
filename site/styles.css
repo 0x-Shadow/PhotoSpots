@@ -27,18 +27,21 @@
 }
 
 :root {
-  --paper: #f3efe7;
-  --paper-2: #eae5da;
-  --ink: #16150f;
-  --ink-2: #3a382f;
-  --muted: #726d60;
-  --faint: #96907f;
-  --rule: rgba(22, 21, 15, 0.15);
-  --rule-soft: rgba(22, 21, 15, 0.08);
-  --night: #0d0d0b;
-  --night-2: #171714;
-  --gold: #b06430;
-  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  /* Apple's neutral palette: the page is white and #f5f5f7, the type is
+     #1d1d1f, and the only colour in the chrome is the accent. */
+  --paper: #f5f5f7;
+  --paper-2: #ffffff;
+  --ink: #1d1d1f;
+  --ink-2: #424245;
+  --muted: #6e6e73;
+  --faint: #86868b;
+  --rule: rgba(0, 0, 0, 0.12);
+  --rule-soft: rgba(0, 0, 0, 0.07);
+  --night: #000000;
+  --night-2: #0a0a0a;
+  --gold: #0071e3;
+  --serif: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display",
+    "Segoe UI", sans-serif;
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --max: 1240px;
   --pad: clamp(20px, 5vw, 52px);
@@ -2079,6 +2082,428 @@ ul {
   }
 }
 
+/* ==========================================================================
+   Apple design pass
+   A neutral page, one accent, type that tightens as it grows, and materials
+   that read as surfaces rather than borders. Layout, classes and copy stay:
+   this layer only changes how the page reads.
+   ========================================================================== */
+
+/* ── surfaces ───────────────────────────────────────────────── */
+
+body {
+  background: #fff;
+  letter-spacing: -0.005em;
+}
+
+#map,
+#steps {
+  background: #fff;
+}
+#photographs {
+  background: var(--paper);
+}
+
+/* ── type ───────────────────────────────────────────────────── */
+
+/* Inter is already the sans; the display face now tracks in as it grows, the
+   way SF Pro Display does at size. */
+.display,
+.masthead h1 {
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+.display {
+  font-size: clamp(2.35rem, 4.4vw, 3.7rem);
+}
+.masthead h1 {
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+}
+.masthead h1 em {
+  color: #ffe2c2;
+  text-shadow: none;
+}
+
+.kicker {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.11em;
+}
+
+.sec-lede {
+  color: var(--muted);
+  font-size: clamp(1rem, 1.15vw, 1.12rem);
+  line-height: 1.55;
+}
+.sec-head .display + .sec-lede {
+  margin-top: 20px;
+}
+
+/* the serif roles are sans now: weight and tracking carry the hierarchy */
+.spot-item__name,
+.frame__name,
+.step h3,
+.atlas__card h3,
+.night__notes dt,
+.download__facts dt {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.atlas__card h3,
+.frame__name {
+  letter-spacing: -0.03em;
+}
+
+/* ── buttons ────────────────────────────────────────────────── */
+
+.btn {
+  height: 46px;
+  padding: 0 24px;
+  border-radius: 980px;
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: background 0.25s ease, transform 0.25s var(--ease),
+    box-shadow 0.25s ease;
+}
+.btn--ink {
+  background: var(--ink);
+  color: #fff;
+}
+.btn--ink:hover {
+  background: #000;
+  transform: none;
+}
+.btn--paper {
+  background: #fff;
+  color: var(--ink);
+}
+.btn--paper:hover {
+  transform: none;
+  box-shadow: 0 10px 26px -14px rgba(0, 0, 0, 0.7);
+}
+.btn--lg {
+  height: 54px;
+  font-size: 15.5px;
+}
+
+.link-arrow {
+  border-bottom: 0;
+  color: var(--gold);
+  font-weight: 500;
+  padding-block: 0;
+}
+.link-arrow:hover {
+  gap: 10px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.link-arrow--light,
+.masthead .link-arrow {
+  color: #2997ff;
+  border-color: transparent;
+}
+.link-arrow--light:hover,
+.masthead .link-arrow:hover {
+  border-color: transparent;
+}
+
+/* ── nav: one glass capsule, no outline ─────────────────────── */
+
+.nav {
+  top: clamp(8px, 1.2vw, 14px);
+  height: clamp(50px, 5vw, 58px);
+  border: 0;
+  background: rgba(251, 251, 253, 0.72);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 14px 34px -22px rgba(0, 0, 0, 0.45);
+}
+.nav.is-stuck {
+  background: rgba(251, 251, 253, 0.86);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 0 18px 40px -24px rgba(0, 0, 0, 0.4);
+}
+.nav__links a {
+  opacity: 0.86;
+  font-weight: 450;
+}
+.nav__links a::after {
+  display: none;
+}
+.nav__links a:hover,
+.nav__links a[aria-current="true"] {
+  opacity: 1;
+}
+.nav__cta {
+  height: 36px;
+  padding: 0 18px;
+  font-size: 13px;
+}
+.nav__panel {
+  top: calc(clamp(8px, 1.2vw, 14px) + clamp(50px, 5vw, 58px) + 8px);
+  border: 0;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.45);
+}
+.nav__panel a {
+  border-radius: 12px;
+  font-weight: 450;
+}
+.nav__panel a:hover {
+  background: rgba(0, 0, 0, 0.04);
+}
+.nav__menu {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* ── map: a soft card, not a framed plate ───────────────────── */
+
+.atlas__frame {
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 40px 70px -50px rgba(0, 0, 0, 0.5);
+}
+.atlas__card {
+  background: #fff;
+  border: 0;
+  border-radius: 20px;
+  box-shadow: 0 20px 44px -34px rgba(0, 0, 0, 0.45);
+}
+.atlas__card img {
+  border-radius: 12px;
+}
+.map__pin::before {
+  box-shadow: 0 0 0 2px #fff, 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.map__pin__label {
+  border-radius: 8px;
+  background: rgba(29, 29, 31, 0.92);
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+.map__card__time,
+.p-card__time {
+  color: #2997ff;
+}
+
+.atlas__side {
+  border-top: 1px solid var(--rule-soft);
+}
+.filter {
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.05);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.filter:hover {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--ink);
+}
+.filter.is-on {
+  background: var(--ink);
+  color: #fff;
+}
+
+.spot-item {
+  border-bottom: 1px solid var(--rule-soft);
+  border-radius: 12px;
+  padding-inline: 10px;
+}
+.spot-item:hover {
+  background: rgba(0, 0, 0, 0.035);
+}
+.spot-item[aria-pressed="true"] {
+  background: rgba(0, 113, 227, 0.08);
+  box-shadow: none;
+}
+.spot-item[aria-pressed="true"] .spot-item__name {
+  color: var(--gold);
+}
+
+/* ── photographs ───────────────────────────────────────────── */
+
+.frame__media {
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.05);
+}
+.frame img {
+  filter: none;
+}
+.frame:hover img {
+  transform: scale(1.02);
+}
+.frame__open {
+  color: var(--gold);
+}
+
+/* ── the app section: black, the way a product page goes dark ─ */
+
+.night {
+  background: #000;
+}
+.night__stage::before {
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(41, 151, 255, 0.14),
+    transparent 62%
+  );
+}
+.tabs {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+.night__notes div {
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* phone interiors: white and blue replace the paper accent */
+.p-chip--on,
+.p-btn--go,
+.p-add,
+.sc-badge,
+.sc-segments .is-on,
+.sc-drop__badge,
+.sc-steps i.is-on {
+  background: #fff;
+  color: #1d1d1f;
+}
+.p-add {
+  box-shadow: 0 8px 18px -6px rgba(0, 0, 0, 0.9), 0 0 0 4px #000;
+}
+.p-add svg {
+  stroke: #1d1d1f;
+}
+.p-nav {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.p-nav__item.is-on::before {
+  background: rgba(255, 255, 255, 0.14);
+}
+.p-search,
+.p-chip,
+.p-card {
+  background: rgba(28, 28, 30, 0.88);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+.p-card {
+  border-radius: 18px;
+}
+.sc-pill {
+  background: rgba(41, 151, 255, 0.16);
+  color: #7cb8ff;
+}
+.sc-hero__grad {
+  background: linear-gradient(transparent 30%, rgba(0, 0, 0, 0.94));
+}
+
+/* ── steps ─────────────────────────────────────────────────── */
+
+.steps {
+  border-top: 1px solid var(--rule-soft);
+}
+.step__num {
+  color: var(--gold);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.step p {
+  color: var(--muted);
+}
+
+/* ── download ──────────────────────────────────────────────── */
+
+.download {
+  background: #000;
+}
+.download__scrim {
+  background: linear-gradient(
+    100deg,
+    rgba(0, 0, 0, 0.95) 0%,
+    rgba(0, 0, 0, 0.88) 42%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+.download__lede {
+  color: rgba(255, 255, 255, 0.7);
+}
+.download__facts {
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.download__facts dd,
+.download__note {
+  color: rgba(255, 255, 255, 0.56);
+}
+
+/* ── footer: light, quiet, six lines of small type ─────────── */
+
+.foot {
+  background: var(--paper);
+  color: var(--muted);
+  border-top: 1px solid var(--rule-soft);
+  padding: 40px 0 46px;
+}
+.foot__brand {
+  color: var(--ink);
+  font-weight: 600;
+}
+.foot__nav {
+  color: var(--muted);
+}
+.foot__nav a:hover {
+  color: var(--ink);
+}
+.foot__fine {
+  color: var(--faint);
+}
+
+/* ── accessibility: honour the two preferences that change materials ── */
+
+@media (prefers-reduced-transparency: reduce) {
+  .nav,
+  .nav.is-stuck,
+  .nav__panel,
+  .p-search,
+  .p-chip,
+  .p-card,
+  .p-nav {
+    background: #fff;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .p-search,
+  .p-chip,
+  .p-card,
+  .p-nav {
+    background: #1c1c1e;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .nav,
+  .nav__panel {
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.45);
+  }
+  .filter {
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.45);
+  }
+}
+
 /* ── responsive ─────────────────────────────────────────────── */
 
 @media (max-width: 1080px) {
@@ -2376,5 +2801,16 @@ ul {
   .phone--hero,
   .phone--app {
     transform: none;
+  }
+}
+
+/* The mobile nav is a touch shorter than the desktop one; keep the panel's
+   offset derived from the same number so they cannot drift apart. */
+@media (max-width: 620px) {
+  .nav {
+    height: 54px;
+  }
+  .nav__panel {
+    top: calc(clamp(8px, 1.2vw, 14px) + 54px + 8px);
   }
 }

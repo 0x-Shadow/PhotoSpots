@@ -11,7 +11,7 @@ class AppInfo {
   /// it in sync, otherwise the checked-in value is used.
   static const version = String.fromEnvironment(
     'APP_VERSION',
-    defaultValue: '1.0.34',
+    defaultValue: '1.0.39',
   );
 
   /// Repository that owns the release channel. Forks must override it at build
@@ -25,10 +25,14 @@ class AppInfo {
   // ---- Backend ----
   // Both are supplied at build time. Empty values put the app into demo mode,
   // where spots live in memory and nothing is shared with other devices.
-  static const supabaseUrl =
-      String.fromEnvironment('SUPABASE_URL', defaultValue: '');
-  static const supabaseAnonKey =
-      String.fromEnvironment('SUPABASE_ANON_KEY', defaultValue: '');
+  static const supabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: '',
+  );
+  static const supabaseAnonKey = String.fromEnvironment(
+    'SUPABASE_ANON_KEY',
+    defaultValue: '',
+  );
 
   /// Whether uploads can be stored and shared with other users.
   static bool get backendConfigured =>
@@ -39,22 +43,28 @@ class AppInfo {
 
   /// Optional public mirror of the release metadata. Useful when the source
   /// repository is private, since unauthenticated clients cannot read it.
-  static const releasesApiOverride =
-      String.fromEnvironment('RELEASES_API_URL', defaultValue: '');
+  static const releasesApiOverride = String.fromEnvironment(
+    'RELEASES_API_URL',
+    defaultValue: '',
+  );
 
   static Uri get releasesApi => releasesApiOverride.isNotEmpty
       ? Uri.parse(releasesApiOverride)
       : Uri.parse('https://api.github.com/repos/$githubRepo/releases/latest');
 
-  static const releasesPageOverride =
-      String.fromEnvironment('RELEASES_PAGE_URL', defaultValue: '');
+  static const releasesPageOverride = String.fromEnvironment(
+    'RELEASES_PAGE_URL',
+    defaultValue: '',
+  );
 
   static Uri get releasesPage => releasesPageOverride.isNotEmpty
       ? Uri.parse(releasesPageOverride)
       : Uri.parse('https://github.com/$githubRepo/releases/latest');
 
-  static const siteUrlOverride =
-      String.fromEnvironment('SITE_URL', defaultValue: '');
+  static const siteUrlOverride = String.fromEnvironment(
+    'SITE_URL',
+    defaultValue: '',
+  );
 
   /// The deployed landing page, derived from the repository the same way
   /// [releasesPage] is: a GitHub project page lives at
@@ -62,8 +72,10 @@ class AppInfo {
   static Uri get sitePage {
     if (siteUrlOverride.isNotEmpty) return Uri.parse(siteUrlOverride);
     final segments = githubRepo.split('/');
-    return Uri.parse('https://${segments.first.toLowerCase()}.'
-        'github.io/${segments.last}/');
+    return Uri.parse(
+      'https://${segments.first.toLowerCase()}.'
+      'github.io/${segments.last}/',
+    );
   }
 
   static Uri get repoPage => Uri.parse('https://github.com/$githubRepo');
@@ -79,10 +91,7 @@ class AppInfo {
     'PRIVACY_POLICY_URL',
     defaultValue: '',
   );
-  static const termsUrl = String.fromEnvironment(
-    'TERMS_URL',
-    defaultValue: '',
-  );
+  static const termsUrl = String.fromEnvironment('TERMS_URL', defaultValue: '');
 
   /// Sideload APK self-install is disabled by default for Google Play
   /// compliance (Play forbids `REQUEST_INSTALL_PACKAGES`). Set

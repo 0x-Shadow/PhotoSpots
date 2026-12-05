@@ -125,7 +125,11 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(spot.title, style: Theme.of(context).textTheme.displaySmall?.copyWith(fontSize: 27, letterSpacing: -0.9)),
+                          Text(
+                            spot.title,
+                            style: Theme.of(context).textTheme.displaySmall
+                                ?.copyWith(fontSize: 27, letterSpacing: -0.9),
+                          ),
                           const SizedBox(height: 9),
                           _RatingRow(
                             spot: spot,
@@ -212,8 +216,11 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                             Row(
                               children: [
                                 if (spot.city.isNotEmpty) ...[
-                                  const Icon(Icons.place_rounded,
-                                      color: AppColors.textFaint, size: 15),
+                                  const Icon(
+                                    Icons.place_rounded,
+                                    color: AppColors.textFaint,
+                                    size: 15,
+                                  ),
                                   const SizedBox(width: 4),
                                   Flexible(
                                     child: Text(
@@ -230,7 +237,9 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                                     (spot.submittedBy?.isNotEmpty ?? false))
                                   const Text(
                                     ' · ',
-                                    style: TextStyle(color: AppColors.textFaint),
+                                    style: TextStyle(
+                                      color: AppColors.textFaint,
+                                    ),
                                   ),
                                 if (spot.submittedBy != null &&
                                     spot.submittedBy!.isNotEmpty)
@@ -258,7 +267,8 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                                               .textTheme
                                               .bodySmall
                                               ?.copyWith(
-                                                  color: AppColors.accent),
+                                                color: AppColors.accent,
+                                              ),
                                         ),
                                       ),
                                     ),
@@ -278,8 +288,7 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                                       AppMotion.slideUp(
                                         SpotListScreen(
                                           title: '#$tag',
-                                          subtitle:
-                                              'Every spot tagged $tag.',
+                                          subtitle: 'Every spot tagged $tag.',
                                           spotIds: [
                                             for (final item in state.spots)
                                               if (item.tags.any(
@@ -289,22 +298,27 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                                               ))
                                                 item.id,
                                           ],
-                                          emptyMessage:
-                                              'No other spots use this tag yet.',
+                                          emptyMessage: 'No other spots use this tag yet.',
                                         ),
                                       ),
                                     ),
                                     borderRadius: BorderRadius.circular(999),
                                     child: Container(
-                                      constraints:
-                                          const BoxConstraints(minHeight: 44),
+                                      constraints: const BoxConstraints(
+                                        minHeight: 44,
+                                      ),
                                       padding: const EdgeInsets.symmetric(
-                                          horizontal: 12, vertical: 6),
+                                        horizontal: 12,
+                                        vertical: 6,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: AppColors.surfaceElevated,
-                                        borderRadius: BorderRadius.circular(999),
+                                        borderRadius: BorderRadius.circular(
+                                          999,
+                                        ),
                                         border: Border.all(
-                                            color: AppColors.hairline),
+                                          color: AppColors.hairline,
+                                        ),
                                       ),
                                       child: Text(
                                         '#$tag',
@@ -385,7 +399,10 @@ class _StickyBar extends StatelessWidget {
             child: SafeArea(
               bottom: false,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 child: Row(
                   children: [
                     PressButton(
@@ -394,8 +411,11 @@ class _StickyBar extends StatelessWidget {
                       child: const SizedBox(
                         width: 44,
                         height: 44,
-                        child: Icon(Icons.arrow_back_rounded,
-                            color: AppColors.textPrimary, size: 22),
+                        child: Icon(
+                          Icons.arrow_back_rounded,
+                          color: AppColors.textPrimary,
+                          size: 22,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -420,8 +440,11 @@ class _StickyBar extends StatelessWidget {
                       child: const SizedBox(
                         width: 44,
                         height: 44,
-                        child: Icon(Icons.ios_share_rounded,
-                            color: AppColors.textPrimary, size: 21),
+                        child: Icon(
+                          Icons.ios_share_rounded,
+                          color: AppColors.textPrimary,
+                          size: 21,
+                        ),
                       ),
                     ),
                   ],
@@ -480,9 +503,11 @@ class _RatingRow extends StatelessWidget {
             ),
           ),
         const Spacer(),
-        Icon(Icons.near_me_rounded,
-            color: hasFix ? AppColors.textSecondary : AppColors.textFaint,
-            size: 15),
+        Icon(
+          Icons.near_me_rounded,
+          color: hasFix ? AppColors.textSecondary : AppColors.textFaint,
+          size: 15,
+        ),
         const SizedBox(width: 4),
         Flexible(
           child: Text(
@@ -579,8 +604,11 @@ class _HeroGallery extends StatelessWidget {
                           shape: BoxShape.circle,
                           border: Border.all(color: AppColors.hairline),
                         ),
-                        child: const Icon(Icons.arrow_back_rounded,
-                            color: AppColors.textPrimary, size: 21),
+                        child: const Icon(
+                          Icons.arrow_back_rounded,
+                          color: AppColors.textPrimary,
+                          size: 21,
+                        ),
                       ),
                     ),
                     const Spacer(),
@@ -600,8 +628,11 @@ class _HeroGallery extends StatelessWidget {
                           shape: BoxShape.circle,
                           border: Border.all(color: AppColors.hairline),
                         ),
-                        child: const Icon(Icons.ios_share_rounded,
-                            color: AppColors.textPrimary, size: 20),
+                        child: const Icon(
+                          Icons.ios_share_rounded,
+                          color: AppColors.textPrimary,
+                          size: 20,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -617,17 +648,18 @@ class _HeroGallery extends StatelessWidget {
                 right: 0,
                 child: Center(
                   child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       '${index + 1} / ${photos.length}',
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: Colors.white,
-                          ),
+                      style: Theme.of(context).textTheme.labelMedium
+                          ?.copyWith(color: Colors.white),
                     ),
                   ),
                 ),
@@ -650,10 +682,26 @@ class _EngagementRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final live = context.watch<AppState>().realtimeConnected;
     final items = <(IconData, String, Color)>[
-      (Icons.bookmark_rounded, '${formatCount(spot.saveCount)} saves', AppColors.star),
-      (Icons.favorite_rounded, '${formatCount(spot.likeCount)} likes', AppColors.like),
-      (Icons.forum_rounded, '${formatCount(spot.commentCount)} comments', AppColors.accent),
-      (Icons.visibility_rounded, '${formatCount(spot.viewCount)} views', AppColors.textSecondary),
+      (
+        Icons.bookmark_rounded,
+        '${formatCount(spot.saveCount)} saves',
+        AppColors.star,
+      ),
+      (
+        Icons.favorite_rounded,
+        '${formatCount(spot.likeCount)} likes',
+        AppColors.like,
+      ),
+      (
+        Icons.forum_rounded,
+        '${formatCount(spot.commentCount)} comments',
+        AppColors.accent,
+      ),
+      (
+        Icons.visibility_rounded,
+        '${formatCount(spot.viewCount)} views',
+        AppColors.textSecondary,
+      ),
     ];
 
     return Wrap(
@@ -734,11 +782,7 @@ class _FactTile extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 21),
             const SizedBox(height: 9),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: theme.bodySmall,
-            ),
+            Text(title, textAlign: TextAlign.center, style: theme.bodySmall),
             const SizedBox(height: 2),
             Text(
               value,
@@ -763,7 +807,8 @@ class _SpotMoreButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final app = context.read<AppState>();
     final auth = context.read<AuthState>();
-    final isOwner = auth.activeUserId != null &&
+    final isOwner =
+        auth.activeUserId != null &&
         (spot.submittedById == auth.activeUserId ||
             (auth.isLocalOnlyMode && spot.submittedById == 'you'));
 
@@ -777,9 +822,8 @@ class _SpotMoreButton extends StatelessWidget {
           if (value == 'edit') {
             final saved = await showEditSpotSheet(context, spot);
             if (saved && context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Spot updated.')),
-              );
+              ScaffoldMessenger.of(context)
+                  .showSnackBar(const SnackBar(content: Text('Spot updated.')));
             }
           } else if (value == 'report') {
             await showReportSheet(
@@ -825,8 +869,9 @@ class _SpotMoreButton extends StatelessWidget {
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(dialogContext).pop(true),
-                    style:
-                        TextButton.styleFrom(foregroundColor: AppColors.danger),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.danger,
+                    ),
                     child: const Text('Delete'),
                   ),
                 ],
@@ -837,9 +882,9 @@ class _SpotMoreButton extends StatelessWidget {
                 await app.deleteSpot(spot);
                 if (!context.mounted) return;
                 Navigator.of(context).maybePop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Spot deleted.')),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(const SnackBar(content: Text('Spot deleted.')));
               } catch (_) {
                 if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -852,14 +897,8 @@ class _SpotMoreButton extends StatelessWidget {
         itemBuilder: (_) => [
           if (isOwner) ...[
             if (spot.isHidden)
-              const PopupMenuItem(
-                value: 'appeal',
-                child: Text('Appeal hide'),
-              ),
-            const PopupMenuItem(
-              value: 'edit',
-              child: Text('Edit spot'),
-            ),
+              const PopupMenuItem(value: 'appeal', child: Text('Appeal hide')),
+            const PopupMenuItem(value: 'edit', child: Text('Edit spot')),
             const PopupMenuItem(
               value: 'delete',
               child: Text(
@@ -869,17 +908,11 @@ class _SpotMoreButton extends StatelessWidget {
             ),
           ],
           if (!isOwner) ...[
-            const PopupMenuItem(
-              value: 'report',
-              child: Text('Report spot'),
-            ),
+            const PopupMenuItem(value: 'report', child: Text('Report spot')),
             if (spot.submittedById != null &&
                 spot.submittedById!.isNotEmpty &&
                 spot.submittedById != 'photospot-seed')
-              const PopupMenuItem(
-                value: 'block',
-                child: Text('Block author'),
-              ),
+              const PopupMenuItem(value: 'block', child: Text('Block author')),
           ],
         ],
         child: Container(
@@ -940,46 +973,42 @@ class _SolarLightCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-          Expanded(
-            child: _SolarCell(
-              label: 'Sunrise',
-              value: SolarCalculator.formatTime(light.sunrise),
-            ),
-          ),
-          Expanded(
-            child: _SolarCell(
-              label: 'Golden',
-              value: SolarCalculator.formatTime(light.eveningGoldenStart),
-              accent: AppColors.star,
-            ),
-          ),
-          Expanded(
-            child: _SolarCell(
-              label: 'Sunset',
-              value: SolarCalculator.formatTime(light.sunset),
-            ),
-          ),
-          Expanded(
-            child: _SolarCell(
-              label: 'Blue hr',
-              value: SolarCalculator.formatTime(light.eveningBlueEnd),
-              accent: AppColors.accent,
-            ),
+              Expanded(
+                child: _SolarCell(
+                  label: 'Sunrise',
+                  value: SolarCalculator.formatTime(light.sunrise),
+                ),
+              ),
+              Expanded(
+                child: _SolarCell(
+                  label: 'Golden',
+                  value: SolarCalculator.formatTime(light.eveningGoldenStart),
+                  accent: AppColors.star,
+                ),
+              ),
+              Expanded(
+                child: _SolarCell(
+                  label: 'Sunset',
+                  value: SolarCalculator.formatTime(light.sunset),
+                ),
+              ),
+              Expanded(
+                child: _SolarCell(
+                  label: 'Blue hr',
+                  value: SolarCalculator.formatTime(light.eveningBlueEnd),
+                  accent: AppColors.accent,
+                ),
+              ),
+            ],
           ),
         ],
       ),
-    ],
-  ),
-  );
+    );
   }
 }
 
 class _SolarCell extends StatelessWidget {
-  const _SolarCell({
-    required this.label,
-    required this.value,
-    this.accent,
-  });
+  const _SolarCell({required this.label, required this.value, this.accent});
 
   final String label;
   final String value;
@@ -1089,10 +1118,7 @@ class _CommunityPhotosState extends State<_CommunityPhotos> {
       for (final file in picked) {
         final raw = await file.readAsBytes();
         final sanitized = await compressForUpload(raw);
-        await app.addSpotPhoto(
-          spotId: widget.spot.id,
-          photoBytes: sanitized,
-        );
+        await app.addSpotPhoto(spotId: widget.spot.id, photoBytes: sanitized);
         added++;
       }
       if (!mounted) return;
@@ -1288,14 +1314,8 @@ class _ActionBar extends StatelessWidget {
         borderRadius: 26,
         blur: 28,
         padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-        shadows: const [
-          BoxShadow(
-            color: Color(0x8C000000),
-            blurRadius: 28,
-            spreadRadius: -6,
-            offset: Offset(0, 12),
-          ),
-        ],
+        // The shared floating shadow, not a bespoke one: the bar is the same
+        // material as every other glass surface and should lift the same way.
         child: ResponsiveBody(
           child: Row(
             children: [
@@ -1371,8 +1391,11 @@ class _ActionBar extends StatelessWidget {
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(color: AppColors.hairline),
                     ),
-                    child: const Icon(Icons.ios_share_rounded,
-                        color: AppColors.textPrimary, size: 22),
+                    child: const Icon(
+                      Icons.ios_share_rounded,
+                      color: AppColors.textPrimary,
+                      size: 22,
+                    ),
                   ),
                 ),
               ),
@@ -1390,8 +1413,11 @@ class _ActionBar extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(Icons.navigation_rounded,
-                            color: AppColors.onAction, size: 18),
+                        const Icon(
+                          Icons.navigation_rounded,
+                          color: AppColors.onAction,
+                          size: 18,
+                        ),
                         const SizedBox(width: 6),
                         Flexible(
                           child: Text(
