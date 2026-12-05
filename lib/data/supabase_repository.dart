@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import 'package:latlong2/latlong.dart';
@@ -517,18 +516,14 @@ class SupabaseSpotRepository implements SpotRepository {
     final photos = <Map<String, dynamic>>[];
 
     if (photoUrl != null) {
-      final photoRow = await _client
-          .from('photos')
-          .insert({
-            'spot_id': spotId,
-            'uploader': userId,
-            'image_url': photoUrl,
-            'is360': photoIs360 ?? false,
-            'taken_at': DateTime.now().toIso8601String(),
-          })
-          .select()
-          .single();
-      photos.add(Map<String, dynamic>.from(photoRow));
+      final photoRow = await _insertPhotoRow({
+        'spot_id': spotId,
+        'uploader': userId,
+        'image_url': photoUrl,
+        'is360': photoIs360 ?? false,
+        'taken_at': DateTime.now().toIso8601String(),
+      });
+      photos.add(photoRow);
     }
 
     // The spot and photo inserts are the commit points. Do not turn an already
@@ -602,19 +597,15 @@ class SupabaseSpotRepository implements SpotRepository {
     }
     final photoUrl = await uploadPhoto(bytes: photoBytes, userId: userId);
     final is360 = photoIs360 ?? PhotoFormat.is360Equirectangular(photoBytes);
-    final row = await _client
-        .from('photos')
-        .insert({
-          'spot_id': spotId,
-          'uploader': userId,
-          'image_url': photoUrl,
-          'is360': is360,
-          if (caption != null && caption.trim().isNotEmpty)
-            'caption': caption.trim(),
-          'taken_at': DateTime.now().toIso8601String(),
-        })
-        .select()
-        .single();
+    final row = await _insertPhotoRow({
+      'spot_id': spotId,
+      'uploader': userId,
+      'image_url': photoUrl,
+      'is360': is360,
+      if (caption != null && caption.trim().isNotEmpty)
+        'caption': caption.trim(),
+      'taken_at': DateTime.now().toIso8601String(),
+    });
 
     return SpotPhoto(
       id: row['id']?.toString() ?? '',
@@ -627,6 +618,39 @@ class SupabaseSpotRepository implements SpotRepository {
       is360: is360,
       isCover: false,
     );
+  }
+
+  /// Inserts one `photos` row so a database that has not run the `is360`
+  /// migration yet cannot block publishing.
+  ///
+  /// PostgREST answers PGRST204 ("Could not find the 'is360' column … in the
+  /// schema cache") when the column does not exist. Retrying without it keeps
+  /// the photo on the server; only the 360° flag is lost until the SQL in
+  /// `supabase_fix_photos_is360.sql` is applied.
+  Future<Map<String, dynamic>> _insertPhotoRow(Map<String, dynamic> row) async {
+    try {
+      final inserted = await _client
+          .from('photos')
+          .insert(row)
+          .select()
+          .single();
+      return Map<String, dynamic>.from(inserted);
+    } on PostgrestException catch (error) {
+      final missingIs360 =
+          error.code == 'PGRST204' && error.message.contains('is360');
+      if (!missingIs360 || !row.containsKey('is360')) rethrow;
+      debugPrint(
+        'photos.is360 is missing on the server; retrying the insert without it. '
+        'Run supabase_fix_photos_is360.sql to restore 360° photos.',
+      );
+      final fallback = Map<String, dynamic>.from(row)..remove('is360');
+      final inserted = await _client
+          .from('photos')
+          .insert(fallback)
+          .select()
+          .single();
+      return Map<String, dynamic>.from(inserted);
+    }
   }
 
   static const int _maxUploadBytes = 8 * 1024 * 1024;
@@ -670,24 +694,22 @@ class SupabaseSpotRepository implements SpotRepository {
     final rawPhotos = (row['photos'] as List?) ?? const [];
     final photos = rawPhotos
         .map((p) => Map<String, dynamic>.from(p as Map))
-        .map(
-          (p) {
-            final photo = SpotPhoto(
-              id: p['id']?.toString() ?? '',
-              url: p['image_url']?.toString() ?? '',
-              caption: p['caption'] as String?,
-              uploadedBy: p['uploader']?.toString(),
-              takenAt: p['taken_at'] != null
-                  ? DateTime.tryParse(p['taken_at'].toString())
-                  : null,
-              is360: p['is360'] as bool? ?? false,
-            );
-            if (!Validators.isSafeHttpsUrl(photo.url)) {
-              debugPrint('Unsafe photo URL on spot ${row['id']}: ${photo.url}');
-            }
-            return photo;
-          },
-        )
+        .map((p) {
+          final photo = SpotPhoto(
+            id: p['id']?.toString() ?? '',
+            url: p['image_url']?.toString() ?? '',
+            caption: p['caption'] as String?,
+            uploadedBy: p['uploader']?.toString(),
+            takenAt: p['taken_at'] != null
+                ? DateTime.tryParse(p['taken_at'].toString())
+                : null,
+            is360: p['is360'] as bool? ?? false,
+          );
+          if (!Validators.isSafeHttpsUrl(photo.url)) {
+            debugPrint('Unsafe photo URL on spot ${row['id']}: ${photo.url}');
+          }
+          return photo;
+        })
         .toList();
 
     final profile = row['profiles'] == null

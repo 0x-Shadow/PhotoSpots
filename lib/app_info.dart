@@ -11,7 +11,7 @@ class AppInfo {
   /// it in sync, otherwise the checked-in value is used.
   static const version = String.fromEnvironment(
     'APP_VERSION',
-    defaultValue: '1.0.31',
+    defaultValue: '1.0.34',
   );
 
   /// Repository that owns the release channel. Forks must override it at build

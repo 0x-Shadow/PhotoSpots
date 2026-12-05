@@ -70,6 +70,12 @@ create table if not exists photos (
   -- True when this is an equirectangular 360° capture (DJI/Insta360/etc.).
   is360 boolean not null default false
 );
+-- `create table if not exists` is a no-op on a database that already has the
+-- table, so projects created before the 360° viewer shipped are missing this
+-- column and every photo insert fails with PGRST204 ("Could not find the
+-- 'is360' column of 'photos' in the schema cache"). Adding it separately is
+-- what actually upgrades those databases.
+alter table photos add column if not exists is360 boolean not null default false;
 
 create table if not exists saves (
   user_id uuid references profiles(id) on delete cascade,
@@ -787,6 +793,9 @@ create policy "Photo owners can delete rows"
 revoke insert, update on photos from anon, authenticated;
 grant insert (spot_id, uploader, image_url, caption, taken_at, is360)
   on photos to authenticated;
+-- Re-grant after the column guarantee above, so a database that only just
+-- gained is360 can insert it immediately.
+grant select (is360) on photos to anon, authenticated;
 
 drop policy if exists "Users can view own saves" on saves;
 create policy "Users can view own saves"

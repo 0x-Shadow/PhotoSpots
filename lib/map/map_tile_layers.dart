@@ -78,8 +78,11 @@ class MapTileLayersState extends State<MapTileLayers> {
       userAgentPackageName: 'com.photospot.app',
       maxZoom: _style.maxZoom.toDouble(),
       retinaMode: retina,
-      panBuffer: 1,
-      keepBuffer: 2,
+      // Two rings of off-screen tiles: a fast fling reaches new tiles before
+      // the blanks are visible, instead of showing empty squares that fill in
+      // a beat later.
+      panBuffer: 2,
+      keepBuffer: 3,
       evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
     );
     final referenceUrl = _style.referenceUrlTemplate;
@@ -96,8 +99,8 @@ class MapTileLayersState extends State<MapTileLayers> {
               userAgentPackageName: 'com.photospot.app',
               maxZoom: _style.maxZoom.toDouble(),
               retinaMode: retina,
-              panBuffer: 1,
-              keepBuffer: 2,
+              panBuffer: 2,
+              keepBuffer: 3,
               evictErrorTileStrategy: EvictErrorTileStrategy.dispose,
             ),
         ],

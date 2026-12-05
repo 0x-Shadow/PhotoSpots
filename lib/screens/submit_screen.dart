@@ -395,7 +395,16 @@ class _SubmitScreenState extends State<SubmitScreen> {
   }
 
   Future<void> _publish() async {
-    if (_submitting || !_draft.canPublish) return;
+    if (_submitting) return;
+    if (!_draft.canPublish) {
+      // The publish action lives in the pinned footer now, so the form's own
+      // inline error needs a rebuild and a spoken reason on the same tap.
+      setState(() => _draft.submitted = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Give the spot a name to publish.')),
+      );
+      return;
+    }
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final app = context.read<AppState>();
@@ -593,100 +602,195 @@ class _SubmitScreenState extends State<SubmitScreen> {
               ),
             ),
           ),
-          title: Text(_step == 0 ? 'New Spot' : 'Pin & Details'),
+          title: Text(_step == 0 ? 'New Spot' : 'Add details'),
           centerTitle: true,
           actions: [
             Padding(
-              padding: const EdgeInsets.only(right: 14),
-              child: Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0x14FFFFFF),
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: AppColors.hairline),
-                  ),
-                  child: Text(
-                    'Step ${_step + 1} of 2',
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ),
+              padding: const EdgeInsets.only(right: 18),
+              child: Center(child: _StepProgress(step: _step, total: 2)),
             ),
           ],
         ),
         body: SafeArea(
           child: ResponsiveBody(
             maxWidth: 640,
-            child: AnimatedSwitcher(
-              duration: AppMotion.quick,
-              child: _step == 0
-                  ? _PhotoStudioStep(
-                      key: const ValueKey('step-photo'),
-                      photoBytesList: _photoBytesList,
-                      photoLocations: _photoLocations,
-                      coverPhotoBytes: _photoBytes ?? Uint8List(0),
-                      coverLocation: _photoLocation,
-                      coverIndex: _coverIndex,
-                      coverIs360: _is360List.isNotEmpty
-                          ? _is360List[_coverIndex]
-                          : false,
-                      onPickPhotos: _pickPhotos,
-                      onSetCover: _setCover,
-                      onRemovePhoto: _removePhoto,
-                      onContinue: _photoBytes == null
-                          ? null
-                          : () => setState(() => _step = 1),
-                    )
-                  : _PinAndDetailsStep(
-                      key: const ValueKey('step-details'),
-                      photoBytes: _photoBytes,
-                      photoLocation: _photoLocation,
-                      pinned: _pinned,
-                      usingDemoSeed: _usingDemoSeed,
-                      address: _address,
-                      cityEditable: _cityManual,
-                      suggestions: _suggestions,
-                      searching: _searching,
-                      searchFailed: _searchFailed,
-                      searchEmpty: _searchEmpty,
-                      resolving: _resolving,
-                      submitting: _submitting,
-                      streetFallback: _streetFallback,
-                      draft: _draft,
-                      mapController: _mapController,
-                      searchController: _searchController,
-                      onChangePhoto: () => setState(() => _step = 0),
-                      onSearch: _search,
-                      onChoose: _chooseSuggestion,
-                      onCenterChanged: _onCenterChanged,
-                      onTapPoint: (point) {
-                        try {
-                          _mapController.move(
-                            point,
-                            _mapController.camera.zoom,
-                          );
-                        } catch (_) {}
-                      },
-                      onMapReady: _onMapReady,
-                      onUseMyLocation: _useMyLocation,
-                      onFallback: () {
-                        if (!_streetFallback) {
-                          setState(() => _streetFallback = true);
-                        }
-                      },
-                      onPublish: _publish,
-                    ),
+            child: Column(
+              children: [
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.quick,
+                    child: _step == 0
+                        ? _PhotoStudioStep(
+                            key: const ValueKey('step-photo'),
+                            photoBytesList: _photoBytesList,
+                            photoLocations: _photoLocations,
+                            coverPhotoBytes: _photoBytes ?? Uint8List(0),
+                            coverLocation: _photoLocation,
+                            coverIndex: _coverIndex,
+                            coverIs360: _is360List.isNotEmpty
+                                ? _is360List[_coverIndex]
+                                : false,
+                            onPickPhotos: _pickPhotos,
+                            onSetCover: _setCover,
+                            onRemovePhoto: _removePhoto,
+                          )
+                        : _PinAndDetailsStep(
+                            key: const ValueKey('step-details'),
+                            photoBytes: _photoBytes,
+                            photoLocation: _photoLocation,
+                            pinned: _pinned,
+                            usingDemoSeed: _usingDemoSeed,
+                            address: _address,
+                            cityEditable: _cityManual,
+                            suggestions: _suggestions,
+                            searching: _searching,
+                            searchFailed: _searchFailed,
+                            searchEmpty: _searchEmpty,
+                            resolving: _resolving,
+                            submitting: _submitting,
+                            streetFallback: _streetFallback,
+                            draft: _draft,
+                            mapController: _mapController,
+                            searchController: _searchController,
+                            onChangePhoto: () => setState(() => _step = 0),
+                            onSearch: _search,
+                            onChoose: _chooseSuggestion,
+                            onCenterChanged: _onCenterChanged,
+                            onTapPoint: (point) {
+                              try {
+                                _mapController.move(
+                                  point,
+                                  _mapController.camera.zoom,
+                                );
+                              } catch (_) {}
+                            },
+                            onMapReady: _onMapReady,
+                            onUseMyLocation: _useMyLocation,
+                            onFallback: () {
+                              if (!_streetFallback) {
+                                setState(() => _streetFallback = true);
+                              }
+                            },
+                            onPublish: _publish,
+                          ),
+                  ),
+                ),
+                _ComposerFooter(
+                  step: _step,
+                  photoReady: _photoBytes != null,
+                  submitting: _submitting,
+                  onContinue: () => setState(() => _step = 1),
+                  onPublish: _publish,
+                ),
+              ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The persistent primary action. Pinned rather than parked at the end of a
+/// long form, so publishing never means scrolling to find the button.
+class _ComposerFooter extends StatelessWidget {
+  const _ComposerFooter({
+    required this.step,
+    required this.photoReady,
+    required this.submitting,
+    required this.onContinue,
+    required this.onPublish,
+  });
+
+  final int step;
+  final bool photoReady;
+  final bool submitting;
+  final VoidCallback onContinue;
+  final VoidCallback onPublish;
+
+  @override
+  Widget build(BuildContext context) {
+    final ready = step == 0 ? photoReady : !submitting;
+    final label = step == 0 ? 'Continue' : 'Publish spot';
+
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.background,
+        border: Border(top: BorderSide(color: AppColors.hairline)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+        child: PressButton(
+          key: const ValueKey('composer_primary'),
+          semanticLabel: label,
+          enabled: ready,
+          onTap: ready ? (step == 0 ? onContinue : onPublish) : () {},
+          child: AnimatedContainer(
+            duration: AppMotion.instant,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: ready ? AppColors.action : const Color(0x1FFFFFFF),
+              borderRadius: BorderRadius.circular(AppRadius.pill),
+            ),
+            child: submitting
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.2,
+                      color: AppColors.onAction,
+                    ),
+                  )
+                : Text(
+                    step == 0 && !photoReady
+                        ? 'Add a photo to continue'
+                        : label,
+                    style: TextStyle(
+                      color: ready ? AppColors.onAction : AppColors.textFaint,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Two-segment progress track: the current segment is lit and wider, the one
+/// still to come is a hairline. Reads at a glance without a "step 1 of 2"
+/// label the user has to parse.
+class _StepProgress extends StatelessWidget {
+  const _StepProgress({required this.step, required this.total});
+
+  final int step;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: 'Step ${step + 1} of $total',
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < total; i++)
+            AnimatedContainer(
+              duration: AppMotion.quick,
+              curve: AppMotion.easeOut,
+              margin: EdgeInsets.only(left: i == 0 ? 0 : 5),
+              width: i == step ? 22 : 10,
+              height: 4,
+              decoration: BoxDecoration(
+                color: i <= step
+                    ? AppColors.textPrimary
+                    : const Color(0x33FFFFFF),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -704,7 +808,6 @@ class _PhotoStudioStep extends StatelessWidget {
     required this.onPickPhotos,
     required this.onSetCover,
     required this.onRemovePhoto,
-    required this.onContinue,
   });
 
   final List<Uint8List> photoBytesList;
@@ -716,7 +819,6 @@ class _PhotoStudioStep extends StatelessWidget {
   final ValueChanged<ImageSource> onPickPhotos;
   final ValueChanged<int> onSetCover;
   final ValueChanged<int> onRemovePhoto;
-  final VoidCallback? onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -730,29 +832,28 @@ class _PhotoStudioStep extends StatelessWidget {
           'Show the spot at its best',
           style: TextStyle(
             color: AppColors.textPrimary,
-            fontSize: 26,
-            height: 1.12,
+            fontSize: 28,
+            height: 1.1,
             fontWeight: FontWeight.w800,
-            letterSpacing: -0.8,
+            letterSpacing: -0.9,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         Text(
-          'Pick one or more photos — we’ll read GPS locally to place the pin, '
-          'then strip personal metadata before upload. Choose the cover shot '
-          'that leads the gallery.',
+          'Pick one or more photos. We read GPS on this device to place the pin, '
+          'then strip personal metadata before upload.',
           style: theme.bodyMedium,
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 22),
         if (!hasPhoto) ...[
           GestureDetector(
             onTap: () => onPickPhotos(ImageSource.gallery),
             behavior: HitTestBehavior.opaque,
             child: Container(
-              height: 310,
+              height: 300,
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(28),
                 border: Border.all(color: const Color(0x26FFFFFF)),
                 boxShadow: const [
                   BoxShadow(
@@ -763,7 +864,7 @@ class _PhotoStudioStep extends StatelessWidget {
                 ],
               ),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(23),
+                borderRadius: BorderRadius.circular(27),
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -844,7 +945,7 @@ class _PhotoStudioStep extends StatelessWidget {
             height: 220,
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(28),
               border: Border.all(
                 color: AppColors.accent.withValues(alpha: 0.45),
               ),
@@ -857,7 +958,7 @@ class _PhotoStudioStep extends StatelessWidget {
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(23),
+              borderRadius: BorderRadius.circular(27),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -1014,10 +1115,10 @@ class _PhotoStudioStep extends StatelessWidget {
                   onTap: () => onSetCover(i),
                   behavior: HitTestBehavior.opaque,
                   child: Container(
-                    width: 88,
-                    margin: const EdgeInsets.only(right: 9),
+                    width: 94,
+                    margin: const EdgeInsets.only(right: 10),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(18),
                       border: Border.all(
                         color: isCover ? AppColors.accent : Colors.transparent,
                         width: isCover ? 2.5 : 0,
@@ -1027,7 +1128,7 @@ class _PhotoStudioStep extends StatelessWidget {
                       fit: StackFit.expand,
                       children: [
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(16),
                           child: Image.memory(
                             photoBytesList[i],
                             fit: BoxFit.cover,
@@ -1118,29 +1219,6 @@ class _PhotoStudioStep extends StatelessWidget {
             ],
           ),
         ],
-        if (onContinue != null) ...[
-          const SizedBox(height: 12),
-          PressButton(
-            semanticLabel: 'Continue to pin and details',
-            onTap: onContinue!,
-            child: Container(
-              height: 52,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: AppColors.accent,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: const Text(
-                'Continue to Pin & Details',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -1165,10 +1243,10 @@ class _StudioButton extends StatelessWidget {
       semanticLabel: label,
       onTap: onTap,
       child: Container(
-        height: 52,
+        height: 50,
         decoration: BoxDecoration(
           color: filled ? AppColors.action : const Color(0x14FFFFFF),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           border: Border.all(
             color: filled ? AppColors.action : AppColors.hairline,
           ),
@@ -1339,6 +1417,21 @@ class _PinAndDetailsStep extends StatelessWidget {
               ],
             ),
           ),
+        Row(
+          children: [
+            Text(
+              'Where is it?',
+              style: theme.titleMedium?.copyWith(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Expanded(child: Divider(color: AppColors.hairline)),
+          ],
+        ),
+        const SizedBox(height: 12),
         TextField(
           controller: searchController,
           onChanged: onSearch,
@@ -1555,7 +1648,21 @@ class _PinAndDetailsStep extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            Text(
+              'Spot details',
+              style: theme.titleMedium?.copyWith(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.3,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Expanded(child: Divider(color: AppColors.hairline)),
+          ],
+        ),
         SpotDetailsForm(
           controller: draft,
           initialName: draft.name,
@@ -1563,6 +1670,7 @@ class _PinAndDetailsStep extends StatelessWidget {
           cityEditable: cityEditable,
           submitting: submitting,
           onPublish: onPublish,
+          showPublishButton: false,
         ),
         const SizedBox(height: 10),
         Center(

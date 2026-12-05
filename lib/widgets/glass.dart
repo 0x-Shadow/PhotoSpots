@@ -23,21 +23,23 @@ enum GlassForm {
   /// content actually scrolls behind it.
   blur,
 
-  /// Same fill, border, specular edge and shadow with no `BackdropFilter`,
-  /// for a surface over a static background where a blur would sample one
-  /// colour and change no pixel.
+  /// Same fill, rim, specular edge and shadow with no `BackdropFilter`,
+  /// for a surface over a static background or a live map, where the blur
+  /// would sample one colour and only cost a frame.
   flat,
 }
 
-/// The app's one frosted material: a real backdrop blur under a neutral white
-/// tint with a hairline rim, a specular edge along the top and a soft drop
-/// shadow so the surface floats above the page instead of sitting in it.
+/// The app's one frosted material, modelled on Apple's Liquid Glass: the
+/// backdrop is blurred, the rim is denser than the middle so the surface reads
+/// as a solid slab with thickness, a gradient ring catches light strongest at
+/// the upper-left, a specular band runs under the top edge, and a wide soft
+/// shadow lifts the whole thing off the page.
 class GlassPanel extends StatelessWidget {
   const GlassPanel({
     super.key,
     required this.child,
-    this.borderRadius = 24,
-    this.blur = 26,
+    this.borderRadius = 26,
+    this.blur = 28,
     this.padding,
     this.margin,
     this.tint,
@@ -103,6 +105,7 @@ class GlassPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(borderRadius);
+    final body = _body(radius);
     return Container(
       margin: margin,
       decoration: BoxDecoration(
@@ -114,9 +117,9 @@ class GlassPanel extends StatelessWidget {
         child: form == GlassForm.blur
             ? BackdropFilter(
                 filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-                child: _body(radius),
+                child: body,
               )
-            : _body(radius),
+            : body,
       ),
     );
   }
@@ -149,12 +152,53 @@ class GlassPanel extends StatelessWidget {
           );
 
     // `passthrough` keeps the child on exactly the constraints it has today:
-    // the split exists only to order the paints (fill → specular → child),
-    // never to change layout.
+    // the split exists only to order the paints (fill → rim → specular →
+    // child), never to change layout.
     return Stack(
       fit: StackFit.passthrough,
       children: [
         Positioned.fill(child: Container(decoration: fill)),
+        // Edge lightening: the material is denser along its perimeter and
+        // clearer in the middle, the single most recognisable glass cue.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: radius,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: tone == GlassTone.strong
+                      ? const [
+                          Color(0x0AFFFFFF),
+                          Color(0x00000000),
+                          Color(0x1A000000),
+                        ]
+                      : const [
+                          Color(0x1CFFFFFF),
+                          Color(0x00FFFFFF),
+                          Color(0x14FFFFFF),
+                        ],
+                  stops: const [0.0, 0.55, 1.0],
+                ),
+              ),
+            ),
+          ),
+        ),
+        // The rim: a 1px ring, brightest where the light hits it (upper-left),
+        // faint along the sides and lifting again at the lower-right. A flat
+        // white border reads as a sticker; this reads as a bevelled edge.
+        Positioned.fill(
+          child: IgnorePointer(
+            child: CustomPaint(
+              painter: _GlassRimPainter(
+                radius: borderRadius,
+                tone: tone,
+                color: borderColor,
+              ),
+            ),
+          ),
+        ),
         Positioned(
           top: 0,
           left: 0,
@@ -166,6 +210,49 @@ class GlassPanel extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Paints the hairline rim with a directional gradient so the edge catches
+/// light instead of reading as a uniform outline.
+class _GlassRimPainter extends CustomPainter {
+  _GlassRimPainter({required this.radius, required this.tone, this.color});
+
+  final double radius;
+  final GlassTone tone;
+  final Color? color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final rect = (Offset.zero & size).deflate(0.5);
+    final rrect = RRect.fromRectAndRadius(
+      rect,
+      Radius.circular(radius <= 0.5 ? 0 : radius - 0.5),
+    );
+    final base = color ?? AppColors.glassHighlight;
+    final strength = tone == GlassTone.strong ? 0.5 : 1.0;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          base.withValues(alpha: 0.52 * strength),
+          base.withValues(alpha: 0.10 * strength),
+          base.withValues(alpha: 0.06 * strength),
+          base.withValues(alpha: 0.30 * strength),
+        ],
+        stops: const [0.0, 0.42, 0.68, 1.0],
+      ).createShader(rect);
+    canvas.drawRRect(rrect, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _GlassRimPainter oldDelegate) =>
+      oldDelegate.radius != radius ||
+      oldDelegate.tone != tone ||
+      oldDelegate.color != color;
 }
 
 /// A circular glass control that stays legible over photos and map tiles.
@@ -180,6 +267,7 @@ class GlassIconButton extends StatelessWidget {
     this.filled = false,
     this.loading = false,
     this.shadows,
+    this.form = GlassForm.blur,
   });
 
   final IconData icon;
@@ -198,6 +286,10 @@ class GlassIconButton extends StatelessWidget {
   /// Drop shadow painted outside the blur, so a control that needs one keeps
   /// it when it migrates onto this class.
   final List<BoxShadow>? shadows;
+
+  /// `flat` skips the backdrop blur for controls that sit on a live map,
+  /// where blurring every frame is what makes panning stutter.
+  final GlassForm form;
 
   @override
   Widget build(BuildContext context) {
@@ -228,7 +320,7 @@ class GlassIconButton extends StatelessWidget {
       ),
     );
 
-    final Widget control = filled
+    final Widget control = filled || form == GlassForm.flat
         ? button
         : ClipOval(
             child: BackdropFilter(
@@ -237,9 +329,12 @@ class GlassIconButton extends StatelessWidget {
             ),
           );
 
-    if (shadows == null) return control;
+    if (shadows == null && filled) return control;
     return DecoratedBox(
-      decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: shadows!),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: shadows ?? AppShadows.control,
+      ),
       child: control,
     );
   }

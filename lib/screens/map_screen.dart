@@ -660,17 +660,14 @@ class _MapScreenState extends State<MapScreen> {
               child: Row(
                 children: [
                   Expanded(
+                    // Flat, not blurred: this panel floats over the live map,
+                    // so a backdrop blur here re-blurs the whole viewport on
+                    // every pan frame — the single biggest cause of map lag.
                     child: GlassPanel(
                       borderRadius: 999,
-                      blur: 24,
+                      tone: GlassTone.strong,
+                      form: GlassForm.flat,
                       padding: const EdgeInsets.symmetric(horizontal: 4),
-                      shadows: const [
-                        BoxShadow(
-                          color: Color(0x4D000000),
-                          blurRadius: 18,
-                          offset: Offset(0, 6),
-                        ),
-                      ],
                       child: TextField(
                         controller: _searchController,
                         onChanged: (value) => setState(() => _query = value),
@@ -725,6 +722,7 @@ class _MapScreenState extends State<MapScreen> {
                     onTap: _openSortSheet,
                     size: 48,
                     iconSize: 19,
+                    form: GlassForm.flat,
                   ),
                 ],
               ),
@@ -928,7 +926,8 @@ class _MapScreenState extends State<MapScreen> {
           right: 0,
           // Positioned ignores MediaQuery, so the card is told where the
           // floating bar starts instead of inheriting it.
-          bottom: AppLayout.floatingBarTopOf(context) + AppLayout.navBarClearance,
+          bottom:
+              AppLayout.floatingBarTopOf(context) + AppLayout.navBarClearance,
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 430),
@@ -1055,19 +1054,15 @@ class _MapControl extends StatelessWidget {
     // The map's last hand-rolled blur: the shared control takes over, so the
     // material cannot fork here. Its fill (0x3D0A0A0B) is deliberately darker
     // than the 0x29FFFFFF it replaces — icons need the lift over bright tiles.
+    // Flat form: these controls hover over the map, where a per-frame
+    // backdrop blur costs a full viewport resample while panning.
     return GlassIconButton(
       icon: icon,
       semanticLabel: semanticLabel,
       onTap: onTap,
       size: 48,
       loading: loading,
-      shadows: const [
-        BoxShadow(
-          color: Color(0x59000000),
-          blurRadius: 16,
-          offset: Offset(0, 6),
-        ),
-      ],
+      form: GlassForm.flat,
     );
   }
 }

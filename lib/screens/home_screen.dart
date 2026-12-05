@@ -49,7 +49,7 @@ class HomeScreen extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            _HeroHeader(greeting: _greeting()),
+            _HeroHeader(greeting: _greeting(), live: state.realtimeConnected),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpace.xl,
@@ -113,9 +113,8 @@ class HomeScreen extends StatelessWidget {
                       iconColor: AppColors.textSecondary,
                       title: 'Categories',
                       actionLabel: 'See all',
-                      onAction: () =>
-                          Navigator.of(context)
-                              .push(AppMotion.slideUp(const CategoriesScreen())),
+                      onAction: () => Navigator.of(context)
+                          .push(AppMotion.slideUp(const CategoriesScreen())),
                     ),
                     const SizedBox(height: 14),
                     _CategoriesGrid(
@@ -204,9 +203,10 @@ class HomeScreen extends StatelessWidget {
 
 /// The photo hero: greeting, headline, search, fading into the page ground.
 class _HeroHeader extends StatelessWidget {
-  const _HeroHeader({required this.greeting});
+  const _HeroHeader({required this.greeting, this.live = false});
 
   final String greeting;
+  final bool live;
 
   @override
   Widget build(BuildContext context) {
@@ -277,6 +277,42 @@ class _HeroHeader extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (live)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0x66000000),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
+                          border: Border.all(color: AppColors.glassBorder),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: 6,
+                              height: 6,
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: AppColors.success,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: 6),
+                            Text(
+                              'Live',
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
                 const SizedBox(height: 14),
@@ -299,11 +335,12 @@ class _HeroHeader extends StatelessWidget {
                   onTap: () =>
                       Navigator.of(context)
                           .push(AppMotion.slideUp(const SearchScreen())),
+                  // Flat: the hero image behind this pill never moves, so a
+                  // backdrop blur would resample one fixed photo every frame.
                   child: GlassPanel(
-                    form: GlassForm.blur,
+                    form: GlassForm.flat,
                     tone: GlassTone.subtle,
-                    borderRadius: 16,
-                    blur: 24,
+                    borderRadius: AppRadius.pill,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: const SizedBox(
                       height: 50,
@@ -423,17 +460,14 @@ class _CommunityBanner extends StatelessWidget {
     return PressButton(
       semanticLabel: 'Places people actually recommend',
       onTap: onTap,
-      child: Container(
+      // One material: the banner is the shared glass slab, not a second
+      // hand-rolled gradient that drifts from every other surface.
+      child: GlassPanel(
+        form: GlassForm.flat,
+        tone: GlassTone.strong,
+        borderRadius: 22,
         padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xE61E1E23), Color(0xE60F0F11)],
-          ),
-          border: Border.all(color: const Color(0x24FFFFFF)),
-        ),
+        shadows: AppShadows.card,
         child: Row(
           children: [
             Container(
@@ -612,7 +646,7 @@ class _CategoriesGrid extends StatelessWidget {
                   index: i,
                   total: categories.length,
                   child: SizedBox(
-                    height: 84,
+                    height: 92,
                     child: _CategoryCard(
                       category: categories[i],
                       onTap: () => onTap(categories[i]),
@@ -627,6 +661,8 @@ class _CategoriesGrid extends StatelessWidget {
   }
 }
 
+/// One category tile: a tinted squircle glyph, the name, and the subtitle —
+/// the same shape language as Apple's shortcut tiles.
 class _CategoryCard extends StatelessWidget {
   const _CategoryCard({required this.category, required this.onTap});
 
@@ -640,64 +676,74 @@ class _CategoryCard extends StatelessWidget {
       label: '${category.label} — ${category.subtitle}',
       child: PressButton(
         onTap: onTap,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          child: DecoratedBox(
+        child: Container(
+          decoration: BoxDecoration(
             // Tinted, never borrowed. A category tile that has to download a
             // stock photo to render is a tile that is blank on a train.
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  category.color.withValues(alpha: 0.18),
-                  AppColors.surface,
-                ],
-              ),
-              border: Border.all(color: category.color.withValues(alpha: 0.22)),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                category.color.withValues(alpha: 0.16),
+                AppColors.surface,
+              ],
             ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(13, 10, 6, 10),
-              child: Row(
-                children: [
-                  Icon(category.icon, color: category.color, size: 21),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          category.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          category.subtitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: AppColors.hairline),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: category.color.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(13),
+                    border: Border.all(
+                      color: category.color.withValues(alpha: 0.24),
                     ),
                   ),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    color: AppColors.textSecondary,
-                    size: 18,
+                  child: Icon(category.icon, color: category.color, size: 20),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        category.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        category.subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11.5,
+                          height: 1.2,
+                        ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textFaint,
+                  size: 18,
+                ),
+              ],
             ),
           ),
         ),

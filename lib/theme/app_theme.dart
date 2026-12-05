@@ -267,7 +267,10 @@ class AppSpace {
   static const section = 32.0;
 }
 
-/// Two shadows only: things resting on the page, and things floating over it.
+/// Three shadows only: things resting on the page, things floating over it,
+/// and small round controls. Floating glass gets a wide ambient shadow plus a
+/// tight contact shadow — one blurred blob reads as a drop shadow, the pair
+/// reads as an object sitting above the page.
 class AppShadows {
   AppShadows._();
 
@@ -282,10 +285,32 @@ class AppShadows {
 
   static const floating = <BoxShadow>[
     BoxShadow(
-      color: Color(0x73000000),
-      blurRadius: 26,
+      color: Color(0x5C000000),
+      blurRadius: 40,
+      spreadRadius: -14,
+      offset: Offset(0, 18),
+    ),
+    BoxShadow(
+      color: Color(0x2E000000),
+      blurRadius: 8,
+      spreadRadius: -3,
+      offset: Offset(0, 2),
+    ),
+  ];
+
+  /// Round floating controls: the same idea at a smaller scale.
+  static const control = <BoxShadow>[
+    BoxShadow(
+      color: Color(0x66000000),
+      blurRadius: 20,
       spreadRadius: -6,
-      offset: Offset(0, 12),
+      offset: Offset(0, 8),
+    ),
+    BoxShadow(
+      color: Color(0x26000000),
+      blurRadius: 4,
+      spreadRadius: -1,
+      offset: Offset(0, 1),
     ),
   ];
 }

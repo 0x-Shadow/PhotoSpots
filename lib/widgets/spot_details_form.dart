@@ -35,6 +35,7 @@ class SpotDetailsForm extends StatefulWidget {
     this.cityEditable = false,
     this.submitting = false,
     this.publishLabel = 'Publish',
+    this.showPublishButton = true,
   });
 
   final SpotDraftController controller;
@@ -52,6 +53,10 @@ class SpotDetailsForm extends StatefulWidget {
   final bool cityEditable;
   final bool submitting;
   final String publishLabel;
+
+  /// False when the host screen owns the primary action (the publish flow
+  /// pins it to the bottom of the screen instead of the end of this form).
+  final bool showPublishButton;
 
   static const focalLengthOptions = ['16mm', '24mm', '35mm', '50mm', '85mm+'];
 
@@ -266,8 +271,9 @@ class _SpotDetailsFormState extends State<SpotDetailsForm> {
               label: 'Tripod friendly',
               selected: draft.tripodFriendly == true,
               onTap: () => setState(() {
-                draft.tripodFriendly =
-                    draft.tripodFriendly == true ? null : true;
+                draft.tripodFriendly = draft.tripodFriendly == true
+                    ? null
+                    : true;
               }),
             ),
           ],
@@ -284,37 +290,39 @@ class _SpotDetailsFormState extends State<SpotDetailsForm> {
             counterText: '',
           ),
         ),
-        const SizedBox(height: 24),
-        PressButton(
-          key: const ValueKey('details_publish'),
-          semanticLabel: widget.publishLabel,
-          enabled: !widget.submitting,
-          onTap: _publish,
-          child: Container(
-            height: 52,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: AppColors.action,
-              borderRadius: BorderRadius.circular(14),
+        if (widget.showPublishButton) ...[
+          const SizedBox(height: 24),
+          PressButton(
+            key: const ValueKey('details_publish'),
+            semanticLabel: widget.publishLabel,
+            enabled: !widget.submitting,
+            onTap: _publish,
+            child: Container(
+              height: 52,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: AppColors.action,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: widget.submitting
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.2,
+                        color: AppColors.onAction,
+                      ),
+                    )
+                  : Text(
+                      widget.publishLabel,
+                      style: theme.labelLarge?.copyWith(
+                        color: AppColors.onAction,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
             ),
-            child: widget.submitting
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.2,
-                      color: AppColors.onAction,
-                    ),
-                  )
-                : Text(
-                    widget.publishLabel,
-                    style: theme.labelLarge?.copyWith(
-                      color: AppColors.onAction,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
           ),
-        ),
+        ],
       ],
     );
 
@@ -384,7 +392,7 @@ class _LocationSummary extends StatelessWidget {
                 Text(
                   address.isEmpty
                       ? '${location.latitude.toStringAsFixed(4)}, '
-                          '${location.longitude.toStringAsFixed(4)}'
+                            '${location.longitude.toStringAsFixed(4)}'
                       : address,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -414,10 +422,7 @@ class _FieldLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: Theme.of(context).textTheme.titleSmall,
-    );
+    return Text(text, style: Theme.of(context).textTheme.titleSmall);
   }
 }
 
