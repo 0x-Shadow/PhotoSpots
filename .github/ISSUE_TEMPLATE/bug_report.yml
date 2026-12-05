@@ -1,0 +1,38 @@
+---
+name: Bug report
+about: Something is broken or behaves unexpectedly
+title: "[Bug] "
+labels: bug
+assignees: ""
+---
+
+## Summary
+
+A clear, concise description of the bug.
+
+## Steps to reproduce
+
+1.
+2.
+3.
+
+## Expected behaviour
+
+What should have happened.
+
+## Actual behaviour
+
+What happened instead. Include screenshots or a screen recording if relevant.
+
+## Environment
+
+- App version (Settings → About, or release tag):
+- Platform (Android / iOS / web / desktop):
+- Device / OS version:
+- Backend (demo mode / Supabase):
+
+## Logs
+
+Paste any relevant output from `flutter run`, `flutter analyze`, or the
+in-app error. Remove secrets before posting.
+EOF

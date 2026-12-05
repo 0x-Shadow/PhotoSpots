@@ -1,0 +1,32 @@
+---
+name: Feature request
+about: Suggest an improvement or new capability
+title: "[Feature] "
+labels: enhancement
+assignees: ""
+---
+
+## Problem
+
+What problem does this solve? Who is affected and how often?
+
+## Proposed solution
+
+Describe the change you would like to see. Sketches, mockups, or references
+to similar apps are welcome.
+
+## Alternatives considered
+
+Other approaches you thought about and why they are worse.
+
+## Scope check
+
+- [ ] I am willing to implement this.
+- [ ] This fits the product principles in the README (fast to share, useful
+      detail over engagement, respect places, people first).
+- [ ] I have checked that no similar request exists.
+
+## Additional context
+
+Anything else that helps: links, prior art, constraints.
+EOF

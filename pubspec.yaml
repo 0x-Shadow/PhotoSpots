@@ -1,5 +1,15 @@
 name: photospot
 description: "A community map of the best photo spots."
+homepage: https://0x-shadow.github.io/PhotoSpots/
+repository: https://github.com/0x-Shadow/PhotoSpots
+issue_tracker: https://github.com/0x-Shadow/PhotoSpots/issues
+documentation: https://github.com/0x-Shadow/PhotoSpots#readme
+topics:
+  - flutter
+  - maps
+  - photography
+  - community
+  - open-source
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
