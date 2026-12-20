@@ -12,13 +12,16 @@ import '../theme/app_theme.dart';
 import '../utils/actions.dart';
 import '../utils/categories.dart';
 import '../utils/format.dart';
+import '../utils/light_state.dart';
 import '../utils/share.dart';
 import '../utils/solar.dart';
 import '../widgets/comments_section.dart';
 import '../widgets/edit_spot_sheet.dart';
 import '../widgets/glass.dart';
 import '../widgets/moderation_dialogs.dart';
+import '../widgets/photo_360_viewer.dart';
 import '../widgets/spot_image.dart';
+import '../widgets/sun_path.dart';
 import 'photo_preview_screen.dart';
 import '../widgets/spot_mini_map.dart';
 import '../widgets/state_views.dart';
@@ -555,7 +558,16 @@ class _HeroGallery extends StatelessWidget {
               onPageChanged: onPageChanged,
               itemBuilder: (_, i) {
                 final photo = photos[i];
-                final image = SpotImage(photo: photo, iconSize: 48);
+                final Widget image = photo.is360
+                    ? Photo360Viewer(
+                        image: photo.bytes != null
+                            ? MemoryImage(photo.bytes!)
+                            : NetworkImage(photo.url),
+                        width: MediaQuery.sizeOf(context).width,
+                        height: 380,
+                        autoSpin: photo.bytes == null,
+                      )
+                    : SpotImage(photo: photo, iconSize: 48);
                 Widget child;
                 if (i == 0 && heroTag != null) {
                   child = Hero(tag: heroTag!, child: image);
@@ -606,7 +618,7 @@ class _HeroGallery extends StatelessWidget {
                         ),
                         child: const Icon(
                           Icons.arrow_back_rounded,
-                          color: AppColors.textPrimary,
+                          color: Colors.white,
                           size: 21,
                         ),
                       ),
@@ -630,7 +642,7 @@ class _HeroGallery extends StatelessWidget {
                         ),
                         child: const Icon(
                           Icons.ios_share_rounded,
-                          color: AppColors.textPrimary,
+                          color: Colors.white,
                           size: 20,
                         ),
                       ),
@@ -951,24 +963,74 @@ class _SolarLightCard extends StatelessWidget {
       return const SizedBox.shrink();
     }
 
+    final now = LightEngine.now(
+      latitude: spot.location.latitude,
+      longitude: spot.location.longitude,
+    );
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.hairline),
+        boxShadow: AppShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Today's light · computed for this location",
-            style: TextStyle(
-              color: AppColors.textFaint,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: now.phase == LightPhase.goldenHour
+                      ? AppColors.star.withValues(alpha: 0.18)
+                      : AppColors.accentSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                ),
+                child: Text(
+                  now.phaseLabel,
+                  style: const TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              SunPathDial(
+                latitude: spot.location.latitude,
+                longitude: spot.location.longitude,
+                size: 88,
+              ),
+            ],
+          ),
+          Text(
+            now.nextChange == null
+                ? now.nextLabel
+                : '${now.nextLabel} in ${now.untilLabel}',
+            style: const TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
             ),
           ),
+          const SizedBox(height: 2),
+          Text(
+            now.advice,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12.5,
+              height: 1.35,
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Divider(height: 1, color: AppColors.hairline),
           const SizedBox(height: 10),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

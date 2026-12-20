@@ -3,11 +3,17 @@ import 'package:provider/provider.dart';
 
 import '../models/spot.dart';
 import '../state/app_state.dart';
+import '../state/settings_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
 import '../utils/categories.dart';
+import '../utils/format.dart';
+import '../utils/light_state.dart';
+import '../utils/navigation.dart';
 import '../widgets/glass.dart';
+import '../widgets/light_card.dart';
 import '../widgets/place_card.dart';
+import '../widgets/spot_image.dart';
 import '../widgets/state_views.dart';
 import 'categories_screen.dart';
 import 'root_shell.dart';
@@ -15,8 +21,8 @@ import 'search_screen.dart';
 import 'spot_list_screen.dart';
 import 'submit_screen.dart';
 
-/// Photo-led home: a hero image with the greeting, a glass recommendation
-/// banner, a swipeable golden-hour spotlight, and topic cards.
+/// Home: today's light, the spot of the day, the light rail, topics and
+/// what is near. No full-bleed hero photo — the light card is the hero.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -25,22 +31,21 @@ class HomeScreen extends StatelessWidget {
     final state = context.watch<AppState>();
     final ranked = state.recommendedSpots;
     final spotlight = ranked.isNotEmpty ? ranked.first : null;
+    final spotOfDay = _spotOfDay(ranked);
 
     final golden = ranked.where(
       (spot) => spot.bestTime?.toLowerCase().contains('golden') ?? false,
     );
-    final goldenHour = golden.isNotEmpty ? golden.first : spotlight;
-
-    final nearby = state.nearby(state.referenceLocation);
-    final picks = (nearby.isNotEmpty ? nearby : ranked)
-        .where((spot) => spot.id != spotlight?.id)
+    final bestLight = (golden.isNotEmpty ? golden : ranked)
+        .where((spot) => spot.id != spotOfDay?.id)
         .take(8)
         .toList();
 
-    final spotlightPool = [
-      ?goldenHour,
-      ...ranked.where((spot) => spot.id != goldenHour?.id),
-    ].take(4).toList();
+    final nearby = state.nearby(state.referenceLocation);
+    final nearPicks = (nearby.isNotEmpty ? nearby : ranked)
+        .where((spot) => spot.id != spotOfDay?.id)
+        .take(8)
+        .toList();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -49,7 +54,7 @@ class HomeScreen extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
-            _HeroHeader(greeting: _greeting(), live: state.realtimeConnected),
+            _Header(greeting: _greeting(), live: state.realtimeConnected),
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 AppSpace.xl,
@@ -60,23 +65,10 @@ class HomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _CommunityBanner(
-                    live: state.realtimeConnected,
-                    onTap: () => Navigator.of(context).push(
-                      AppMotion.slideUp(
-                        SpotListScreen(
-                          title: 'Recommended by people',
-                          subtitle: 'The spots the community actually saves, likes and talks about.',
-                          spotIds: [
-                            for (final spot in state.recommendedSpots) spot.id,
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (spotlight == null)
+                  TodayLightCard(fallbackSpot: spotlight),
+                  if (spotOfDay == null)
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 56),
+                      padding: const EdgeInsets.symmetric(vertical: 48),
                       child: EmptyState(
                         icon: Icons.explore_rounded,
                         title: 'No spots yet',
@@ -87,36 +79,30 @@ class HomeScreen extends StatelessWidget {
                       ),
                     )
                   else ...[
-                    const SizedBox(height: 28),
-                    _SectionHeader(
-                      icon: Icons.wb_sunny_rounded,
-                      iconColor: AppColors.star,
-                      title: 'Tonight’s golden hour',
-                      actionLabel: 'See map',
-                      onAction: () => RootShell.openTab(1),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Best light near ${goldenHour?.city ?? spotlight.city} — '
-                      'saved by the community.',
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 13,
-                        height: 1.35,
+                    const SizedBox(height: 26),
+                    _SpotOfDayCard(spot: spotOfDay),
+                    if (bestLight.isNotEmpty) ...[
+                      const SizedBox(height: 28),
+                      _SectionHeader(
+                        icon: Icons.wb_sunny_rounded,
+                        iconColor: AppColors.star,
+                        title: 'Best at golden hour',
+                        actionLabel: 'See map',
+                        onAction: () => RootShell.openTab(1),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                    _SpotlightCarousel(spots: spotlightPool),
-                    const SizedBox(height: 30),
+                      const SizedBox(height: 12),
+                      _Rail(spots: bestLight, tagPrefix: 'golden'),
+                    ],
+                    const SizedBox(height: 28),
                     _SectionHeader(
                       icon: Icons.layers_rounded,
                       iconColor: AppColors.textSecondary,
-                      title: 'Categories',
+                      title: 'Topics',
                       actionLabel: 'See all',
                       onAction: () => Navigator.of(context)
                           .push(AppMotion.slideUp(const CategoriesScreen())),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     _CategoriesGrid(
                       onTap: (category) => Navigator.of(context).push(
                         AppMotion.slideUp(
@@ -133,8 +119,8 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (picks.isNotEmpty) ...[
-                      const SizedBox(height: 30),
+                    if (nearPicks.isNotEmpty) ...[
+                      const SizedBox(height: 28),
                       _SectionHeader(
                         icon: Icons.near_me_rounded,
                         iconColor: AppColors.accent,
@@ -151,7 +137,7 @@ class HomeScreen extends StatelessWidget {
                               subtitle: state.hasUserLocation
                                   ? 'Closest photo spots to your current location.'
                                   : 'The most saved and liked spots right now.',
-                              spotIds: [for (final spot in picks) spot.id],
+                              spotIds: [for (final spot in nearPicks) spot.id],
                               sort: state.hasUserLocation
                                   ? SpotListSort.nearest
                                   : SpotListSort.popular,
@@ -159,29 +145,8 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      const SizedBox(height: 14),
-                      SizedBox(
-                        height: 208,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          clipBehavior: Clip.none,
-                          itemCount: picks.length,
-                          separatorBuilder: (_, _) => const SizedBox(width: 12),
-                          itemBuilder: (_, i) {
-                            return RevealItem(
-                              index: i + 1,
-                              total: picks.length + 1,
-                              child: SizedBox(
-                                width: 230,
-                                child: TopPickCard(
-                                  spot: picks[i],
-                                  heroTag: 'pick-$i-${picks[i].id}',
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
+                      const SizedBox(height: 12),
+                      _Rail(spots: nearPicks, tagPrefix: 'near'),
                     ],
                   ],
                 ],
@@ -193,17 +158,27 @@ class HomeScreen extends StatelessWidget {
     );
   }
 
+  /// One spot per day, stable for the whole day and different tomorrow.
+  Spot? _spotOfDay(List<Spot> ranked) {
+    if (ranked.isEmpty) return null;
+    final now = DateTime.now();
+    final dayOfYear = now
+            .difference(DateTime(now.year, 1, 1))
+            .inDays;
+    return ranked[dayOfYear % ranked.length];
+  }
+
   String _greeting() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning,';
-    if (hour < 18) return 'Good afternoon,';
-    return 'Good evening,';
+    if (hour < 12) return 'Good morning';
+    if (hour < 18) return 'Good afternoon';
+    return 'Good evening';
   }
 }
 
-/// The photo hero: greeting, headline, search, fading into the page ground.
-class _HeroHeader extends StatelessWidget {
-  const _HeroHeader({required this.greeting, this.live = false});
+/// Header: greeting, live state, the promise, and the search pill.
+class _Header extends StatelessWidget {
+  const _Header({required this.greeting, this.live = false});
 
   final String greeting;
   final bool live;
@@ -212,163 +187,136 @@ class _HeroHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final topInset = MediaQuery.paddingOf(context).top;
 
-    return SizedBox(
-      height: topInset + 240,
-      child: Stack(
-        fit: StackFit.expand,
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        AppSpace.xl,
+        topInset + 14,
+        AppSpace.xl,
+        6,
+      ),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFF1E9DC), AppColors.background],
+          stops: [0.0, 0.92],
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Image.asset(
-            'assets/images/home_hero.jpg',
-            fit: BoxFit.cover,
-            alignment: Alignment.centerRight,
-            errorBuilder: (_, _, _) =>
-                const ColoredBox(color: AppColors.surface),
-          ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xCC0A0A0B),
-                  Color(0x660A0A0B),
-                  Color(0xD90A0A0B),
-                ],
-                stops: [0.0, 0.5, 0.9],
+          Row(
+            children: [
+              const Icon(
+                Icons.place_rounded,
+                color: AppColors.textSecondary,
+                size: 15,
               ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  greeting,
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: -0.1,
+                  ),
+                ),
+              ),
+              if (live)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    border: Border.all(color: AppColors.hairline),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(
+                        width: 6,
+                        height: 6,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: AppColors.success,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 6),
+                      Text(
+                        'Live',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Find the light.',
+            style: TextStyle(
+              color: AppColors.textPrimary,
+              fontSize: 38,
+              height: 1.02,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -1.8,
             ),
           ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Color(0x000A0A0B),
-                  Color(0x000A0A0B),
-                  AppColors.background,
-                ],
-                stops: [0.0, 0.62, 1.0],
-              ),
+          const SizedBox(height: 4),
+          const Text(
+            'Photo spots, the right hour, and the weather to go with it.',
+            style: TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13.5,
+              height: 1.4,
             ),
           ),
-          Positioned(
-            left: 20,
-            right: 20,
-            top: topInset + 12,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          const SizedBox(height: 16),
+          PressButton(
+            semanticLabel: 'Search photo spots',
+            onTap: () => Navigator.of(context)
+                .push(AppMotion.slideUp(const SearchScreen())),
+            child: GlassPanel(
+              form: GlassForm.flat,
+              tone: GlassTone.strong,
+              borderRadius: AppRadius.pill,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              shadows: AppShadows.control,
+              child: const SizedBox(
+                height: 50,
+                child: Row(
                   children: [
-                    const Icon(
-                      Icons.place_rounded,
+                    Icon(
+                      Icons.search_rounded,
                       color: AppColors.textSecondary,
-                      size: 16,
+                      size: 20,
                     ),
-                    const SizedBox(width: 6),
+                    SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        greeting,
-                        style: const TextStyle(
-                          color: Color(0xFFC7C7CC),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w500,
+                        'Search spots, cities or light',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 14,
                         ),
                       ),
                     ),
-                    if (live)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0x66000000),
-                          borderRadius: BorderRadius.circular(AppRadius.pill),
-                          border: Border.all(color: AppColors.glassBorder),
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 6,
-                              height: 6,
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: AppColors.success,
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: 6),
-                            Text(
-                              'Live',
-                              style: TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
                   ],
                 ),
-                const SizedBox(height: 14),
-                const Text(
-                  'Find a place\nworth going out for.',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 37,
-                    height: 1.04,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -1.8,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                // Floating search: one frosted pill — a real backdrop blur
-                // over the hero photo, not just a translucent fill — rather
-                // than an icon the user has to decode.
-                PressButton(
-                  semanticLabel: 'Search photo spots',
-                  onTap: () =>
-                      Navigator.of(context)
-                          .push(AppMotion.slideUp(const SearchScreen())),
-                  // Blurred, not flat: this pill is the clearest read of the
-                  // material in the app, and it is small enough that sampling
-                  // the hero photo behind it costs nothing worth counting.
-                  child: GlassPanel(
-                    tone: GlassTone.subtle,
-                    borderRadius: AppRadius.pill,
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: const SizedBox(
-                      height: 50,
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.search_rounded,
-                            color: AppColors.textSecondary,
-                            size: 20,
-                          ),
-                          SizedBox(width: 10),
-                          Expanded(
-                            child: Text(
-                              'Search spots, cities or views',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: AppColors.textSecondary,
-                                fontSize: 14,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ],
@@ -377,172 +325,187 @@ class _HeroHeader extends StatelessWidget {
   }
 }
 
-/// A swipeable spotlight. The dots are a real page indicator, not decoration.
-class _SpotlightCarousel extends StatefulWidget {
-  const _SpotlightCarousel({required this.spots});
+/// The spot of the day: one photo, one reason to leave the house.
+class _SpotOfDayCard extends StatelessWidget {
+  const _SpotOfDayCard({required this.spot});
 
-  final List<Spot> spots;
-
-  @override
-  State<_SpotlightCarousel> createState() => _SpotlightCarouselState();
-}
-
-class _SpotlightCarouselState extends State<_SpotlightCarousel> {
-  final _controller = PageController();
-  int _page = 0;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+  final Spot spot;
 
   @override
   Widget build(BuildContext context) {
-    if (widget.spots.isEmpty) return const SizedBox.shrink();
-
-    return Column(
-      children: [
-        SizedBox(
-          height: 352,
-          child: PageView.builder(
-            controller: _controller,
-            itemCount: widget.spots.length,
-            onPageChanged: (page) => setState(() => _page = page),
-            itemBuilder: (_, i) => Padding(
-              padding: EdgeInsets.only(
-                right: i == widget.spots.length - 1 ? 0 : 12,
-              ),
-              child: TrendingCard(
-                spot: widget.spots[i],
-                heroTag: 'trending-${widget.spots[i].id}',
-              ),
-            ),
-          ),
-        ),
-        if (widget.spots.length > 1) ...[
-          const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 0; i < widget.spots.length; i++)
-                AnimatedContainer(
-                  duration: MediaQuery.disableAnimationsOf(context)
-                      ? Duration.zero
-                      : AppMotion.quick,
-                  curve: AppMotion.easeOut,
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: i == _page ? 18 : 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: i == _page
-                        ? AppColors.textPrimary
-                        : const Color(0x40FFFFFF),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                ),
-            ],
-          ),
-        ],
-      ],
+    final metric = context.watch<SettingsState>().metricUnits;
+    final state = context.watch<AppState>();
+    final phase = LightEngine.now(
+      latitude: spot.location.latitude,
+      longitude: spot.location.longitude,
     );
-  }
-}
+    final distance = state.hasReferenceFix
+        ? formatDistance(
+            state.distanceKm(state.referenceLocation, spot),
+            metric: metric,
+          )
+        : spot.city;
 
-class _CommunityBanner extends StatelessWidget {
-  const _CommunityBanner({required this.onTap, this.live = false});
-
-  final VoidCallback onTap;
-  final bool live;
-
-  @override
-  Widget build(BuildContext context) {
-    return PressButton(
-      semanticLabel: 'Places people actually recommend',
-      onTap: onTap,
-      // One material: the banner is the shared glass slab, not a second
-      // hand-rolled gradient that drifts from every other surface.
-      child: GlassPanel(
-        form: GlassForm.flat,
-        tone: GlassTone.strong,
-        borderRadius: 22,
-        padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
-        shadows: AppShadows.card,
-        child: Row(
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: AppColors.accent.withValues(alpha: 0.14),
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: AppColors.accent.withValues(alpha: 0.28),
+    return Semantics(
+      button: true,
+      label: 'Spot of the day: ${spot.title}',
+      child: PressButton(
+        onTap: () => openSpot(context, spot, heroTag: 'spot-of-day'),
+        child: Container(
+          height: 268,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+            boxShadow: AppShadows.card,
+          ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Hero(
+                tag: 'spot-of-day',
+                child: SpotImage(photo: spot.coverPhoto, iconSize: 42),
+              ),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00000000), Color(0xD9000000)],
+                    stops: [0.35, 1.0],
+                  ),
                 ),
               ),
-              child: const Icon(
-                Icons.groups_rounded,
-                color: AppColors.accent,
-                size: 21,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Places people actually recommend',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.2,
-                    ),
+              Positioned(
+                top: 14,
+                left: 14,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
                   ),
-                  const SizedBox(height: 3),
-                  Row(
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    boxShadow: AppShadows.control,
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (live) ...[
-                        const SizedBox(
-                          width: 5,
-                          height: 5,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: AppColors.success,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 5),
-                      ],
-                      Flexible(
-                        child: Text(
-                          live
-                              ? 'Live · ranked by saves, likes and comments'
-                              : 'Ranked by saves, likes and comments',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 12,
-                          ),
+                      Icon(
+                        Icons.auto_awesome_rounded,
+                        color: AppColors.accent,
+                        size: 13,
+                      ),
+                      SizedBox(width: 5),
+                      Text(
+                        'Spot of the day',
+                        style: TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
                   ),
-                ],
+                ),
               ),
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 16,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      spot.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        height: 1.12,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.8,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.wb_sunny_rounded,
+                          color: AppColors.star,
+                          size: 13,
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            '${phase.phaseLabel} now · ${spot.bestTime ?? 'any light'}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFE7E3DC),
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        const Icon(
+                          Icons.place_rounded,
+                          color: Color(0xFFE7E3DC),
+                          size: 13,
+                        ),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            distance,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Color(0xFFE7E3DC),
+                              fontSize: 12.5,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A horizontal photo rail. One card size everywhere, so rails never jump.
+class _Rail extends StatelessWidget {
+  const _Rail({required this.spots, required this.tagPrefix});
+
+  final List<Spot> spots;
+  final String tagPrefix;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 214,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        itemCount: spots.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (_, i) => RevealItem(
+          index: i,
+          total: spots.length,
+          child: SizedBox(
+            width: 172,
+            child: TopPickCard(
+              spot: spots[i],
+              heroTag: '$tagPrefix-$i-${spots[i].id}',
             ),
-            const SizedBox(width: 4),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.textSecondary,
-              size: 22,
-            ),
-          ],
+          ),
         ),
       ),
     );
@@ -569,8 +532,8 @@ class _SectionHeader extends StatelessWidget {
     return Row(
       children: [
         if (icon != null) ...[
-          Icon(icon, color: iconColor, size: 20),
-          const SizedBox(width: 8),
+          Icon(icon, color: iconColor, size: 18),
+          const SizedBox(width: 7),
         ],
         Expanded(
           child: Text(
@@ -579,9 +542,9 @@ class _SectionHeader extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: AppColors.textPrimary,
-              fontSize: 21,
+              fontSize: 19,
               fontWeight: FontWeight.w800,
-              letterSpacing: -0.6,
+              letterSpacing: -0.5,
             ),
           ),
         ),
@@ -599,16 +562,16 @@ class _SectionHeader extends StatelessWidget {
                   Text(
                     actionLabel,
                     style: const TextStyle(
-                      color: AppColors.textSecondary,
+                      color: AppColors.accent,
                       fontSize: 13,
-                      fontWeight: FontWeight.w600,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                   const SizedBox(width: 3),
                   const Icon(
                     Icons.arrow_forward_rounded,
-                    color: AppColors.textSecondary,
-                    size: 15,
+                    color: AppColors.accent,
+                    size: 14,
                   ),
                 ],
               ),
@@ -620,7 +583,7 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-/// Two columns of wide category cards with a faint photo behind each.
+/// Two columns of quiet topic tiles.
 class _CategoriesGrid extends StatelessWidget {
   const _CategoriesGrid({required this.onTap});
 
@@ -646,7 +609,7 @@ class _CategoriesGrid extends StatelessWidget {
                   index: i,
                   total: categories.length,
                   child: SizedBox(
-                    height: 92,
+                    height: 86,
                     child: _CategoryCard(
                       category: categories[i],
                       onTap: () => onTap(categories[i]),
@@ -661,8 +624,6 @@ class _CategoriesGrid extends StatelessWidget {
   }
 }
 
-/// One category tile: a tinted squircle glyph, the name, and the subtitle —
-/// the same shape language as Apple's shortcut tiles.
 class _CategoryCard extends StatelessWidget {
   const _CategoryCard({required this.category, required this.onTap});
 
@@ -678,13 +639,11 @@ class _CategoryCard extends StatelessWidget {
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
-            // Tinted, never borrowed. A category tile that has to download a
-            // stock photo to render is a tile that is blank on a train.
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                category.color.withValues(alpha: 0.16),
+                category.color.withValues(alpha: 0.12),
                 AppColors.surface,
               ],
             ),
@@ -696,16 +655,13 @@ class _CategoryCard extends StatelessWidget {
             child: Row(
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 38,
+                  height: 38,
                   decoration: BoxDecoration(
-                    color: category.color.withValues(alpha: 0.16),
-                    borderRadius: BorderRadius.circular(13),
-                    border: Border.all(
-                      color: category.color.withValues(alpha: 0.24),
-                    ),
+                    color: category.color.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(category.icon, color: category.color, size: 20),
+                  child: Icon(category.icon, color: category.color, size: 19),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -719,12 +675,12 @@ class _CategoryCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           color: AppColors.textPrimary,
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: -0.3,
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 2),
                       Text(
                         category.subtitle,
                         maxLines: 1,

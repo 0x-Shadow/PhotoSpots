@@ -222,17 +222,10 @@ class _IdentityCard extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF1D1D22), Color(0xFF111113)],
+          colors: [Color(0xFFFFFDF9), Color(0xFFF1E6D6)],
         ),
         border: Border.all(color: AppColors.hairline),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x80000000),
-            blurRadius: 24,
-            spreadRadius: -8,
-            offset: Offset(0, 12),
-          ),
-        ],
+        boxShadow: AppShadows.card,
       ),
       child: Stack(
         children: [
@@ -275,7 +268,7 @@ class _IdentityCard extends StatelessWidget {
                         alignment: Alignment.center,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Color(0xFF16161A),
+                          color: AppColors.surface,
                         ),
                         child: auth.localAvatarBytes != null
                             ? Image.memory(

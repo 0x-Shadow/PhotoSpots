@@ -15,7 +15,10 @@ import '../utils/validators.dart';
 /// WebP EXIF/XMP chunks, and HEIC Exif boxes are removed as well, and on
 /// native platforms non-JPEG photos are re-encoded to JPEG so no metadata
 /// survives the trip at all.
-Future<Uint8List> compressForUpload(Uint8List bytes) async {
+Future<Uint8List> compressForUpload(
+  Uint8List bytes, {
+  bool is360 = false,
+}) async {
   final format = Validators.imageFormat(bytes);
 
   Uint8List sanitized;
@@ -43,14 +46,27 @@ Future<Uint8List> compressForUpload(Uint8List bytes) async {
   // send an arbitrarily large original to a preview or an 8 MB storage bucket.
   // Retry smaller output while preserving aspect ratio (including 2:1 360s).
   const targetUploadBytes = 7 * 1024 * 1024;
-  const attempts = <(int, int)>[
-    (1600, 82),
-    (1280, 76),
-    (1024, 68),
-    (800, 58),
-    (640, 48),
-    (256, 35),
-  ];
+  // A 360° photo is looked at through a narrow window at a time, so it needs
+  // far more pixels than a normal photo to stay sharp. Keep it wide first and
+  // only fall back below 2:1-safe sizes when the bucket says no.
+  final attempts = is360
+      ? const <(int, int)>[
+          (4096, 90),
+          (2880, 85),
+          (2048, 80),
+          (1600, 75),
+          (1280, 70),
+          (1024, 62),
+          (768, 52),
+        ]
+      : const <(int, int)>[
+          (1600, 82),
+          (1280, 76),
+          (1024, 68),
+          (800, 58),
+          (640, 48),
+          (256, 35),
+        ];
   Uint8List? best;
 
   for (final (targetWidth, quality) in attempts) {

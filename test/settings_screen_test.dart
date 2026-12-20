@@ -10,6 +10,21 @@ import 'helpers/test_harness.dart';
 
 Widget _app({Widget home = const SettingsScreen()}) => testApp(home: home);
 
+/// Settings is a hub: open a page by its row label.
+Future<void> _openPage(WidgetTester tester, String label) async {
+  await tester.pumpWidget(_app());
+  await tester.pump();
+  final row = find.text(label);
+  await tester.scrollUntilVisible(
+    row,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -24,9 +39,25 @@ void main() {
     );
   });
 
-  testWidgets('Support & About offers a Website row', (tester) async {
+  testWidgets('the hub holds one row per page, not every setting', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app());
     await tester.pump();
+
+    expect(find.text('Account'), findsWidgets);
+    expect(find.text('Feed'), findsOneWidget);
+    expect(find.text('Map & display'), findsOneWidget);
+    expect(find.text('Data & storage'), findsOneWidget);
+    expect(find.text('About, updates & legal'), findsOneWidget);
+    // None of the deep settings leak onto the hub.
+    expect(find.text('CARTO dark'), findsNothing);
+    expect(find.text('Personalized recommendations'), findsNothing);
+    expect(find.text('Privacy Policy'), findsNothing);
+  });
+
+  testWidgets('About page offers the Website row', (tester) async {
+    await _openPage(tester, 'About, updates & legal');
     await tester.scrollUntilVisible(
       find.text('Website'),
       240,
@@ -38,8 +69,7 @@ void main() {
   });
 
   testWidgets('the map style persists', (tester) async {
-    await tester.pumpWidget(_app());
-    await tester.pump();
+    await _openPage(tester, 'Map & display');
 
     final street = find.text('Street');
     await tester.scrollUntilVisible(
@@ -58,8 +88,7 @@ void main() {
   testWidgets('CARTO without a key stays disabled with an inline hint', (
     tester,
   ) async {
-    await tester.pumpWidget(_app());
-    await tester.pump();
+    await _openPage(tester, 'Map & display');
 
     final carto = find.text('CARTO dark');
     await tester.scrollUntilVisible(
@@ -85,14 +114,23 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pump();
 
-    expect(find.text('You’re browsing as a guest'), findsOneWidget);
-    expect(find.text('Display name'), findsNothing);
+    expect(find.text('Browsing as guest'), findsOneWidget);
     expect(find.text('Edit profile'), findsNothing);
 
+    await tester.tap(find.text('Browsing as guest'));
+    await tester.pumpAndSettle();
+    expect(find.text('You are'), findsOneWidget);
+    expect(find.text('Guest'), findsOneWidget);
+    expect(find.text('Delete account'), findsNothing);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await _openPage(tester, 'About, updates & legal');
     final privacy = find.text('Privacy Policy');
     await tester.scrollUntilVisible(
       privacy,
-      280,
+      240,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();

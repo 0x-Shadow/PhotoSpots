@@ -6,6 +6,44 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.41] - 2026-12-20
+
+### Changed
+- A new visual system: warm paper ground, white glass cards and a terracotta
+  accent. The dark grey glass is gone, and every screen follows the same
+  palette.
+- Home is a light-first page: today’s light and weather at the top, then the
+  spot of the day, the golden-hour rail and topics. The full-bleed hero photo
+  and the community banner are gone.
+- Settings is a short hub. Account, Feed, Map & display, Data & storage and
+  About each have their own page, so no screen holds every setting at once.
+- The bottom bar keeps the glass capsule but now reads as white glass, with a
+  terracotta selected slot.
+
+### Added
+- A light engine: the app computes the current phase (night, blue hour, golden
+  hour, daylight), the next change, the time left and the sun’s path for any
+  spot, with no network.
+- Weather for the current position from Open-Meteo, keyless, to show whether
+  tonight’s sky will show the light. Failures show nothing.
+- Spot of the day, chosen once per day from the ranked spots.
+- Search by light: limit results to spots in golden hour, blue hour, daylight
+  or night right now.
+- Share a walk: the trip planner now sends an ordered stop list with one map
+  link per stop.
+- Error log: the last 20 errors stay on the device and can be copied from
+  Settings for a support mail. No crash service, no account.
+
+### Fixed
+- 360° photos now open in a real spherical viewer: drag in every direction,
+  pinch to zoom, double-tap to recentre. The old viewer only panned a flat
+  strip.
+- 360° detection reads XMP from the start and the end of the file, accepts
+  Insta360 and GoPro tags, and checks PNG as well as JPEG. Drone panoramas are
+  no longer missed — and are uploaded at up to 4096 px wide instead of 1600,
+  so they stay sharp inside the viewer.
+- Version metadata updated to 1.0.41 (version code 41).
+
 ## [1.0.40] - 2026-12-20
 
 ### Added
@@ -63,5 +101,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Map controls routed through the shared glass material.
 - Spot detail sticky bar frosted.
 
+[1.0.41]: https://github.com/0x-Shadow/PhotoSpots/releases/tag/v1.0.41
 [1.0.40]: https://github.com/0x-Shadow/PhotoSpots/releases/tag/v1.0.40
 [1.0.39]: https://github.com/0x-Shadow/PhotoSpots/releases/tag/v1.0.39

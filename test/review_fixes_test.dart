@@ -93,6 +93,10 @@ void main() {
     await tester.pumpWidget(_withProviders(const SettingsScreen()));
     await tester.pump();
 
+    // Location lives on its own page now, not on the settings hub.
+    await tester.tap(find.text('Data & storage'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Not requested yet'), findsOneWidget);
     expect(find.text('Ready'), findsNothing);
   });

@@ -45,15 +45,21 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
 
-    // Spot detail via the trending hero (scroll back up to the carousel).
+    // Spot detail via the golden-hour rail (scroll back to the top first).
     await tester.drag(
       find.byType(Scrollable).first,
       const Offset(0, 1400),
     );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.byType(TrendingCard));
+    await tester.scrollUntilVisible(
+      find.text('Best at golden hour'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byType(TopPickCard).first);
     await tester.pump();
-    await tester.tap(find.byType(TrendingCard));
+    await tester.tap(find.byType(TopPickCard).first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     expect(find.text('Get Directions'), findsOneWidget);

@@ -6,6 +6,7 @@ import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
 import '../utils/categories.dart';
 import '../utils/format.dart';
+import '../utils/share.dart';
 import '../widgets/saved_row.dart';
 import '../widgets/spot_image.dart';
 import '../widgets/state_views.dart';
@@ -87,6 +88,37 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
                       ],
                     ),
                   ),
+                  if (itinerary.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: PressButton(
+                        semanticLabel: 'Share this walk',
+                        onTap: () => shareWalk(
+                          context,
+                          title: 'Photo walk · $city',
+                          stops: [
+                            for (final spot in itinerary)
+                              (
+                                name: spot.title,
+                                lat: spot.location.latitude,
+                                lng: spot.location.longitude,
+                                bestTime: spot.bestTime,
+                              ),
+                          ],
+                        ),
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: AppColors.surface,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: AppColors.hairline),
+                          ),
+                          child: const Icon(Icons.ios_share_rounded,
+                              color: AppColors.textPrimary, size: 20),
+                        ),
+                      ),
+                    ),
                   PressButton(
                     semanticLabel: 'Add a spot to your trip',
                     onTap: () => Navigator.of(context)
@@ -95,7 +127,7 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: const Color(0x14FFFFFF),
+                        color: AppColors.surface,
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.hairline),
                       ),

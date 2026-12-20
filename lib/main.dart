@@ -8,6 +8,7 @@ import 'data/spot_repository.dart';
 import 'data/supabase_repository.dart';
 import 'screens/root_shell.dart';
 import 'screens/splash_screen.dart';
+import 'services/crash_log.dart';
 import 'state/app_state.dart';
 import 'state/auth_state.dart';
 import 'state/settings_state.dart';
@@ -19,6 +20,8 @@ import 'widgets/update_gate.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Keep the last errors on the device so support can ask for them.
+  CrashLog.install();
 
   if (AppInfo.backendConfigured) {
     await Supabase.initialize(

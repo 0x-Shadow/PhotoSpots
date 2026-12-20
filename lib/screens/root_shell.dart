@@ -395,8 +395,8 @@ class _NavBarState extends State<_NavBar> with SingleTickerProviderStateMixin {
                   color: AppColors.accentSoft,
                   borderRadius: BorderRadius.circular(AppRadius.pill),
                   border: Border.all(
-                    color: AppColors.glassHighlight,
-                    width: 1,
+                    color: AppColors.accent.withValues(alpha: 0.16),
+                    width: 0.9,
                   ),
                 ),
               ),

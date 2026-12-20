@@ -10,9 +10,9 @@ Color _over(Color top, Color bottom) {
   final a = top.a;
   return Color.fromARGB(
     255,
-    (a * top.r + (1 - a) * bottom.r * 255).round(),
-    (a * top.g + (1 - a) * bottom.g * 255).round(),
-    (a * top.b + (1 - a) * bottom.b * 255).round(),
+    (a * top.r * 255 + (1 - a) * bottom.r * 255).round(),
+    (a * top.g * 255 + (1 - a) * bottom.g * 255).round(),
+    (a * top.b * 255 + (1 - a) * bottom.b * 255).round(),
   );
 }
 

@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
+import '../utils/light_state.dart';
 import '../widgets/saved_row.dart';
 import '../widgets/state_views.dart';
 
@@ -22,6 +23,9 @@ class _SearchScreenState extends State<SearchScreen> {
   final _focusNode = FocusNode();
   String _query = '';
 
+  /// When set, results are limited to spots in this light right now.
+  LightPhase? _phase;
+
   @override
   void dispose() {
     _controller.dispose();
@@ -31,9 +35,18 @@ class _SearchScreenState extends State<SearchScreen> {
 
   List<Spot> _results(AppState state) {
     final query = _query.trim().toLowerCase();
-    if (query.isEmpty) return const [];
+    final phase = _phase;
+    if (query.isEmpty && phase == null) return const [];
 
     final matches = state.spots.where((spot) {
+      if (phase != null) {
+        final now = LightEngine.now(
+          latitude: spot.location.latitude,
+          longitude: spot.location.longitude,
+        );
+        if (now.phase != phase) return false;
+      }
+      if (query.isEmpty) return true;
       return spot.title.toLowerCase().contains(query) ||
           spot.city.toLowerCase().contains(query) ||
           spot.description.toLowerCase().contains(query) ||
@@ -71,7 +84,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         width: AppLayout.minTapTarget,
                         height: AppLayout.minTapTarget,
                         decoration: BoxDecoration(
-                          color: const Color(0x1AFFFFFF),
+                          color: AppColors.surface,
                           shape: BoxShape.circle,
                           border: Border.all(color: AppColors.hairline),
                         ),
@@ -113,8 +126,12 @@ class _SearchScreenState extends State<SearchScreen> {
                   ],
                 ),
               ),
+              _LightFilters(
+                selected: _phase,
+                onSelect: (phase) => setState(() => _phase = phase),
+              ),
               Expanded(
-                child: !hasQuery
+                child: !hasQuery && _phase == null
                     ? _Suggestions(
                         tags: _popularTags(state),
                         onPick: (tag) {
@@ -143,12 +160,24 @@ class _SearchScreenState extends State<SearchScreen> {
                                 const SizedBox(height: 10),
                             itemBuilder: (_, i) {
                               if (i == 0) {
+                                final filter = _phase == null
+                                    ? null
+                                    : switch (_phase!) {
+                                        LightPhase.goldenHour =>
+                                          'Golden hour now',
+                                        LightPhase.blueHour => 'Blue hour now',
+                                        LightPhase.daylight => 'Daylight now',
+                                        LightPhase.night => 'Night now',
+                                      };
                                 return Padding(
                                   padding: const EdgeInsets.only(
                                       bottom: 2, top: 2),
                                   child: Text(
-                                    '${results.length} '
-                                    '${results.length == 1 ? 'spot' : 'spots'}',
+                                    filter == null
+                                        ? '${results.length} '
+                                            '${results.length == 1 ? 'spot' : 'spots'}'
+                                        : '$filter · ${results.length} '
+                                            '${results.length == 1 ? 'spot' : 'spots'}',
                                     style: const TextStyle(
                                       color: AppColors.textSecondary,
                                       fontSize: 12.5,
@@ -185,6 +214,72 @@ class _SearchScreenState extends State<SearchScreen> {
     final tags = counts.keys.toList()
       ..sort((a, b) => counts[b]!.compareTo(counts[a]!));
     return tags.take(8).toList();
+  }
+}
+
+/// Search by light: the one filter the map cannot offer, because it is about
+/// time rather than place.
+class _LightFilters extends StatelessWidget {
+  const _LightFilters({required this.selected, required this.onSelect});
+
+  final LightPhase? selected;
+  final ValueChanged<LightPhase?> onSelect;
+
+  static const _options = <(LightPhase?, String, IconData)>[
+    (null, 'Any light', Icons.all_inclusive_rounded),
+    (LightPhase.goldenHour, 'Golden hour', Icons.wb_sunny_rounded),
+    (LightPhase.blueHour, 'Blue hour', Icons.nightlight_round),
+    (LightPhase.daylight, 'Daylight', Icons.light_mode_rounded),
+    (LightPhase.night, 'Night', Icons.dark_mode_rounded),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 46,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+        itemCount: _options.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (_, i) {
+          final (phase, label, icon) = _options[i];
+          final on = selected == phase;
+          return PressButton(
+            semanticLabel: 'Show spots in $label',
+            onTap: () => onSelect(phase),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 13),
+              decoration: BoxDecoration(
+                color: on ? AppColors.accent : AppColors.surface,
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+                border: Border.all(
+                  color: on ? AppColors.accent : AppColors.hairline,
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    icon,
+                    size: 14,
+                    color: on ? Colors.white : AppColors.textSecondary,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: on ? Colors.white : AppColors.textSecondary,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 }
 

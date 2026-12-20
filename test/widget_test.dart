@@ -18,7 +18,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
 
     expect(find.byType(MaterialApp), findsOneWidget);
-    expect(find.text('Find a place\nworth going out for.'), findsOneWidget);
+    expect(find.text('Find the light.'), findsOneWidget);
 
     // `PressButton`'s Semantics has container: false, so its label merges into
     // the hero's single node (greeting + headline + pill) and bySemanticsLabel

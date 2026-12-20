@@ -5,10 +5,28 @@ import 'package:photospot/theme/app_theme.dart';
 import 'package:photospot/theme/app_typography.dart';
 
 void main() {
-  test('accent is cool blue; amber is ratings only', () {
-    expect(AppColors.accent, const Color(0xFF328AFF));
-    expect(AppColors.accentSoft, const Color(0x29328AFF));
-    expect(AppColors.star, const Color(0xFFFFB84D));
+  test('the page is warm paper, the accent terracotta, amber ratings only', () {
+    expect(AppColors.background, const Color(0xFFF5F3EE));
+    expect(AppColors.textPrimary, const Color(0xFF1B1813));
+    expect(AppColors.accent, const Color(0xFFC2410C));
+    expect(AppColors.accentSoft, const Color(0x1FC2410C));
+    expect(AppColors.star, const Color(0xFFE0A100));
+  });
+
+  test('glass is warm white, never grey', () {
+    // Every glass fill must stay above 90% brightness, or it reads as a grey
+    // slab on the paper ground rather than as glass.
+    for (final fill in [
+      AppColors.glassFillTop,
+      AppColors.glassFillBottom,
+      AppColors.glassScrim,
+      AppColors.glassControl,
+    ]) {
+      final luminance =
+          0.2126 * fill.r + 0.7152 * fill.g + 0.0722 * fill.b;
+      expect(luminance, greaterThan(0.85), reason: '$fill is not light glass');
+    }
+    expect(AppTheme.dark.brightness, Brightness.light);
   });
 
   test('every platform uses the shared page transition', () {

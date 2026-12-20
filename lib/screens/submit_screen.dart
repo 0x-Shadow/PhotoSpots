@@ -190,7 +190,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
         // Keep raw bytes out of public storage, but use safe converted output
         // for both preview and upload. This also handles raw/HEIC originals
         // that the platform image decoder cannot reliably display directly.
-        added.add(await compressForUpload(photo.bytes));
+        added.add(await compressForUpload(photo.bytes, is360: is360));
         locations.add(gps);
         addedIs360.add(is360);
       }
@@ -738,13 +738,9 @@ class _PhotoSection extends StatelessWidget {
               height: 196,
               width: double.infinity,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF1A1C21), Color(0xFF101114)],
-                ),
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(AppRadius.xl),
-                border: Border.all(color: AppColors.glassBorder, width: 0.8),
+                border: Border.all(color: AppColors.hairline, width: 0.8),
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -760,16 +756,16 @@ class _PhotoSection extends StatelessWidget {
                       width: 52,
                       height: 52,
                       decoration: BoxDecoration(
-                        color: const Color(0x14FFFFFF),
+                        color: AppColors.accentSoft,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: AppColors.glassBorder,
+                          color: AppColors.accent.withValues(alpha: 0.18),
                           width: 0.8,
                         ),
                       ),
                       child: const Icon(
                         Icons.add_photo_alternate_outlined,
-                        color: AppColors.textPrimary,
+                        color: AppColors.accent,
                         size: 23,
                       ),
                     ),

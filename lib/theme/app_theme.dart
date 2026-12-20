@@ -2,78 +2,82 @@ import 'package:flutter/material.dart';
 
 import 'app_animations.dart';
 
-/// PhotoSpot's visual world — near-black ground, raised dark cards,
-/// pure white type, hairline borders, white pill actions.
+/// PhotoSpot's visual world — warm paper ground, white glass cards, warm ink
+/// type, one terracotta accent. The material is the only loud thing.
 class AppColors {
   AppColors._();
 
-  static const background = Color(0xFF08090B);
-  static const surface = Color(0xFF15171B);
-  static const surfaceElevated = Color(0xFF202329);
-  static const hairline = Color(0x1AFFFFFF);
-  static const scrim = Color(0xF215171B);
+  /// Warm off-white. Never pure white: pure white next to a photo turns the
+  /// page into a gallery wall, and every glass edge disappears.
+  static const background = Color(0xFFF5F3EE);
+  static const surface = Color(0xFFFFFFFF);
+  static const surfaceElevated = Color(0xFFFFFFFF);
+  static const hairline = Color(0x141C1813);
+  static const scrim = Color(0xF7FFFFFF);
 
-  static const textPrimary = Color(0xFFF5F5F7);
-  static const textSecondary = Color(0xFF9298A3);
+  static const textPrimary = Color(0xFF1B1813);
+  static const textSecondary = Color(0xFF625C52);
 
   /// Lowest-emphasis type. Tuned so it still clears WCAG AA (4.5:1) on both
-  /// the page ground and raised cards: 5.3:1 on [background], 4.8:1 on
+  /// the page ground and raised cards: 5.9:1 on [background], 6.4:1 on
   /// [surface]. Anything dimmer than this must not carry text.
-  static const textFaint = Color(0xFF7E8490);
+  static const textFaint = Color(0xFF6F695F);
 
-  static const action = Color(0xFFF5F5F7);
-  static const onAction = Color(0xFF08090B);
-  static const accent = Color(0xFF328AFF);
-  static const accentSoft = Color(0x29328AFF);
+  static const action = Color(0xFF1B1813);
+  static const onAction = Color(0xFFFFFFFF);
+  static const accent = Color(0xFFC2410C);
+  static const accentSoft = Color(0x1FC2410C);
 
   /// Frosted surfaces. One material everywhere: nav bar, sheets, map chrome
-  /// and auth. Keeping the tint neutral is what makes the glass read as glass
-  /// rather than a coloured panel.
+  /// and auth. Warm white, never grey — the tint is what stops a translucent
+  /// panel from turning the page behind it into mud.
   ///
-  /// The slab is dark but never black: it is nearly opaque at the top, where
-  /// type sits, and clears towards the bottom so the blurred, re-saturated
-  /// backdrop still shows through. That transparency gradient — not a white
-  /// wash — is what makes it read as glass instead of a painted card.
-  static const glassFillTop = Color(0xE6191A1E);
-  static const glassFillBottom = Color(0xB00D0E11);
+  /// The slab is nearly opaque at the top, where type sits, and clears towards
+  /// the bottom so the blurred backdrop still shows through.
+  static const glassFillTop = Color(0xF2FFFFFF);
+  static const glassFillBottom = Color(0xD9FFFFFF);
   static const glassFill = Color(0x14FFFFFF);
   static const glassFillStrong = Color(0x24FFFFFF);
-  static const glassBorder = Color(0x26FFFFFF);
-  static const glassHighlight = Color(0x59FFFFFF);
-  static const glassScrim = Color(0xE80B0C0E);
+  static const glassBorder = Color(0x1A1C1813);
+  static const glassHighlight = Color(0xCCFFFFFF);
+  static const glassScrim = Color(0xF7FBFAF7);
 
-  /// Round controls on top of live content: dark enough for a white glyph
-  /// over a bright photo, still translucent enough to be the same material.
-  static const glassControl = Color(0x8A16171B);
+  /// Round controls on top of live content: light enough to sit on a photo
+  /// without punching a hole in it, still translucent enough to be the same
+  /// material.
+  static const glassControl = Color(0xD9FFFFFF);
 
-  static const star = Color(0xFFFFB84D);
-  static const trending = Color(0xFFFF6B4A);
-  static const like = Color(0xFFFF4D6D);
-  static const danger = Color(0xFFFF453A);
-  static const success = Color(0xFF34C759);
+  static const star = Color(0xFFE0A100);
+  static const trending = Color(0xFFE2542B);
+  static const like = Color(0xFFE03E5C);
+  static const danger = Color(0xFFC62828);
+  static const success = Color(0xFF2E7D32);
 
-  static const mapBackground = Color(0xFF08090B);
+  static const mapBackground = Color(0xFFEDE9E2);
 
-  static const catDate = Color(0xFFFF4D6D);
-  static const catFriends = Color(0xFF7C6CFF);
-  static const catSunset = Color(0xFFFF9F0A);
-  static const catPhoto = Color(0xFF4DA3FF);
-  static const catRelax = Color(0xFF34C759);
-  static const catNight = Color(0xFFAF7BFF);
+  static const catDate = Color(0xFFD1495B);
+  static const catFriends = Color(0xFF6C5CE0);
+  static const catSunset = Color(0xFFD97706);
+  static const catPhoto = Color(0xFF2F6FED);
+  static const catRelax = Color(0xFF2E7D32);
+  static const catNight = Color(0xFF8E5BD9);
 }
 
 class AppTheme {
   AppTheme._();
 
   static ThemeData get dark {
-    final base = ThemeData(brightness: Brightness.dark, useMaterial3: false);
+    final base = ThemeData(brightness: Brightness.light, useMaterial3: false);
 
     return base.copyWith(
       scaffoldBackgroundColor: AppColors.background,
+      canvasColor: AppColors.background,
+      dividerColor: AppColors.hairline,
       colorScheme: base.colorScheme.copyWith(
+        brightness: Brightness.light,
         primary: AppColors.action,
         onPrimary: AppColors.onAction,
-        secondary: AppColors.star,
+        secondary: AppColors.accent,
         surface: AppColors.surface,
         onSurface: AppColors.textPrimary,
         error: AppColors.danger,
@@ -96,7 +100,12 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.scrim,
+        fillColor: AppColors.surface,
+        labelStyle: const TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 14,
+          fontFamily: 'Inter',
+        ),
         hintStyle: const TextStyle(
           color: AppColors.textFaint,
           fontSize: 15,
@@ -138,9 +147,9 @@ class AppTheme {
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.surfaceElevated,
+        backgroundColor: AppColors.action,
         contentTextStyle: const TextStyle(
-          color: AppColors.textPrimary,
+          color: AppColors.onAction,
           fontFamily: 'Inter',
           fontSize: 13.5,
         ),
@@ -156,8 +165,8 @@ class AppTheme {
       ),
       textSelectionTheme: const TextSelectionThemeData(
         cursorColor: AppColors.textPrimary,
-        selectionColor: Color(0x33FFFFFF),
-        selectionHandleColor: AppColors.textPrimary,
+        selectionColor: Color(0x33C2410C),
+        selectionHandleColor: AppColors.accent,
       ),
       pageTransitionsTheme: PageTransitionsTheme(
         builders: {
@@ -287,9 +296,9 @@ class AppShadows {
 
   static const card = <BoxShadow>[
     BoxShadow(
-      color: Color(0x4D000000),
-      blurRadius: 24,
-      spreadRadius: -8,
+      color: Color(0x141C1813),
+      blurRadius: 26,
+      spreadRadius: -10,
       offset: Offset(0, 10),
     ),
   ];
@@ -300,13 +309,13 @@ class AppShadows {
   /// like a sticker.
   static const floating = <BoxShadow>[
     BoxShadow(
-      color: Color(0x38000000),
+      color: Color(0x1A1C1813),
       blurRadius: 34,
       spreadRadius: -16,
       offset: Offset(0, 16),
     ),
     BoxShadow(
-      color: Color(0x1F000000),
+      color: Color(0x0F1C1813),
       blurRadius: 6,
       spreadRadius: -2,
       offset: Offset(0, 2),
@@ -316,13 +325,13 @@ class AppShadows {
   /// Round floating controls: the same idea at a smaller scale.
   static const control = <BoxShadow>[
     BoxShadow(
-      color: Color(0x4D000000),
+      color: Color(0x1F1C1813),
       blurRadius: 18,
       spreadRadius: -6,
       offset: Offset(0, 7),
     ),
     BoxShadow(
-      color: Color(0x1F000000),
+      color: Color(0x0F1C1813),
       blurRadius: 4,
       spreadRadius: -1,
       offset: Offset(0, 1),

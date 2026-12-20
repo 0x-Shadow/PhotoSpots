@@ -63,49 +63,74 @@ class PhotoFormat {
   /// written by DJI/Insta360 cameras are still visible. Call this on the
   /// original picked bytes, not on compressed/uploaded bytes.
   static bool is360Equirectangular(Uint8List bytes) {
-    // 1. XMP GPano signal — most reliable for DJI/Insta360 360 cameras.
-    if (_xmpHasGpanoEquirectangular(bytes)) return true;
+    // 1. XMP GPano signal — most reliable for DJI/Insta360/GoPro 360 cameras.
+    if (_xmpSignals360(bytes)) return true;
 
-    // 2. Aspect-ratio signal — equirectangular 360 is near 2:1 width:height.
-    if (formatOf(bytes) == ImageContainer.jpeg) {
-      final dims = _jpegDimensions(bytes);
-      if (dims != null && dims.width > 0 && dims.height > 0) {
-        final ratio = dims.width / dims.height;
-        // Tolerate camera variances; require minimum resolution so thumbnails
-        // and non-360 wide photos aren't mistaken.
-        if (ratio >= 1.75 && ratio <= 2.30 && dims.width >= 2000) {
-          return true;
-        }
-      }
+    // 2. Aspect-ratio signal — an equirectangular capture is 2:1. Drone pans
+    // are 4:2 or larger, so require real resolution: a 2:1 crop of an ordinary
+    // photo is common, a 3000 px wide 2:1 file from a camera is not.
+    final dims = _dimensions(bytes);
+    if (dims != null && dims.height > 0) {
+      final ratio = dims.width / dims.height;
+      if (ratio >= 1.9 && ratio <= 2.1 && dims.width >= 3000) return true;
     }
 
     return false;
+  }
+
+  /// Image size for JPEG and PNG, without decoding pixels.
+  static Size? _dimensions(Uint8List bytes) {
+    final container = formatOf(bytes);
+    if (container == ImageContainer.jpeg) return _jpegDimensions(bytes);
+    if (container == ImageContainer.png) return _pngDimensions(bytes);
+    return null;
+  }
+
+  /// Reads width/height from the PNG IHDR chunk (always the first chunk).
+  static Size? _pngDimensions(Uint8List bytes) {
+    if (bytes.length < 24) return null;
+    if (bytes[12] != 0x49 ||
+        bytes[13] != 0x48 ||
+        bytes[14] != 0x44 ||
+        bytes[15] != 0x52) {
+      return null;
+    }
+    final width = _u32Big(bytes, 16);
+    final height = _u32Big(bytes, 20);
+    if (width <= 0 || height <= 0) return null;
+    return Size(width.toDouble(), height.toDouble());
   }
 
   /// Scans the buffer for an XMP packet containing
   /// `GPano:ProjectionType="equirectangular"` or `...="spherical"`.
   /// XMP lives near the start of the file even in large photos, so a
   /// 2 MB window keeps the scan cheap.
-  static bool _xmpHasGpanoEquirectangular(Uint8List bytes) {
-    final end = bytes.length < (2 << 20) ? bytes.length : (2 << 20);
-    final text = String.fromCharCodes(bytes.sublist(0, end));
-    final xmpStart = text.indexOf('<x:xmpmeta');
-    if (xmpStart == -1) return false;
-    final xmpEnd = text.indexOf('</x:xmpmeta>', xmpStart);
-    final slice = xmpEnd == -1
-        ? text.substring(xmpStart)
-        : text.substring(xmpStart, xmpEnd + '</x:xmpmeta>'.length);
+  /// Scans the XMP packet for any of the tags 360 cameras actually write.
+  ///
+  /// DJI writes `GPano:ProjectionType`, Insta360 often writes
+  /// `XMP-GPano:ProjectionType`, and GoPro adds `UsePanoramaViewer`. Reading
+  /// all of them means one vendor's firmware cannot hide a spherical photo.
+  static bool _xmpSignals360(Uint8List bytes) {
+    // XMP normally lives in the first APP1 segment, but consumer cameras put
+    // it in a trailing packet too. Scan both ends, capped so a huge file stays
+    // cheap to inspect.
+    final window = math.min(bytes.length, 4 << 20);
+    final head = String.fromCharCodes(bytes.sublist(0, window)).toLowerCase();
+    if (_textSignals360(head)) return true;
+    if (bytes.length > window) {
+      final tail = String.fromCharCodes(
+        bytes.sublist(bytes.length - window),
+      ).toLowerCase();
+      if (_textSignals360(tail)) return true;
+    }
+    return false;
+  }
 
-    // Look for GPano:ProjectionType="equirectangular" or ="spherical".
-    final projStart = slice.indexOf('GPano:ProjectionType');
-    if (projStart == -1) return false;
-    const equi = 'equirectangular';
-    const spher = 'spherical';
-    final projSlice = slice.substring(
-      projStart,
-      math.min(slice.length, projStart + 120),
-    );
-    return projSlice.contains(equi) || projSlice.contains(spher);
+  static bool _textSignals360(String text) {
+    if (!text.contains('gpano')) return false;
+    return text.contains('equirectangular') ||
+        text.contains('projectiontype="spherical"') ||
+        text.contains('usepanoramaviewer="true"');
   }
 
   /// Reads JPEG dimensions from the SOF0/SOF2 frame header without decoding
@@ -148,6 +173,12 @@ class PhotoFormat {
 
   static int _u16Big(Uint8List bytes, int offset) =>
       (bytes[offset] << 8) | bytes[offset + 1];
+
+  static int _u32Big(Uint8List bytes, int offset) =>
+      (bytes[offset] << 24) |
+      (bytes[offset + 1] << 16) |
+      (bytes[offset + 2] << 8) |
+      bytes[offset + 3];
 }
 
 /// Lightweight dimension carrier so photo_format stays dependency-free.
