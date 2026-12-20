@@ -21,6 +21,13 @@
          where Gradle sees ENABLE_SELF_UPDATE=true declare the real
          REQUEST_INSTALL_PACKAGES permission (see android/app/build.gradle.kts). -->
     <uses-permission android:name="${installPackagesPermission}" />
+    <!-- The camera and GPS are optional: the app still browses, saves and
+         publishes from gallery photos on devices without them. Declaring them
+         as not required keeps tablets and Wi-Fi-only phones installable. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <application
         android:label="PhotoSpot"
         android:name="${applicationName}"

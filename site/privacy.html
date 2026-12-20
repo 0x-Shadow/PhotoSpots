@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy — PhotoSpot</title>
+    <meta
+      name="description"
+      content="What PhotoSpot stores, what stays on your phone, and how to delete your account and data."
+    />
+    <meta name="theme-color" content="#f5f5f7" />
+    <link rel="icon" href="assets/app-icon.png" />
+    <link rel="canonical" href="https://0x-shadow.github.io/PhotoSpots/privacy.html" />
+    <link rel="preload" href="assets/fonts/Inter.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="stylesheet" href="styles.css?v=43" />
+    <link rel="stylesheet" href="legal.css?v=1" />
+  </head>
+  <body>
+    <header class="nav" id="site-head">
+      <a class="nav__brand" href="index.html" aria-label="PhotoSpot home">
+        <img src="assets/app-icon.png" alt="" width="26" height="26" />
+        <span>PhotoSpot</span>
+      </a>
+      <nav class="nav__links" aria-label="Primary">
+        <a href="index.html#map">The map</a>
+        <a href="index.html#app">The app</a>
+        <a href="index.html#download">Download</a>
+      </nav>
+      <a class="btn btn--ink btn--sm nav__cta" href="index.html#download">Get the app</a>
+    </header>
+
+    <main class="legal">
+      <div class="wrap">
+        <div class="legal__head">
+          <a class="legal__back" href="index.html">← Back to PhotoSpot</a>
+          <p class="kicker">Legal · Updated December 2026</p>
+          <h1>Privacy Policy</h1>
+          <p>
+            PhotoSpot is a map of photo spots. This page says exactly what the app
+            keeps on your phone, what it sends to a server, and how to remove it.
+            It applies to the Android app and to this website.
+          </p>
+        </div>
+
+        <div class="legal__body">
+          <h2>What stays on your phone</h2>
+          <p>
+            Saved spots, your unit and map preferences, and the flag that hides the
+            first-run screens are stored in the app's private storage. They are not
+            uploaded. Uninstalling the app removes them.
+          </p>
+          <p>
+            Your location is used on the device to sort spots by distance and to
+            place the map's location dot. The app asks for permission each time it
+            needs it and never tracks you in the background. The position is not
+            stored on a server unless you publish a spot and choose to keep the
+            pin there.
+          </p>
+
+          <h2>What is stored on the server</h2>
+          <p>
+            Browsing works without an account. If you create one, or publish a spot,
+            the following is stored with our database provider, Supabase:
+          </p>
+          <ul>
+            <li>Your email address and a hashed password, managed by Supabase Auth.</li>
+            <li>Your display name, handle and avatar, if you set them.</li>
+            <li>The spots you publish: name, description, tags, best time, coordinates, and the photos you upload.</li>
+            <li>Your saves, ratings, views and comments on other spots.</li>
+            <li>A short record of reports and blocks, so moderation can act on them.</li>
+          </ul>
+          <p>
+            Photo files are stored in Supabase Storage. The app reads the photo's
+            embedded location and date on the device first, so the picture alone is
+            not enough to place a pin. Photos you never publish stay on your phone.
+          </p>
+
+          <h2>What the app does not do</h2>
+          <ul>
+            <li>No advertising, no ad identifiers, no tracking pixels.</li>
+            <li>No third-party analytics or crash profiles.</li>
+            <li>No selling or renting of personal data.</li>
+            <li>No background location and no contact or calendar access.</li>
+          </ul>
+
+          <h2>Services the app contacts</h2>
+          <p>
+            These services see the network request needed to do their job:
+          </p>
+          <ul>
+            <li><strong>Supabase</strong> — accounts, database and photo storage.</li>
+            <li><strong>CARTO and OpenStreetMap</strong> — map tiles. They receive the area being viewed.</li>
+            <li><strong>GitHub</strong> — the release page the in-app update check reads. GitHub sees the request's IP address, as any web server does.</li>
+          </ul>
+
+          <h2>Your choices and rights</h2>
+          <p>
+            You can export a JSON summary of your profile and activity from
+            <strong>Settings → Data, Privacy &amp; Legal → Export my data</strong>, edit
+            or delete any spot or comment you posted, and delete your account in the
+            app. Account deletion removes your profile, spots, photos, saves, ratings
+            and comments from the live database.
+          </p>
+          <p>
+            You can also ask for deletion without the app on the
+            <a href="delete-account.html">account deletion page</a>. Requests are
+            handled within 30 days.
+          </p>
+
+          <h2>Children</h2>
+          <p>
+            PhotoSpot is not directed at children under 13. Accounts for younger
+            users are not created knowingly.
+          </p>
+
+          <h2>Changes and contact</h2>
+          <p>
+            If this policy changes, the date at the top changes with it. Questions,
+            data requests and takedown notices go to
+            <a href="mailto:support@photospot.app">support@photospot.app</a>.
+          </p>
+
+          <p class="legal__note">
+            PhotoSpot is free and open source. The code that handles this data is
+            public at
+            <a href="https://github.com/0x-Shadow/PhotoSpots">github.com/0x-Shadow/PhotoSpots</a>.
+          </p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <div class="wrap foot__inner">
+        <a class="foot__brand" href="index.html">
+          <img src="assets/app-icon.png" alt="" width="22" height="22" />
+          <span>PhotoSpot</span>
+        </a>
+        <nav class="foot__nav" aria-label="Footer">
+          <a href="index.html#map">Map</a>
+          <a href="index.html#app">The app</a>
+          <a href="terms.html">Terms</a>
+          <a href="delete-account.html">Delete account</a>
+        </nav>
+        <p class="foot__fine">
+          Demo photography; map data © OpenStreetMap contributors.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

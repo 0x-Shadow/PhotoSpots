@@ -34,9 +34,16 @@ list reveals, with reduced-motion support.
 save/view counters via triggers. Saved IDs persist locally and sync to Supabase
 when a session exists.
 
+### Store readiness
+- Play listing assets in `store/` (icon, feature graphic, copy, data safety).
+- Public privacy, terms and account-deletion pages on the project site.
+- Account deletion in the app and on the web; data export in Settings.
+- Store builds use `--dart-define=UPDATE_CHECK=false`; sideload builds keep the
+  GitHub updater and verify each APK's SHA-256 before installing it.
+
 ### Verification
 - `flutter analyze` — clean
-- `flutter test` — 83 tests passing (ranking, persistence, submit bytes,
+- `flutter test` — 136 tests passing (ranking, persistence, submit bytes,
   EXIF GPS, version comparison, responsive flows)
 - `flutter build web --release` — succeeds
 - CI runs analyze, tests, and a web build on every PR and push to `main`; the

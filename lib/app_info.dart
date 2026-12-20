@@ -11,7 +11,7 @@ class AppInfo {
   /// it in sync, otherwise the checked-in value is used.
   static const version = String.fromEnvironment(
     'APP_VERSION',
-    defaultValue: '1.0.39',
+    defaultValue: '1.0.40',
   );
 
   /// Repository that owns the release channel. Forks must override it at build
@@ -86,12 +86,23 @@ class AppInfo {
     defaultValue: 'support@photospot.app',
   );
 
-  /// Optional external legal URLs; in-app legal pages always work offline too.
+  /// Public legal pages. Google Play needs these as plain URLs that anyone can
+  /// open without the app; the in-app copies stay available offline.
   static const privacyPolicyUrl = String.fromEnvironment(
     'PRIVACY_POLICY_URL',
-    defaultValue: '',
+    defaultValue: 'https://0x-shadow.github.io/PhotoSpots/privacy.html',
   );
-  static const termsUrl = String.fromEnvironment('TERMS_URL', defaultValue: '');
+  static const termsUrl = String.fromEnvironment(
+    'TERMS_URL',
+    defaultValue: 'https://0x-shadow.github.io/PhotoSpots/terms.html',
+  );
+
+  /// Web page that tells people how to delete their account without installing
+  /// the app. Play requires this for every app that creates accounts.
+  static const accountDeletionUrl = String.fromEnvironment(
+    'ACCOUNT_DELETION_URL',
+    defaultValue: 'https://0x-shadow.github.io/PhotoSpots/delete-account.html',
+  );
 
   /// Sideload APK self-install is disabled by default for Google Play
   /// compliance (Play forbids `REQUEST_INSTALL_PACKAGES`). Set
@@ -99,5 +110,13 @@ class AppInfo {
   static const enableSelfUpdate = bool.fromEnvironment(
     'ENABLE_SELF_UPDATE',
     defaultValue: false,
+  );
+
+  /// Whether the app may talk about newer releases at all. Turn this off for
+  /// store builds (`--dart-define=UPDATE_CHECK=false`): Play requires updates
+  /// to come from Play, so a store build must not point at a GitHub download.
+  static const updateCheckEnabled = bool.fromEnvironment(
+    'UPDATE_CHECK',
+    defaultValue: true,
   );
 }

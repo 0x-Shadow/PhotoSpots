@@ -128,7 +128,11 @@ jobs:
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"
 
-      - name: Rename APK
+      # Name the package after the version, hash it, and publish the hash next
+      # to it. The app downloads the APK and checks it against this SHA-256
+      # before handing it to the installer, so a truncated or swapped file can
+      # never be installed.
+      - name: Name and hash the APK
         id: apk
         shell: bash
         env:
@@ -136,27 +140,52 @@ jobs:
         run: |
           OUT="photospot-${VERSION}.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$OUT"
+          SHA=$(sha256sum "$OUT" | awk '{print $1}')
+          SIZE=$(stat -c %s "$OUT")
+          printf '%s  %s\n' "$SHA" "$OUT" > "photospot-${VERSION}.apk.sha256"
           echo "path=$OUT" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "size=$SIZE" >> "$GITHUB_OUTPUT"
+          echo "SHA-256 $SHA"
 
-      - name: Create release if needed
+      - name: Write release notes
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+          SHA: ${{ steps.apk.outputs.sha }}
+          SIZE: ${{ steps.apk.outputs.size }}
+          APK: ${{ steps.apk.outputs.path }}
+        run: |
+          python3 tool/release_notes.py "$VERSION" --apk "$APK" \
+            --sha "$SHA" --size "$SIZE" > notes.md
+          cat notes.md
+
+      - name: Create or update the release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
         shell: bash
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists; will update its assets."
+            gh release edit "$TAG" \
+              --title "PhotoSpot $VERSION" \
+              --notes-file notes.md \
+              --latest
           else
             gh release create "$TAG" \
-              --title "$TAG" \
-              --generate-notes \
+              --title "PhotoSpot $VERSION" \
+              --notes-file notes.md \
               --latest
           fi
 
-      - name: Upload APK
+      - name: Upload APK and checksum
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
           APK: ${{ steps.apk.outputs.path }}
         shell: bash
-        run: gh release upload "$TAG" "$APK" --clobber
+        run: |
+          gh release upload "$TAG" "$APK" "photospot-${VERSION}.apk.sha256" --clobber

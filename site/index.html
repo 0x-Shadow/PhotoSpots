@@ -23,7 +23,7 @@
     <meta property="og:image" content="https://0x-shadow.github.io/PhotoSpots/assets/img/hero.jpg" />
     <link rel="preload" href="assets/fonts/Inter.ttf" as="font" type="font/ttf" crossorigin />
     <!-- the ?v= is a cache-bust: Pages caches for ten minutes, browsers longer -->
-    <link rel="stylesheet" href="styles.css?v=42" />
+    <link rel="stylesheet" href="styles.css?v=43" />
     <script>
       // Reveal-on-scroll is an enhancement only: without this class every
       // section stays visible, so no-JS and print views keep their content.
@@ -414,9 +414,30 @@
             </a>
           </div>
           <p class="download__note">
-            Current release <strong id="release-tag">v1.0.39</strong> · Android 7.0+ · 63 MB ·
+            Current release <strong id="release-tag">v1.0.40</strong> · Android 7.0+ ·
+            <span id="release-size">63 MB</span> ·
+            <span id="release-date">December 2026</span> ·
             <a href="https://github.com/0x-Shadow/PhotoSpots/releases/latest" target="_blank" rel="noreferrer noopener">all releases</a>
           </p>
+
+          <details class="verify">
+            <summary>Verify the download</summary>
+            <p>
+              Every package is hashed before it is published, and the app checks
+              this value before it installs an update. Compare it after
+              downloading:
+            </p>
+            <code id="release-sha">SHA-256 appears when the release is read</code>
+            <p class="verify__cmd">
+              On a computer: <code id="release-hash-unix">sha256sum photospot-1.0.40.apk</code><br />
+              Windows: <code id="release-hash-win">Get-FileHash photospot-1.0.40.apk -Algorithm SHA256</code>
+            </p>
+          </details>
+
+          <div class="release-notes" id="release-notes" hidden>
+            <h3 class="release-notes__head">What changed</h3>
+            <div class="release-notes__body" id="release-notes-body"></div>
+          </div>
 
           <dl class="download__facts">
             <div><dt>12</dt><dd>curated spots to start with</dd></div>
@@ -438,6 +459,9 @@
           <a href="#photographs">Photographs</a>
           <a href="#app">The app</a>
           <a href="https://github.com/0x-Shadow/PhotoSpots" target="_blank" rel="noreferrer noopener">GitHub</a>
+          <a href="privacy.html">Privacy</a>
+          <a href="terms.html">Terms</a>
+          <a href="delete-account.html">Delete account</a>
           <a href="https://github.com/0x-Shadow/PhotoSpots/blob/main/LICENSE" target="_blank" rel="noreferrer noopener">MIT license</a>
         </nav>
         <p class="foot__fine">

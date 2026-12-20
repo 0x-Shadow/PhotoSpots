@@ -6,6 +6,29 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.40] - 2026-12-20
+
+### Added
+- Public privacy, terms and account-deletion pages on the project site, used
+  by the app and as the Play Console URLs.
+- `store/` with the 512 px icon, a 1024 × 500 feature graphic, listing copy and
+  the data-safety answers.
+- `ACCOUNT_DELETION_URL` and a "Delete account on the web" row in Settings, so
+  people can remove an account without reinstalling the app.
+- Release pages now carry install steps and the APK's SHA-256, plus a
+  `photospot-<version>.apk.sha256` asset next to the package.
+- The website reads the latest release and shows its size, date, checksum and
+  notes, instead of a hard-coded version.
+
+### Changed
+- `UPDATE_CHECK=false` hides the update section for store builds. Play builds
+  must not point at a GitHub download.
+- Camera and location are declared as optional features, so tablets and
+  Wi-Fi-only phones can still install the app.
+
+### Fixed
+- Version metadata updated to 1.0.40 (version code 40).
+
 ## [1.0.39] - 2026-12-05
 
 ### Changed
@@ -40,5 +63,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Map controls routed through the shared glass material.
 - Spot detail sticky bar frosted.
 
+[1.0.40]: https://github.com/0x-Shadow/PhotoSpots/releases/tag/v1.0.40
 [1.0.39]: https://github.com/0x-Shadow/PhotoSpots/releases/tag/v1.0.39
-EOF

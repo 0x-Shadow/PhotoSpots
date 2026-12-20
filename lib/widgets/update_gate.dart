@@ -44,7 +44,7 @@ class _UpdateGateState extends State<UpdateGate> {
     // builds receive updates from the store, and a launch-time prompt would
     // otherwise send people to a GitHub page (or, on a fork, to somebody
     // else's releases) on every cold start.
-    if (!AppInfo.enableSelfUpdate) return;
+    if (!AppInfo.enableSelfUpdate || !AppInfo.updateCheckEnabled) return;
 
     SharedPreferences prefs;
     try {
@@ -61,8 +61,8 @@ class _UpdateGateState extends State<UpdateGate> {
     final snoozedVersion = prefs.getString(_snoozeVersionKey);
     final snoozeUntilMs = prefs.getInt(_snoozeUntilKey) ?? 0;
     final snoozedUntil = DateTime.fromMillisecondsSinceEpoch(snoozeUntilMs);
-    final isSnoozed = snoozedVersion == release.tag &&
-        DateTime.now().isBefore(snoozedUntil);
+    final isSnoozed =
+        snoozedVersion == release.tag && DateTime.now().isBefore(snoozedUntil);
     if (isSnoozed) return;
 
     await _showPrompt(release, prefs);

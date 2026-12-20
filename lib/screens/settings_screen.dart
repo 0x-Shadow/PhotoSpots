@@ -299,17 +299,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
               _Section(
                 title: 'Updates',
                 children: [
-                  _SwitchRow(
-                    title: 'Check for updates on launch',
-                    subtitle: 'Show a prompt when a newer release exists',
-                    value: settings.checkUpdates,
-                    onChanged: settings.setCheckUpdates,
-                  ),
-                  _ActionRow(
-                    icon: Icons.system_update_rounded,
-                    label: 'Check now',
-                    onTap: () => _checkNow(context),
-                  ),
+                  // Store builds get their updates from the store, so they do
+                  // not offer a GitHub release link at all.
+                  if (AppInfo.updateCheckEnabled) ...[
+                    _SwitchRow(
+                      title: 'Check for updates on launch',
+                      subtitle: 'Show a prompt when a newer release exists',
+                      value: settings.checkUpdates,
+                      onChanged: settings.setCheckUpdates,
+                    ),
+                    _ActionRow(
+                      icon: Icons.system_update_rounded,
+                      label: 'Check now',
+                      onTap: () => _checkNow(context),
+                    ),
+                  ],
                   _InfoRow(label: 'Version', value: AppInfo.version),
                 ],
               ),
@@ -364,6 +368,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       danger: true,
                       onTap: () => _deleteAccount(context, auth, app),
                     ),
+                  // Play requires an account-deletion path that works without
+                  // the app, for people who already uninstalled it.
+                  _ActionRow(
+                    icon: Icons.link_rounded,
+                    label: 'Delete account on the web',
+                    subtitle: 'Opens the same request form in a browser',
+                    onTap: () => _openExternal(
+                      context,
+                      Uri.parse(AppInfo.accountDeletionUrl),
+                    ),
+                  ),
                 ],
               ),
               _Section(

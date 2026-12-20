@@ -548,13 +548,88 @@
   /* ── latest release ───────────────────────────────────────── */
   const tag = $("#release-tag");
   const primary = $("#dl-primary");
+  const sizeOut = $("#release-size");
+  const dateOut = $("#release-date");
+  const shaOut = $("#release-sha");
+  const hashUnix = $("#release-hash-unix");
+  const hashWin = $("#release-hash-win");
+  const notesOut = $("#release-notes");
+  const notesBody = $("#release-notes-body");
+
+  const megabytes = (bytes) =>
+    bytes ? `${Math.round(bytes / 1048576)} MB` : "";
+
+  /* Renders the part of the release body above "Install": headings and
+     bullets only. Text nodes are created, never injected as HTML. */
+  const renderNotes = (body) => {
+    if (!notesBody || !body) return false;
+    const text = String(body);
+    const cut = text.indexOf("## Install");
+    const lines = (cut === -1 ? text : text.slice(0, cut)).split("\n");
+
+    let list = null;
+    let added = 0;
+    for (const raw of lines) {
+      const line = raw.replace(/\*\*/g, "").replace(/`/g, "").trim();
+      if (!line) {
+        list = null;
+        continue;
+      }
+      /* Generated release bodies contain only this compare link. It is not
+         "what changed", so it must not count as content. */
+      if (/^full changelog\b/i.test(line)) continue;
+      const heading = line.match(/^#{2,4}\s+(.*)$/);
+      if (heading) {
+        const h = document.createElement("h4");
+        h.textContent = heading[1];
+        notesBody.appendChild(h);
+        list = null;
+        added += 1;
+        continue;
+      }
+      const bullet = line.match(/^[-*]\s+(.*)$/);
+      if (bullet) {
+        if (!list) {
+          list = document.createElement("ul");
+          notesBody.appendChild(list);
+        }
+        const item = document.createElement("li");
+        item.textContent = bullet[1];
+        list.appendChild(item);
+        added += 1;
+        continue;
+      }
+      const para = document.createElement("p");
+      para.textContent = line;
+      notesBody.appendChild(para);
+      list = null;
+      added += 1;
+    }
+    return added > 0;
+  };
+
   fetch(`https://api.github.com/repos/${REPO}/releases/latest`)
     .then((res) => (res.ok ? res.json() : null))
     .then((release) => {
       if (!release || !release.tag_name) return;
       if (tag) tag.textContent = release.tag_name;
       const apk = (release.assets || []).find((asset) => asset.name.endsWith(".apk"));
-      if (apk && primary) primary.href = apk.browser_download_url;
+      if (apk) {
+        if (primary) primary.href = apk.browser_download_url;
+        if (sizeOut && apk.size) sizeOut.textContent = megabytes(apk.size);
+        if (hashUnix) hashUnix.textContent = `sha256sum ${apk.name}`;
+        if (hashWin)
+          hashWin.textContent = `Get-FileHash ${apk.name} -Algorithm SHA256`;
+        const digest = String(apk.digest || "").replace(/^sha256:/i, "");
+        if (shaOut && /^[0-9a-f]{64}$/i.test(digest)) shaOut.textContent = digest.toLowerCase();
+      }
+      if (dateOut && release.published_at) {
+        dateOut.textContent = new Date(release.published_at).toLocaleDateString(
+          "en-GB",
+          { month: "long", year: "numeric" },
+        );
+      }
+      if (notesOut && renderNotes(release.body)) notesOut.hidden = false;
     })
     .catch(() => {
       /* offline or rate-limited: the static link to /releases/latest still works */
