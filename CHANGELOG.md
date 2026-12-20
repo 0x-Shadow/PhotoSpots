@@ -33,6 +33,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   link per stop.
 - Error log: the last 20 errors stay on the device and can be copied from
   Settings for a support mail. No crash service, no account.
+- Offline feed: the last successful list of spots is kept on the device, so
+  Home, search and the map open without a connection instead of an error page.
+  Map tiles and photos still need the network.
 
 ### Fixed
 - 360° photos now open in a real spherical viewer: drag in every direction,

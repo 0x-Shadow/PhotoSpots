@@ -20,6 +20,9 @@ class AppState extends ChangeNotifier {
 
   static const savedIdsKey = 'saved_spot_ids';
   static const savedSpotsCacheKey = 'saved_spots_cache_v1';
+
+  /// Last successful feed snapshot, used when the phone is offline.
+  static const feedSpotsCacheKey = 'feed_spots_cache_v1';
   static const likedIdsKey = 'liked_spot_ids';
   static const viewedIdsKey = 'viewed_spot_ids';
   static const blockedUserIdsKey = 'blocked_user_ids';
@@ -322,14 +325,20 @@ class AppState extends ChangeNotifier {
       await _persistIds(likedIdsKey, _likedIds);
       await _persistIds(blockedUserIdsKey, _blockedUserIds);
       await _persistSavedSpotsCache();
+      await _persistFeedCache();
       _error = null;
     } catch (error) {
       if (seq != _loadSeq) return;
-      // If offline, restore cached saved spots so the Saved tab & Trip Planner
-      // remain usable on the trail.
+      // If offline, restore the saved spots so the Saved tab and Trip Planner
+      // work on the trail, and the last feed snapshot so Home and the map are
+      // not empty when the phone has no signal.
       final cachedSaved = await _readSavedSpotsCache();
-      if (cachedSaved.isNotEmpty) {
-        _spots = cachedSaved;
+      final cachedFeed = cachedSaved.isEmpty
+          ? await _readFeedCache()
+          : const <Spot>[];
+      final cached = cachedSaved.isNotEmpty ? cachedSaved : cachedFeed;
+      if (cached.isNotEmpty) {
+        _spots = cached;
         _savedIds.addAll(await _readIds(savedIdsKey));
         _error = null;
       } else {
@@ -740,6 +749,33 @@ class AppState extends ChangeNotifier {
           .toList();
       await prefs.setString(savedSpotsCacheKey, jsonEncode(saved));
     } catch (_) {}
+  }
+
+  /// Keeps the last successful feed on the device, so Home, search and the
+  /// map open offline instead of showing an error page.
+  Future<void> _persistFeedCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final feed = _spots.take(300).map((s) => s.toCacheJson()).toList();
+      await prefs.setString(feedSpotsCacheKey, jsonEncode(feed));
+    } catch (_) {}
+  }
+
+  Future<List<Spot>> _readFeedCache() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(feedSpotsCacheKey);
+      if (raw == null || raw.isEmpty) return const [];
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return const [];
+      return decoded
+          .whereType<Map>()
+          .map((e) => Spot.fromCacheJson(Map<String, dynamic>.from(e)))
+          .where((s) => s.id.isNotEmpty)
+          .toList();
+    } catch (_) {
+      return const [];
+    }
   }
 
   Future<List<Spot>> _readSavedSpotsCache() async {
