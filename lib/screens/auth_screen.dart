@@ -132,11 +132,11 @@ class _AuthScreenState extends State<AuthScreen> {
     return InputDecoration(
       labelText: label,
       hintText: hint,
-      labelStyle: const TextStyle(
+      labelStyle: TextStyle(
         color: AppColors.textSecondary,
         fontSize: 13.5,
       ),
-      floatingLabelStyle: const TextStyle(
+      floatingLabelStyle: TextStyle(
         color: AppColors.textSecondary,
         fontSize: 12.5,
       ),
@@ -214,7 +214,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                     Navigator.of(context).maybePop(),
                               ),
                               const Spacer(),
-                              const Text(
+                              Text(
                                 'photospot.',
                                 style: TextStyle(
                                   color: AppColors.textPrimary,
@@ -228,7 +228,7 @@ class _AuthScreenState extends State<AuthScreen> {
                           const SizedBox(height: 44),
                           Text(
                             _signUp ? 'Create your account' : 'Welcome back',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 31,
                               height: 1.08,
@@ -276,7 +276,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                             AutofillHints.name,
                                           ],
                                           validator: Validators.displayName,
-                                          style: const TextStyle(
+                                          style: TextStyle(
                                             color: AppColors.textPrimary,
                                             fontSize: 15,
                                           ),
@@ -297,7 +297,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                           AutofillHints.email,
                                         ],
                                         validator: Validators.email,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: AppColors.textPrimary,
                                           fontSize: 15,
                                         ),
@@ -322,7 +322,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                             ? Validators.password
                                             : null,
                                         onFieldSubmitted: (_) => _submit(),
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: AppColors.textPrimary,
                                           fontSize: 15,
                                         ),
@@ -368,7 +368,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                     ),
                                     child: Text(
                                       _formError!,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         color: AppColors.danger,
                                         fontSize: 12.5,
                                         height: 1.4,
@@ -391,7 +391,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                       borderRadius: BorderRadius.circular(999),
                                     ),
                                     child: auth.busy
-                                        ? const SizedBox(
+                                        ? SizedBox(
                                             width: 20,
                                             height: 20,
                                             child: CircularProgressIndicator(
@@ -403,7 +403,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                             _signUp
                                                 ? 'Create account'
                                                 : 'Sign in',
-                                            style: const TextStyle(
+                                            style: TextStyle(
                                               color: AppColors.onAction,
                                               fontSize: 15,
                                               fontWeight: FontWeight.w800,
@@ -431,7 +431,7 @@ class _AuthScreenState extends State<AuthScreen> {
                                 ],
                                 if (!AuthState.supportsAccounts) ...[
                                   const SizedBox(height: 14),
-                                  const Text(
+                                  Text(
                                     'This build runs in demo mode, so accounts '
                                     'need the hosted backend. Your demo profile '
                                     'still works and nothing here is sent '

@@ -153,7 +153,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
         errorBuilder: (_, _, _) => Center(
           child: Text(
             widget.auth.initials,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 22,
               fontWeight: FontWeight.w800,
@@ -165,7 +165,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
       avatarPreview = Center(
         child: Text(
           widget.auth.initials,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 22,
             fontWeight: FontWeight.w800,
@@ -183,7 +183,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Edit profile',
               style: TextStyle(
                 color: AppColors.textPrimary,
@@ -272,7 +272,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               const SizedBox(height: 10),
               Text(
                 _error!,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.danger,
                   fontSize: 12.5,
                 ),
@@ -291,7 +291,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: _saving
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 18,
                         height: 18,
                         child: CircularProgressIndicator(
@@ -299,7 +299,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                           color: AppColors.onAction,
                         ),
                       )
-                    : const Text(
+                    : Text(
                         'Save',
                         style: TextStyle(
                           color: AppColors.onAction,

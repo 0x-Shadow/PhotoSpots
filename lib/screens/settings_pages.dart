@@ -163,7 +163,7 @@ class AccountSettingsPage extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   error!,
-                  style: const TextStyle(color: AppColors.danger, fontSize: 12),
+                  style: TextStyle(color: AppColors.danger, fontSize: 12),
                 ),
               ],
             ],
@@ -210,7 +210,7 @@ class AccountSettingsPage extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Blocked users',
                     style: TextStyle(
                       color: AppColors.textPrimary,
@@ -220,7 +220,7 @@ class AccountSettingsPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   if (blocked.isEmpty)
-                    const Text(
+                    Text(
                       'No blocked users.',
                       style: TextStyle(color: AppColors.textSecondary),
                     )
@@ -231,7 +231,7 @@ class AccountSettingsPage extends StatelessWidget {
                         title: Text(
                           'User ${id.length > 8 ? id.substring(0, 8) : id}',
                           style:
-                              const TextStyle(color: AppColors.textPrimary),
+                              TextStyle(color: AppColors.textPrimary),
                         ),
                         trailing: TextButton(
                           onPressed: () async {
@@ -500,7 +500,7 @@ class FeedSettingsPage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Align(
                 alignment: Alignment.centerLeft,
@@ -519,10 +519,10 @@ class FeedSettingsPage extends StatelessWidget {
                 onTap: () => Navigator.of(sheetContext).pop(option.$1),
                 title: Text(
                   option.$2,
-                  style: const TextStyle(color: AppColors.textPrimary),
+                  style: TextStyle(color: AppColors.textPrimary),
                 ),
                 trailing: settings.defaultMapSort == option.$1
-                    ? const Icon(Icons.check_rounded, color: AppColors.accent)
+                    ? Icon(Icons.check_rounded, color: AppColors.accent)
                     : null,
               ),
             const SizedBox(height: 12),
@@ -744,7 +744,7 @@ class AboutSettingsPage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        const Center(
+        Center(
           child: Text(
             'Made for people who go out for the light.',
             style: TextStyle(

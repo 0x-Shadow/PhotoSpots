@@ -291,7 +291,7 @@ class _UpdateSheetState extends State<UpdateSheet> with WidgetsBindingObserver {
     return PopScope(
       canPop: !_busy,
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           color: AppColors.surfaceElevated,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
@@ -323,11 +323,11 @@ class _UpdateSheetState extends State<UpdateSheet> with WidgetsBindingObserver {
                     Container(
                       width: 38,
                       height: 38,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         color: AppColors.accentSoft,
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.system_update_rounded,
                         color: AppColors.accent,
                         size: 21,
@@ -499,7 +499,7 @@ class _DownloadProgress extends StatelessWidget {
             value: progress,
             minHeight: 6,
             backgroundColor: AppColors.hairline,
-            valueColor: const AlwaysStoppedAnimation(AppColors.accent),
+            valueColor: AlwaysStoppedAnimation(AppColors.accent),
           ),
         ),
         const SizedBox(height: 8),

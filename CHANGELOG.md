@@ -6,6 +6,41 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.43] - 2026-12-21
+
+### Fixed
+- Light mode: round controls and chips on Categories, Plan trip, New spot,
+  Spot detail and the spot form used a white tint made for dark photos, so
+  they nearly vanished on warm paper. They now use the mode-aware glass fill
+  and read in both modes.
+
+## [1.0.42] - 2026-12-21
+
+### Changed
+- Night glass mode: the app now ships the dark reference design, with an
+  ink-blue ground, raised charcoal cards, tinted white type and one blue
+  signal. Light mode keeps the warm paper palette. Switch under
+  Settings > Dark mode; the choice is remembered.
+- Home leads with the current best photograph, “Find the light.”, search and
+  the spot right now, then today’s light, near spots, golden hour and topics.
+- Saved, All Spots and Profile are rebuilt on a shared row and the mockup’s
+  simpler layouts. Profile is an avatar, three numbers and a short menu.
+- Settings opens on Appearance and groups the rest into Account and App.
+- The bottom bar is a four-slot glass capsule with a lit selected tab. The
+  raised add disc is gone; add sits in the Home hero and above the bar on
+  Profile and non-empty Saved.
+- Decorative motion is removed: screens open instantly, lists no longer
+  stagger, press feedback has no scale, the tab indicator does not spring.
+
+### Fixed
+- 360 photos now look around on drag: surrounding page views no longer take
+  the horizontal gesture, the viewer has zoom and reset controls, and
+  detection reads the whole file for XMP, not just a window.
+- A 2:1 photo without 360 metadata offers “View as 360” in the preview.
+- The trending card’s arrow was white on white; it now uses the action pair.
+- Labels no longer use tracked capitals.
+
+
 ## [1.0.41] - 2026-12-20
 
 ### Changed
@@ -104,6 +139,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Map controls routed through the shared glass material.
 - Spot detail sticky bar frosted.
 
+[1.0.42]: https://github.com/0x-Shadow/PhotoSpots/releases/tag/v1.0.42
 [1.0.41]: https://github.com/0x-Shadow/PhotoSpots/releases/tag/v1.0.41
 [1.0.40]: https://github.com/0x-Shadow/PhotoSpots/releases/tag/v1.0.40
 [1.0.39]: https://github.com/0x-Shadow/PhotoSpots/releases/tag/v1.0.39

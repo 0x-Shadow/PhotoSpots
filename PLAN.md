@@ -1,55 +1,64 @@
-# PhotoSpot — Build Plan
+# PhotoSpot — build plan
 
-## Status: v1 complete, redesigned against the `findr.` reference
+## Current status
 
-### Visual system
-Near-black ground, raised dark cards, hairline borders, pure white display type,
-white pill actions, amber ratings, dark CARTO map tiles. Reference-matched
-layouts for splash, home, map, spot detail, categories, saved, profile, and
-plan-your-trip. Motion is restrained: fade/slide routes and capped staggered
-list reveals, with reduced-motion support.
+v1.0.41 shipped the warm-paper redesign. The current work (1.0.42) rebuilds
+the surface against the supplied mockup: a night-glass mode that matches the
+mockup, a light mode that keeps the paper system, a simpler profile, a list
+based Saved page, a settings hub with Appearance first, and a 360 viewer that
+takes over horizontal drags.
 
-### Functional surface
-- Splash on first launch, then the tab shell (bottom tabs on phones, rail on
-  wide screens).
-- Home: trending spot, four category tiles, top picks nearby (real distance
-  ordering), live search screen.
-- Map: category icon pins culled to the viewport, filter chips, sorting
-  (nearest/rated/saved), location button, floating spot card, save toggle.
-- Spot detail: gallery, facts, description, photo strip, tags, share (clipboard
-  link), directions (platform maps), save.
-- Saved: sorting, swipe-to-remove, local persistence across restarts.
-- Publish: three steps (photo → location → details), photo required, EXIF GPS
-  places the pin when present, gallery picker plus a draggable map, review,
-  downscaled upload to Supabase Storage when configured; bytes are kept locally
-  in demo mode.
-- Profile: real stats, preferences (updates/units/map pins), app settings and
-  manual update check, plan-your-trip itinerary.
-- Updates: public GitHub release check on launch with 24h snooze; tag-driven
-  release workflow.
+See `TODO.md` for the live checklist and `AGENTS.md` for the working rules.
 
-### Data
-`SpotRepository` with `MockSpotRepository` (12 Lisbon seed spots) and
-`SupabaseSpotRepository` (email auth, Postgres, Storage). Server-owned
-save/view counters via triggers. Saved IDs persist locally and sync to Supabase
-when a session exists.
+## Visual system
 
-### Store readiness
-- Play listing assets in `store/` (icon, feature graphic, copy, data safety).
-- Public privacy, terms and account-deletion pages on the project site.
-- Account deletion in the app and on the web; data export in Settings.
-- Store builds use `--dart-define=UPDATE_CHECK=false`; sideload builds keep the
-  GitHub updater and verify each APK's SHA-256 before installing it.
+- One token set, two palettes: light (paper, white glass, terracotta) and dark
+  (ink ground, charcoal glass, blue). Tokens live in `lib/theme/app_theme.dart`.
+- Type is Inter. Titles use weight and size, never tracked capitals.
+- Cards are a single raised surface with a hairline rim. Dark mode removes
+  drop shadows and lifts cards by lightness instead.
+- The glass material (`lib/widgets/glass.dart`) is the only frosted surface.
+  It is used for the bottom bar, search fields and controls over photos.
 
-### Verification
-- `flutter analyze` — clean
-- `flutter test` — 136 tests passing (ranking, persistence, submit bytes,
-  EXIF GPS, version comparison, responsive flows)
-- `flutter build web --release` — succeeds
-- CI runs analyze, tests, and a web build on every PR and push to `main`; the
-  release workflow runs the same checks before it will publish an APK.
+## Layout targets (mockup)
 
-### Known constraint
-The in-app update check needs a public release channel. The GitHub repo must be
-public, or `RELEASES_API_URL` / `RELEASES_PAGE_URL` must point at a public
-mirror. See README.
+| Screen | Shape |
+| --- | --- |
+| Home | Photo hero, "Find the light.", search pill, current best spot, then Today's light, Near you, Golden hour, Topics |
+| Map | Full-bleed tiles, search pill and filter row on top, round controls right, spot card above the bar |
+| Spot detail | Photo gallery with back/save circles, title and facts below, action bar |
+| Saved | Big title, sort chips, one row per spot, empty state with + and Explore map |
+| Profile | Gear, avatar, name, Edit profile, three stats, short menu, log out |
+| All Spots | Title, sort chips, rows |
+| Settings | Appearance switches first, then Account and App groups, log out |
+
+## Functional surface
+
+- Splash on first launch, then the shell (bar on phones, rail on wide screens).
+- Home: light card, near list, golden-hour rail, topics.
+- Map: pins, clusters, filters, sorting, location, floating card, save.
+- Spot detail: gallery (360 aware), facts, light dial, comments, share,
+  directions, save, author, report, edit.
+- Saved: sort, remove, local persistence.
+- Publish: three steps, EXIF location, 360 detection, review, compressed upload.
+- Profile and settings: account, feed, map, data, updates, legal, appearance.
+- Updates: GitHub release check with snooze; tag-driven release workflow.
+
+## Data
+
+`SpotRepository` with `MockSpotRepository` (demo spots) and
+`SupabaseSpotRepository` (email auth, Postgres, Storage). Saved IDs persist
+locally and sync when a session exists.
+
+## Verification
+
+- `flutter analyze` clean.
+- `flutter test` covers ranking, persistence, token contrast, navigation
+  geometry, 360 detection, submit bytes and responsive flows.
+- Visual review is done by rendering the main screens in both modes
+  (`build/shots/*.png` during review only; not committed).
+
+## Known constraint
+
+The update check needs a public release channel. Store builds disable it with
+`--dart-define=UPDATE_CHECK=false`.

@@ -543,11 +543,11 @@ class _SubmitScreenState extends State<SubmitScreen> {
             height: 36,
             margin: const EdgeInsets.only(left: 16),
             decoration: BoxDecoration(
-              color: const Color(0x14FFFFFF),
+              color: AppColors.glassFillStrong,
               shape: BoxShape.circle,
               border: Border.all(color: AppColors.hairline, width: 0.8),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.close_rounded,
               color: AppColors.textPrimary,
               size: 19,
@@ -623,7 +623,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
                             const LegalScreen(doc: LegalDoc.guidelines),
                           ),
                         ),
-                        child: const Text(
+                        child: Text(
                           'By publishing you agree to our Community Guidelines',
                           style: TextStyle(
                             color: AppColors.textFaint,
@@ -658,7 +658,7 @@ class _DemoNotice extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: AppSpace.md),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.info_outline_rounded,
             color: AppColors.textFaint,
             size: 15,
@@ -684,12 +684,11 @@ class _SectionLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      text.toUpperCase(),
-      style: const TextStyle(
-        color: AppColors.textFaint,
-        fontSize: 11.5,
-        fontWeight: FontWeight.w700,
-        letterSpacing: 1.1,
+      text,
+      style: TextStyle(
+        color: AppColors.textSecondary,
+        fontSize: 13,
+        fontWeight: FontWeight.w500,
       ),
     );
   }
@@ -763,7 +762,7 @@ class _PhotoSection extends StatelessWidget {
                           width: 0.8,
                         ),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.add_photo_alternate_outlined,
                         color: AppColors.accent,
                         size: 23,
@@ -772,7 +771,7 @@ class _PhotoSection extends StatelessWidget {
                   const SizedBox(height: AppSpace.md),
                   Text(
                     picking ? 'Reading your photos…' : 'Add photos',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
@@ -833,7 +832,7 @@ class _PhotoSection extends StatelessWidget {
                     cover,
                     fit: BoxFit.cover,
                     cacheWidth: 1080,
-                    errorBuilder: (_, _, _) => const ColoredBox(
+                    errorBuilder: (_, _, _) => ColoredBox(
                       color: AppColors.surfaceElevated,
                       child: Center(
                         child: Icon(
@@ -904,7 +903,7 @@ class _PhotoSection extends StatelessWidget {
                         width: 0.8,
                       ),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.add_rounded,
                       color: AppColors.textSecondary,
                       size: 22,
@@ -935,7 +934,7 @@ class _PhotoSection extends StatelessWidget {
                           photos[i],
                           fit: BoxFit.cover,
                           cacheWidth: 200,
-                          errorBuilder: (_, _, _) => const ColoredBox(
+                          errorBuilder: (_, _, _) => ColoredBox(
                             color: AppColors.surfaceElevated,
                           ),
                         ),
@@ -983,7 +982,7 @@ class _PhotoHeading extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Show the spot at its best',
           style: TextStyle(
             color: AppColors.textPrimary,
@@ -1024,7 +1023,7 @@ class _CapsuleButton extends StatelessWidget {
       child: Container(
         height: 44,
         decoration: BoxDecoration(
-          color: const Color(0x14FFFFFF),
+          color: AppColors.glassFillStrong,
           borderRadius: BorderRadius.circular(AppRadius.pill),
           border: Border.all(color: AppColors.glassBorder, width: 0.8),
         ),
@@ -1035,7 +1034,7 @@ class _CapsuleButton extends StatelessWidget {
             const SizedBox(width: 7),
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 13.5,
                 fontWeight: FontWeight.w600,
@@ -1211,7 +1210,7 @@ class _LocationSection extends StatelessWidget {
                       : address,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 14,
                     height: 1.3,
@@ -1226,7 +1225,7 @@ class _LocationSection extends StatelessWidget {
           controller: searchController,
           onChanged: onSearch,
           textInputAction: TextInputAction.search,
-          style: const TextStyle(color: AppColors.textPrimary, fontSize: 14.5),
+          style: TextStyle(color: AppColors.textPrimary, fontSize: 14.5),
           decoration: InputDecoration(
             hintText: 'Search a place',
             prefixIcon: const Icon(Icons.search_rounded, size: 19),
@@ -1247,7 +1246,7 @@ class _LocationSection extends StatelessWidget {
                             searchController.clear();
                             onSearch('');
                           },
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.close_rounded,
                             color: AppColors.textFaint,
                             size: 18,
@@ -1269,7 +1268,7 @@ class _LocationSection extends StatelessWidget {
               padding: EdgeInsets.zero,
               itemCount: suggestions.length,
               separatorBuilder: (_, _) =>
-                  const Divider(height: 1, color: AppColors.hairline),
+                  Divider(height: 1, color: AppColors.hairline),
               itemBuilder: (_, i) {
                 final suggestion = suggestions[i];
                 return PressButton(
@@ -1282,7 +1281,7 @@ class _LocationSection extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.place_outlined,
                           color: AppColors.textSecondary,
                           size: 17,
@@ -1295,7 +1294,7 @@ class _LocationSection extends StatelessWidget {
                                 : suggestion.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 13.5,
                             ),
@@ -1391,7 +1390,7 @@ class _LocationSection extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.my_location_rounded,
                             color: AppColors.textPrimary,
                             size: 15,
@@ -1434,7 +1433,7 @@ class _PublishBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(top: BorderSide(color: AppColors.hairline, width: 0.8)),
       ),
       child: Padding(
@@ -1454,7 +1453,7 @@ class _PublishBar extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
             child: submitting
-                ? const SizedBox(
+                ? SizedBox(
                     width: 20,
                     height: 20,
                     child: CircularProgressIndicator(
@@ -1514,7 +1513,7 @@ class _SignInGate extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 22),
-                const Text(
+                Text(
                   'Sign in to share spots',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -1525,7 +1524,7 @@ class _SignInGate extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
-                const Text(
+                Text(
                   'Publishing is restricted to signed-in accounts so '
                   'contributors get credit and the map stays spam-free.',
                   textAlign: TextAlign.center,
@@ -1548,7 +1547,7 @@ class _SignInGate extends StatelessWidget {
                       color: AppColors.action,
                       borderRadius: BorderRadius.circular(999),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Sign in or create account',
                       style: TextStyle(
                         color: AppColors.onAction,

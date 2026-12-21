@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 /// Container formats the app accepts for upload.
@@ -66,16 +65,24 @@ class PhotoFormat {
     // 1. XMP GPano signal — most reliable for DJI/Insta360/GoPro 360 cameras.
     if (_xmpSignals360(bytes)) return true;
 
-    // 2. Aspect-ratio signal — an equirectangular capture is 2:1. Drone pans
-    // are 4:2 or larger, so require real resolution: a 2:1 crop of an ordinary
-    // photo is common, a 3000 px wide 2:1 file from a camera is not.
+    // 2. Aspect-ratio signal. A full equirectangular capture is 2:1, and a
+    // real capture is wide: a 2:1 crop of an ordinary photo must not pass.
     final dims = _dimensions(bytes);
-    if (dims != null && dims.height > 0) {
-      final ratio = dims.width / dims.height;
-      if (ratio >= 1.9 && ratio <= 2.1 && dims.width >= 3000) return true;
-    }
+    if (dims == null || dims.height <= 0) return false;
+    final ratio = dims.width / dims.height;
+    return ratio >= 1.9 && ratio <= 2.1 && dims.width >= 3000;
+  }
 
-    return false;
+  /// The 2:1 shape of a spherical photo, with no metadata involved.
+  ///
+  /// Used by the picker preview to offer a "view as 360" switch when a camera
+  /// saved the sphere without XMP tags (some DJI exports and every screenshot
+  /// of a panorama lose them).
+  static bool looksEquirectangular(Uint8List bytes) {
+    final dims = _dimensions(bytes);
+    if (dims == null || dims.height <= 0) return false;
+    final ratio = dims.width / dims.height;
+    return ratio >= 1.9 && ratio <= 2.1 && dims.width >= 2000;
   }
 
   /// Image size for JPEG and PNG, without decoding pixels.
@@ -112,25 +119,32 @@ class PhotoFormat {
   /// all of them means one vendor's firmware cannot hide a spherical photo.
   static bool _xmpSignals360(Uint8List bytes) {
     // XMP normally lives in the first APP1 segment, but consumer cameras put
-    // it in a trailing packet too. Scan both ends, capped so a huge file stays
-    // cheap to inspect.
-    final window = math.min(bytes.length, 4 << 20);
+    // it in a trailing packet too, and some phone exports place it after a
+    // large embedded preview. Scan the whole file when it is small enough;
+    // otherwise scan both ends, which covers every camera we have seen.
+    const wholeFileCap = 24 << 20;
+    if (bytes.length <= wholeFileCap) {
+      return _textSignals360(
+        String.fromCharCodes(bytes).toLowerCase(),
+      );
+    }
+    const window = 8 << 20;
     final head = String.fromCharCodes(bytes.sublist(0, window)).toLowerCase();
     if (_textSignals360(head)) return true;
-    if (bytes.length > window) {
-      final tail = String.fromCharCodes(
-        bytes.sublist(bytes.length - window),
-      ).toLowerCase();
-      if (_textSignals360(tail)) return true;
-    }
-    return false;
+    final tail = String.fromCharCodes(
+      bytes.sublist(bytes.length - window),
+    ).toLowerCase();
+    return _textSignals360(tail);
   }
 
   static bool _textSignals360(String text) {
+    // Every vendor spells the projection differently; the word itself is the
+    // signal, the namespace is not.
+    if (text.contains('equirectangular')) return true;
+    if (text.contains('usepanoramaviewer="true"')) return true;
+    if (text.contains('projectiontype="spherical"')) return true;
     if (!text.contains('gpano')) return false;
-    return text.contains('equirectangular') ||
-        text.contains('projectiontype="spherical"') ||
-        text.contains('usepanoramaviewer="true"');
+    return text.contains('spherical');
   }
 
   /// Reads JPEG dimensions from the SOF0/SOF2 frame header without decoding

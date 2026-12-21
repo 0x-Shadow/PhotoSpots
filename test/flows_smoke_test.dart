@@ -68,7 +68,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
 
-    // Submit flow opens on the photo step.
+    // Submit flow opens on the photo step. Back at the top of Home, where the
+    // hero's add control sits.
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 2000));
+    await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel('Add a spot'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));

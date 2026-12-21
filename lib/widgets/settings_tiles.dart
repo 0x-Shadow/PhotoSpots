@@ -29,13 +29,12 @@ class SettingsSection extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 16, bottom: 8),
               child: Text(
-                title!.toUpperCase(),
-                style: const TextStyle(
+                title!,
+                style: TextStyle(
                   fontFamily: 'Inter',
-                  color: AppColors.textFaint,
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.1,
+                  color: AppColors.textSecondary,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
             ),
@@ -53,7 +52,7 @@ class SettingsSection extends StatelessWidget {
                 children: [
                   for (var i = 0; i < children.length; i++) ...[
                     if (i > 0)
-                      const Divider(
+                      Divider(
                         height: 1,
                         thickness: 1,
                         indent: 58,
@@ -71,7 +70,7 @@ class SettingsSection extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Text(
                 footnote!,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 12,
                   height: 1.4,
@@ -154,7 +153,7 @@ class SettingsRow extends StatelessWidget {
                         subtitle!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textSecondary,
                           fontSize: 12.5,
                         ),
@@ -168,7 +167,7 @@ class SettingsRow extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 8),
                   child: Text(
                     trailingText!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -176,7 +175,7 @@ class SettingsRow extends StatelessWidget {
                   ),
                 ),
               const SizedBox(width: 4),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
                 color: AppColors.textFaint,
                 size: 19,
@@ -214,7 +213,7 @@ class SettingsSwitchRow extends StatelessWidget {
       inactiveTrackColor: const Color(0xFFD6D1C8),
       title: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           color: AppColors.textPrimary,
           fontSize: 15,
           fontWeight: FontWeight.w600,
@@ -225,7 +224,7 @@ class SettingsSwitchRow extends StatelessWidget {
           ? null
           : Text(
               subtitle!,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12.5,
                 height: 1.3,
@@ -257,7 +256,7 @@ class SettingsInfoRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 14,
             ),
@@ -269,7 +268,7 @@ class SettingsInfoRow extends StatelessWidget {
               textAlign: TextAlign.right,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
@@ -336,7 +335,7 @@ class SettingsChoiceRow extends StatelessWidget {
                     if (subtitle != null)
                       Text(
                         subtitle!,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textFaint,
                           fontSize: 12,
                         ),

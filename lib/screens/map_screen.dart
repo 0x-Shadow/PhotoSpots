@@ -480,7 +480,7 @@ class _MapScreenState extends State<MapScreen> {
               ),
             ),
             trailing: active
-                ? const Icon(Icons.check_rounded, color: AppColors.accent)
+                ? Icon(Icons.check_rounded, color: AppColors.accent)
                 : null,
           );
         }
@@ -489,7 +489,7 @@ class _MapScreenState extends State<MapScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.fromLTRB(20, 0, 20, 6),
                 child: Align(
                   alignment: Alignment.centerLeft,
@@ -673,14 +673,14 @@ class _MapScreenState extends State<MapScreen> {
                       child: TextField(
                         controller: _searchController,
                         onChanged: (value) => setState(() => _query = value),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 14.5,
                         ),
                         textInputAction: TextInputAction.search,
                         decoration: InputDecoration(
                           hintText: 'Search spots or cities',
-                          hintStyle: const TextStyle(
+                          hintStyle: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 14,
                           ),
@@ -692,7 +692,7 @@ class _MapScreenState extends State<MapScreen> {
                           contentPadding: const EdgeInsets.symmetric(
                             vertical: 14,
                           ),
-                          prefixIcon: const Icon(
+                          prefixIcon: Icon(
                             Icons.search_rounded,
                             color: AppColors.textSecondary,
                             size: 20,
@@ -707,7 +707,7 @@ class _MapScreenState extends State<MapScreen> {
                                     FocusManager.instance.primaryFocus
                                         ?.unfocus();
                                   },
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.close_rounded,
                                     color: AppColors.textSecondary,
                                     size: 18,
@@ -804,8 +804,7 @@ class _MapScreenState extends State<MapScreen> {
                           _setSelected(null);
                         }
                       }),
-                      child: AnimatedContainer(
-                        duration: AppMotion.instant,
+                      child: Container(
                         alignment: Alignment.center,
                         padding: const EdgeInsets.symmetric(horizontal: 15),
                         decoration: BoxDecoration(
@@ -856,9 +855,7 @@ class _MapScreenState extends State<MapScreen> {
 
         // One control column on the right. It sits clear of the Add button
         // when nothing is selected, and above the spot card when one is.
-        AnimatedPositioned(
-          duration: AppMotion.quick,
-          curve: AppMotion.easeOut,
+        Positioned(
           right: 16,
           bottom: selected != null ? _MapMetrics.controlsAboveCard : 80,
           child: Column(
@@ -911,7 +908,7 @@ class _MapScreenState extends State<MapScreen> {
                   borderRadius: BorderRadius.circular(999),
                   border: Border.all(color: AppColors.hairline),
                 ),
-                child: const Text(
+                child: Text(
                   'No spots match this filter',
                   style: TextStyle(
                     color: AppColors.textSecondary,
@@ -945,21 +942,9 @@ class _MapScreenState extends State<MapScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: AnimatedSwitcher(
-                  duration: AppMotion.quick,
-                  switchInCurve: AppMotion.easeOut,
-                  switchOutCurve: Curves.easeInCubic,
-                  transitionBuilder: (child, animation) {
-                    return FadeTransition(
-                      opacity: animation,
-                      child: SlideTransition(
-                        position: Tween<Offset>(
-                          begin: const Offset(0, 0.12),
-                          end: Offset.zero,
-                        ).animate(animation),
-                        child: child,
-                      ),
-                    );
-                  },
+                  duration: Duration.zero,
+                  switchInCurve: Curves.linear,
+                  switchOutCurve: Curves.linear,
                   child: selected == null
                       ? const SizedBox.shrink(key: ValueKey('no-selection'))
                       : _PlaceCard(
@@ -1115,7 +1100,7 @@ class _FallbackNotice extends StatelessWidget {
               child: InkWell(
                 onTap: onDismiss,
                 customBorder: const CircleBorder(),
-                child: const Padding(
+                child: Padding(
                   padding: EdgeInsets.all(14),
                   child: Icon(
                     Icons.close_rounded,
@@ -1260,7 +1245,7 @@ class _PlaceCard extends StatelessWidget {
                     spot.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textPrimary,
                       fontSize: 16,
                       height: 1.15,
@@ -1271,7 +1256,7 @@ class _PlaceCard extends StatelessWidget {
                   const SizedBox(height: 5),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.place_rounded,
                         color: AppColors.textSecondary,
                         size: 13,
@@ -1286,7 +1271,7 @@ class _PlaceCard extends StatelessWidget {
                           ].join(' · '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12,
                           ),
@@ -1301,7 +1286,7 @@ class _PlaceCard extends StatelessWidget {
                   const SizedBox(height: 9),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.star_rounded,
                         color: AppColors.star,
                         size: 13,
@@ -1309,7 +1294,7 @@ class _PlaceCard extends StatelessWidget {
                       const SizedBox(width: 3),
                       Text(
                         spot.rating.toStringAsFixed(1),
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
@@ -1347,7 +1332,7 @@ class _PlaceCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 3),
-                      const Icon(
+                      Icon(
                         Icons.arrow_forward_rounded,
                         color: AppColors.textSecondary,
                         size: 14,
@@ -1402,7 +1387,7 @@ class _PlaceCard extends StatelessWidget {
                         color: const Color(0x14FFFFFF),
                         border: Border.all(color: AppColors.glassBorder),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.near_me_rounded,
                         color: AppColors.textPrimary,
                         size: 20,
@@ -1439,7 +1424,7 @@ class _StatChip extends StatelessWidget {
         const SizedBox(width: 3),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 12,
             fontWeight: FontWeight.w600,
@@ -1463,7 +1448,7 @@ class _LiveBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
         border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           SizedBox(

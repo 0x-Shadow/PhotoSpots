@@ -200,7 +200,7 @@ class _SpotDetailsFormState extends State<SpotDetailsForm> {
             draft.city = value;
           }),
           style: theme.bodyLarge?.copyWith(color: AppColors.textPrimary),
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             hintText: 'Nearest city',
             prefixIcon: Icon(
               Icons.location_city_rounded,
@@ -305,7 +305,7 @@ class _SpotDetailsFormState extends State<SpotDetailsForm> {
                 borderRadius: BorderRadius.circular(14),
               ),
               child: widget.submitting
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
@@ -363,11 +363,11 @@ class _LocationSummary extends StatelessWidget {
           Container(
             width: 36,
             height: 36,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.accentSoft,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.place_rounded,
               color: AppColors.accent,
               size: 19,
@@ -382,7 +382,7 @@ class _LocationSummary extends StatelessWidget {
                   city.trim().isEmpty ? 'Location pinned' : city,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
@@ -447,7 +447,7 @@ class _TagChip extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 44),
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? AppColors.action : const Color(0x14FFFFFF),
+          color: selected ? AppColors.action : AppColors.glassFillStrong,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
             color: selected ? AppColors.action : AppColors.hairline,

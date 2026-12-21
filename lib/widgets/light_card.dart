@@ -124,7 +124,7 @@ class _TodayLightCardState extends State<TodayLightCard> {
                     const SizedBox(width: 5),
                     Text(
                       now.phaseLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
@@ -137,7 +137,7 @@ class _TodayLightCardState extends State<TodayLightCard> {
               if (weather != null)
                 Text(
                   '${weather.skyLabel} · ${weather.temperatureC.round()}°C',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
@@ -163,7 +163,7 @@ class _TodayLightCardState extends State<TodayLightCard> {
                       now.nextChange == null
                           ? now.nextLabel
                           : '${now.nextLabel} in ${now.untilLabel}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 20,
                         height: 1.15,
@@ -174,7 +174,7 @@ class _TodayLightCardState extends State<TodayLightCard> {
                     const SizedBox(height: 4),
                     Text(
                       weather?.lightHint ?? now.advice,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 12.5,
                         height: 1.4,
@@ -192,7 +192,7 @@ class _TodayLightCardState extends State<TodayLightCard> {
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(height: 1, color: AppColors.hairline),
+          Divider(height: 1, color: AppColors.hairline),
           const SizedBox(height: 10),
           Row(
             children: [
@@ -220,7 +220,7 @@ class _TodayLightCardState extends State<TodayLightCard> {
                 child: ColoredBox(color: AppColors.hairline),
               ),
               const SizedBox(width: 10),
-              const Icon(
+              Icon(
                 Icons.straighten_rounded,
                 size: 13,
                 color: AppColors.textFaint,
@@ -228,7 +228,7 @@ class _TodayLightCardState extends State<TodayLightCard> {
               const SizedBox(width: 4),
               Text(
                 metric ? 'km' : 'mi',
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.textFaint,
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,
@@ -257,7 +257,7 @@ class _TimeCell extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textFaint,
               fontSize: 11,
               fontWeight: FontWeight.w600,

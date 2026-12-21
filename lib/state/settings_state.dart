@@ -18,6 +18,7 @@ class SettingsState extends ChangeNotifier {
   static const mapStyleKey = 'map_style';
   static const cartoApiKeyKey = 'carto_api_key';
   static const acceptedGuidelinesKey = 'accepted_guidelines';
+  static const themeModeKey = 'theme_mode';
 
   bool _checkUpdates = true;
   bool _metricUnits = true;
@@ -28,6 +29,10 @@ class SettingsState extends ChangeNotifier {
   String _mapStyle = 'dark';
   String _cartoApiKey = '';
   bool _acceptedGuidelines = false;
+
+  /// 'dark' or 'light'. Dark ships first because it is the reference design;
+  /// the light mode is one switch away under Settings > Appearance.
+  String _themeMode = 'dark';
   bool _loaded = false;
 
   bool get checkUpdates => _checkUpdates;
@@ -40,6 +45,9 @@ class SettingsState extends ChangeNotifier {
   String get cartoApiKey => _cartoApiKey;
   bool get acceptedGuidelines => _acceptedGuidelines;
   bool get loaded => _loaded;
+
+  String get themeMode => _themeMode;
+  bool get isDarkMode => _themeMode != 'light';
 
   /// The basemap the map screens should render right now.
   MapStyle get activeMapStyle =>
@@ -57,6 +65,7 @@ class SettingsState extends ChangeNotifier {
       _mapStyle = prefs.getString(mapStyleKey) ?? 'dark';
       _cartoApiKey = prefs.getString(cartoApiKeyKey) ?? '';
       _acceptedGuidelines = prefs.getBool(acceptedGuidelinesKey) ?? false;
+      _themeMode = prefs.getString(themeModeKey) ?? 'dark';
     } catch (_) {
       // Keep defaults when storage is unavailable.
     }
@@ -99,6 +108,14 @@ class SettingsState extends ChangeNotifier {
     notifyListeners();
     await _writeString(defaultMapSortKey, value);
   }
+
+  Future<void> setThemeMode(String value) async {
+    _themeMode = value == 'light' ? 'light' : 'dark';
+    notifyListeners();
+    await _writeString(themeModeKey, _themeMode);
+  }
+
+  Future<void> setDarkMode(bool value) => setThemeMode(value ? 'dark' : 'light');
 
   Future<void> setAcceptedGuidelines(bool value) async {
     _acceptedGuidelines = value;

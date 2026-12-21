@@ -55,16 +55,16 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: const Color(0x14FFFFFF),
+                        color: AppColors.glassFillStrong,
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.hairline),
                       ),
-                      child: const Icon(Icons.arrow_back_rounded,
+                      child: Icon(Icons.arrow_back_rounded,
                           color: AppColors.textPrimary, size: 20),
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -114,7 +114,7 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
                             shape: BoxShape.circle,
                             border: Border.all(color: AppColors.hairline),
                           ),
-                          child: const Icon(Icons.ios_share_rounded,
+                          child: Icon(Icons.ios_share_rounded,
                               color: AppColors.textPrimary, size: 20),
                         ),
                       ),
@@ -131,7 +131,7 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.hairline),
                       ),
-                      child: const Icon(Icons.add_rounded,
+                      child: Icon(Icons.add_rounded,
                           color: AppColors.textPrimary, size: 23),
                     ),
                   ),
@@ -216,7 +216,7 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
                                     color: Colors.white,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                       Icons.arrow_forward_rounded,
                                       color: AppColors.onAction,
                                       size: 20),
@@ -230,7 +230,7 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
                   ),
                 ),
               const SizedBox(height: 22),
-              const Text(
+              Text(
                 'Quick Filters',
                 style: TextStyle(
                   color: AppColors.textPrimary,
@@ -297,7 +297,7 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
                 ),
               ),
               const SizedBox(height: 22),
-              const Text(
+              Text(
                 'Your itinerary',
                 style: TextStyle(
                   color: AppColors.textPrimary,

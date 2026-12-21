@@ -33,9 +33,11 @@ void main() {
     await pumpDetail(tester);
 
     expect(find.byType(FlutterMap), findsOneWidget);
-    expect(find.text('Saves'), findsOneWidget);
-    expect(find.text('Category'), findsOneWidget);
-    expect(find.text('Best time'), findsOneWidget);
+    expect(find.text('View on map'), findsOneWidget);
+    expect(
+      find.textContaining('Highest viewpoint in Alfama'),
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel('Share this spot'), findsWidgets);
 
     final bar = find.byKey(const ValueKey('sticky_bar'));

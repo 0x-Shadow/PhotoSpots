@@ -40,6 +40,12 @@ class SpotPin extends StatelessWidget {
         : MapPinMetrics.height;
     final head = width * 0.44;
     final center = Offset(width / 2, head + 0.5);
+    // The reference pins are light card pins with dark glyphs; the selected
+    // one fills with the signal colour. Photos replace the glyph when zoomed
+    // in, which is the app's own addition.
+    final bodyColor = selected ? AppColors.accent : const Color(0xFFF3F6FB);
+    final rimColor = selected ? const Color(0xFFFFFFFF) : const Color(0xFFC9D3E3);
+    final glyphColor = selected ? Colors.white : style.color;
 
     final glyph = showPhoto
         ? ClipOval(
@@ -51,7 +57,7 @@ class SpotPin extends StatelessWidget {
               cacheWidth: 128,
             ),
           )
-        : Icon(style.icon, color: Colors.white, size: head * 0.88);
+        : Icon(style.icon, color: glyphColor, size: head * 0.88);
 
     return RepaintBoundary(
       child: SizedBox(
@@ -62,7 +68,11 @@ class SpotPin extends StatelessWidget {
           children: [
             Positioned.fill(
               child: CustomPaint(
-                painter: _PinPainter(color: style.color, selected: selected),
+                painter: _PinPainter(
+                  color: bodyColor,
+                  rim: rimColor,
+                  selected: selected,
+                ),
               ),
             ),
             Positioned(
@@ -113,7 +123,7 @@ class SpotClusterPin extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: const LinearGradient(
+          gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [AppColors.accent, Color(0xFF5B6BFF)],
@@ -141,9 +151,10 @@ class SpotClusterPin extends StatelessWidget {
 }
 
 class _PinPainter extends CustomPainter {
-  _PinPainter({required this.color, required this.selected});
+  _PinPainter({required this.color, required this.rim, required this.selected});
 
   final Color color;
+  final Color rim;
   final bool selected;
 
   @override
@@ -198,8 +209,8 @@ class _PinPainter extends CustomPainter {
       path,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = selected ? 3 : 2.5
-        ..color = Colors.white,
+        ..strokeWidth = selected ? 3 : 2
+        ..color = rim,
     );
 
     // A quiet specular arc across the head so the pin reads as a rounded solid.
@@ -221,7 +232,9 @@ class _PinPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PinPainter oldDelegate) =>
-      oldDelegate.color != color || oldDelegate.selected != selected;
+      oldDelegate.color != color ||
+      oldDelegate.rim != rim ||
+      oldDelegate.selected != selected;
 }
 
 /// A live location dot with one slow expanding halo. Motion is skipped when the
@@ -334,7 +347,11 @@ class SpotPinPreview extends StatelessWidget {
         children: [
           Positioned.fill(
             child: CustomPaint(
-              painter: _PinPainter(color: AppColors.accent, selected: false),
+              painter: _PinPainter(
+                color: AppColors.accent,
+                rim: Colors.white,
+                selected: false,
+              ),
             ),
           ),
           Positioned(

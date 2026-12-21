@@ -72,7 +72,7 @@ class TrendingCard extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.star_rounded,
                               color: AppColors.star,
                               size: 14,
@@ -100,7 +100,7 @@ class TrendingCard extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.trending_up_rounded,
                               color: AppColors.trending,
                               size: 14,
@@ -136,7 +136,7 @@ class TrendingCard extends StatelessWidget {
                               children: [
                                 Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.place_rounded,
                                       color: AppColors.textPrimary,
                                       size: 16,
@@ -147,7 +147,7 @@ class TrendingCard extends StatelessWidget {
                                         spot.title,
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           color: AppColors.textPrimary,
                                           fontSize: 17,
                                           height: 1.2,
@@ -163,7 +163,7 @@ class TrendingCard extends StatelessWidget {
                                   spot.city,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 12.5,
                                   ),
@@ -175,11 +175,11 @@ class TrendingCard extends StatelessWidget {
                           Container(
                             width: 42,
                             height: 42,
-                            decoration: const BoxDecoration(
-                              color: Colors.white,
+                            decoration: BoxDecoration(
+                              color: AppColors.action,
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.arrow_forward_rounded,
                               color: AppColors.onAction,
                               size: 20,
@@ -267,7 +267,7 @@ class _MetaChip extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
@@ -365,7 +365,7 @@ class TopPickCard extends StatelessWidget {
                       spot.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
@@ -380,14 +380,14 @@ class TopPickCard extends StatelessWidget {
                             spot.city,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 12,
                             ),
                           ),
                         ),
                         const SizedBox(width: 6),
-                        const Icon(
+                        Icon(
                           Icons.star_rounded,
                           color: AppColors.star,
                           size: 12,
@@ -395,7 +395,7 @@ class TopPickCard extends StatelessWidget {
                         const SizedBox(width: 2),
                         Text(
                           spot.rating.toStringAsFixed(1),
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12,
                             fontWeight: FontWeight.w700,

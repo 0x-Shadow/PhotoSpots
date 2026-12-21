@@ -23,7 +23,7 @@ class LoadingView extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13.5,
             ),
@@ -60,11 +60,11 @@ class ErrorView extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.hairline),
               ),
-              child: const Icon(Icons.cloud_off_rounded,
+              child: Icon(Icons.cloud_off_rounded,
                   color: AppColors.textSecondary, size: 34),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               "Couldn't load spots",
               style: TextStyle(
                 color: AppColors.textPrimary,
@@ -76,7 +76,7 @@ class ErrorView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 13.5,
                 height: 1.45,
@@ -94,7 +94,7 @@ class ErrorView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 alignment: Alignment.center,
-                child: const Text(
+                child: Text(
                   'Try again',
                   style: TextStyle(
                     color: AppColors.onAction,
@@ -146,7 +146,7 @@ class EmptyState extends StatelessWidget {
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 18,
             fontWeight: FontWeight.w800,
@@ -157,7 +157,7 @@ class EmptyState extends StatelessWidget {
         Text(
           message,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.textSecondary,
             fontSize: 13.5,
             height: 1.5,
@@ -178,7 +178,7 @@ class EmptyState extends StatelessWidget {
               alignment: Alignment.center,
               child: Text(
                 actionLabel!,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.onAction,
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,

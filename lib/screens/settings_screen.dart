@@ -3,15 +3,18 @@ import 'package:provider/provider.dart';
 
 import '../app_info.dart';
 import '../map/tile_sources.dart';
+import '../state/app_state.dart';
 import '../state/auth_state.dart';
 import '../state/settings_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
-import '../widgets/settings_tiles.dart';
+import '../widgets/location_prompt.dart';
+import '../widgets/ui_kit.dart';
 import 'settings_pages.dart';
 
-/// Settings is a hub, not a dump: a short list of pages, each with one job.
+/// Settings: a hub of short rows. Appearance is the first thing on the page
+/// because the mode switch is the setting people reach for most.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -19,83 +22,138 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthState>();
     final settings = context.watch<SettingsState>();
+    final app = context.watch<AppState>();
     final basemap = TileSources.byId(
       settings.mapStyle,
       cartoApiKey: settings.cartoApiKey,
     );
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          tooltip: 'Back',
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-      ),
       body: SafeArea(
         child: ResponsiveBody(
           maxWidth: 680,
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 40),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.xl,
+              AppSpace.lg,
+              AppSpace.xl,
+              AppLayout.pageBottomPad,
+            ),
             children: [
-              _AccountCard(
-                signedIn: auth.isSignedIn,
-                name: auth.isSignedIn ? auth.displayName : 'Browsing as guest',
-                subtitle: auth.isSignedIn
-                    ? auth.email
-                    : 'Sign in to publish and sync your saves',
+              ScreenTitle(
+                title: 'Settings',
+                onBack: () => Navigator.of(context).maybePop(),
               ),
-              const SizedBox(height: 22),
-              SettingsSection(
-                title: 'You',
+              const SizedBox(height: 20),
+              MenuCard(
                 children: [
-                  SettingsRow(
-                    icon: Icons.person_outline_rounded,
-                    label: 'Account',
-                    subtitle: auth.isSignedIn
-                        ? 'Profile, password, deletion'
-                        : 'Sign in or create an account',
-                    onTap: () => _open(context, const AccountSettingsPage()),
+                  MenuRow(
+                    icon: settings.isDarkMode
+                        ? Icons.dark_mode_outlined
+                        : Icons.light_mode_outlined,
+                    label: 'Dark mode',
+                    subtitle: settings.isDarkMode
+                        ? 'Night glass'
+                        : 'Warm paper',
+                    showChevron: false,
+                    onTap: () => settings.setDarkMode(!settings.isDarkMode),
+                    trailing: Switch.adaptive(
+                      value: settings.isDarkMode,
+                      activeTrackColor: AppColors.accent,
+                      activeThumbColor: AppColors.onAction,
+                      inactiveThumbColor: AppColors.textPrimary,
+                      inactiveTrackColor: AppColors.hairline,
+                      onChanged: settings.setDarkMode,
+                    ),
                   ),
-                  SettingsRow(
+                  MenuRow(
+                    icon: Icons.my_location_rounded,
+                    label: 'Allow location',
+                    subtitle: app.hasUserLocation
+                        ? 'On. Distances use where you are now.'
+                        : 'Off. Distances use your last known place.',
+                    onTap: () => runLocationFlow(context, appState: app),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 26),
+              const _GroupTitle('Account'),
+              MenuCard(
+                children: [
+                  MenuRow(
+                    icon: Icons.person_outline_rounded,
+                    label: auth.isSignedIn ? auth.displayName : 'Browsing as guest',
+                    subtitle: auth.isSignedIn
+                        ? auth.email
+                        : 'Sign in to publish spots and sync saves',
+                    onTap: () =>
+                        _open(context, const AccountSettingsPage()),
+                  ),
+                  MenuRow(
                     icon: Icons.auto_awesome_rounded,
                     label: 'Feed',
                     subtitle: settings.personalizeFeed
-                        ? 'Personalized · sorted by light and saves'
+                        ? 'Personalized by taste and light'
                         : 'Chronological community picks',
                     onTap: () => _open(context, const FeedSettingsPage()),
                   ),
                 ],
               ),
-              SettingsSection(
-                title: 'App',
+              const SizedBox(height: 26),
+              const _GroupTitle('App'),
+              MenuCard(
                 children: [
-                  SettingsRow(
+                  MenuRow(
                     icon: Icons.map_outlined,
                     label: 'Map & display',
-                    subtitle: '${basemap.label} · '
-                        '${settings.metricUnits ? 'kilometres' : 'miles'}',
+                    subtitle:
+                        '${basemap.label}, ${settings.metricUnits ? 'kilometres' : 'miles'}',
                     onTap: () => _open(context, const MapSettingsPage()),
                   ),
-                  SettingsRow(
+                  MenuRow(
                     icon: Icons.sd_storage_outlined,
                     label: 'Data & storage',
                     subtitle: 'Permissions, cache, export',
                     onTap: () => _open(context, const DataSettingsPage()),
                   ),
-                  SettingsRow(
+                  MenuRow(
                     icon: Icons.info_outline_rounded,
                     label: 'About, updates & legal',
-                    trailingText: 'v${AppInfo.version}',
+                    trailing: Text(
+                      'v${AppInfo.version}',
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 13,
+                      ),
+                    ),
                     onTap: () => _open(context, const AboutSettingsPage()),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
-              const Center(
+              if (auth.isSignedIn) ...[
+                const SizedBox(height: 26),
+                MenuCard(
+                  children: [
+                    MenuRow(
+                      icon: Icons.logout_rounded,
+                      label: 'Log out',
+                      danger: true,
+                      showChevron: false,
+                      onTap: () async {
+                        await auth.signOut();
+                        if (!context.mounted) return;
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Logged out.')),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+              ],
+              const SizedBox(height: 24),
+              Center(
                 child: Text(
-                  'PhotoSpot · Lisbon field guide',
+                  '${AppInfo.name} v${AppInfo.version}',
                   style: TextStyle(
                     color: AppColors.textFaint,
                     fontSize: 12,
@@ -114,108 +172,21 @@ class SettingsScreen extends StatelessWidget {
   }
 }
 
-/// Two letters at most, from the display name.
-String _initials(String name) {
-  final words = name
-      .trim()
-      .split(RegExp(r'\s+'))
-      .where((word) => word.isNotEmpty)
-      .toList();
-  if (words.isEmpty) return '·';
-  final first = words.first;
-  if (words.length == 1) {
-    return first.substring(0, first.length >= 2 ? 2 : 1).toUpperCase();
-  }
-  final last = words.last;
-  return '${first.substring(0, 1)}${last.substring(0, 1)}'.toUpperCase();
-}
+class _GroupTitle extends StatelessWidget {
+  const _GroupTitle(this.label);
 
-/// The top card: who you are, and the door to the account page.
-class _AccountCard extends StatelessWidget {
-  const _AccountCard({
-    required this.signedIn,
-    required this.name,
-    required this.subtitle,
-  });
-
-  final bool signedIn;
-  final String name;
-  final String subtitle;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    return PressButton(
-      onTap: () => Navigator.of(context).push(
-        AppMotion.slideUp(const AccountSettingsPage()),
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-          border: Border.all(color: AppColors.hairline),
-          boxShadow: AppShadows.card,
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 54,
-              height: 54,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: signedIn
-                      ? const [Color(0xFFEAD9C3), Color(0xFFD8C3A5)]
-                      : const [Color(0xFFE8E4DC), Color(0xFFDAD4C9)],
-                ),
-              ),
-              child: Text(
-_initials(name),
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.4,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.textFaint,
-              size: 20,
-            ),
-          ],
+    return Padding(
+      padding: const EdgeInsets.only(left: 4, bottom: 8),
+      child: Text(
+        label,
+        style: TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
         ),
       ),
     );

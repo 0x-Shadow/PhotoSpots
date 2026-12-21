@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
@@ -15,56 +13,27 @@ class AppMotion {
 
   static const Curve easeOut = Curves.easeOutCubic;
 
-  /// Page route: slide up slightly with a fade. Used for every pushed screen.
+  /// Page routes are instant now. The redesign keeps only motion the user
+  /// asks for, so a push never animates the screen in.
   static PageRouteBuilder<T> slideUp<T>(Widget page) {
     return PageRouteBuilder<T>(
       pageBuilder: (_, _, _) => page,
-      transitionsBuilder: (context, animation, _, child) {
-        if (MediaQuery.disableAnimationsOf(context)) return child;
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: easeOut,
-          reverseCurve: Curves.easeInCubic,
-        );
-        return FadeTransition(
-          opacity: curved,
-          child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0, 0.06),
-              end: Offset.zero,
-            ).animate(curved),
-            child: child,
-          ),
-        );
-      },
-      transitionDuration: layout,
-      reverseTransitionDuration: quick,
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
     );
   }
 
-  /// Bottom-sheet style route for task flows (submit).
+  /// Task flows (submit, auth) use the same instant route.
   static PageRouteBuilder<T> slideUpModal<T>(Widget page) {
     return PageRouteBuilder<T>(
       pageBuilder: (_, _, _) => page,
-      transitionsBuilder: (context, animation, _, child) {
-        if (MediaQuery.disableAnimationsOf(context)) return child;
-        return SlideTransition(
-          position: Tween<Offset>(
-            begin: const Offset(0, 1),
-            end: Offset.zero,
-          ).chain(CurveTween(curve: Curves.easeOutQuart)).animate(animation),
-          child: child,
-        );
-      },
-      transitionDuration: layout,
-      reverseTransitionDuration: quick,
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
     );
   }
 
-  /// Stagger delay for list items, capped so long lists never feel slow.
-  static Duration staggerDelay(int index) {
-    return Duration(milliseconds: (index * 45).clamp(0, 240));
-  }
+  /// Kept for older screens that asked for a stagger delay.
+  static Duration staggerDelay(int index) => Duration.zero;
 
   /// Hard ceiling on [springSettle]: no spring may make the UI wait longer
   /// than this, however slowly it converges.
@@ -93,8 +62,9 @@ class AppMotion {
   }
 }
 
-/// Reveals a widget with a staggered slide-up + fade on first build.
-class RevealItem extends StatefulWidget {
+/// Shows its child immediately. The staggered fade-up is gone: lists no longer
+/// animate in, so content is never briefly invisible or shifting.
+class RevealItem extends StatelessWidget {
   const RevealItem({
     super.key,
     required this.index,
@@ -107,59 +77,11 @@ class RevealItem extends StatefulWidget {
   final Widget child;
 
   @override
-  State<RevealItem> createState() => _RevealItemState();
+  Widget build(BuildContext context) => child;
 }
 
-class _RevealItemState extends State<RevealItem>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _slide;
-  late final Animation<double> _fade;
-  Timer? _delayTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(vsync: this, duration: AppMotion.layout);
-    _slide = Tween<double>(
-      begin: 0.06,
-      end: 0.0,
-    ).chain(CurveTween(curve: AppMotion.easeOut)).animate(_controller);
-    _fade = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).chain(CurveTween(curve: AppMotion.easeOut)).animate(_controller);
-
-    _delayTimer = Timer(AppMotion.staggerDelay(widget.index), () {
-      if (mounted) _controller.forward();
-    });
-  }
-
-  @override
-  void dispose() {
-    _delayTimer?.cancel();
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) return widget.child;
-
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        return Transform.translate(
-          offset: Offset(0, _slide.value * 24),
-          child: Opacity(opacity: _fade.value, child: child),
-        );
-      },
-      child: widget.child,
-    );
-  }
-}
-
-/// A tappable surface with scale feedback, haptics, and semantics.
+/// A tappable surface with haptics and semantics. The press scale animation
+/// was removed; the tap target stays the same.
 class PressButton extends StatefulWidget {
   const PressButton({
     super.key,
@@ -178,35 +100,8 @@ class PressButton extends StatefulWidget {
   State<PressButton> createState() => _PressButtonState();
 }
 
-class _PressButtonState extends State<PressButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _scale;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(vsync: this, duration: AppMotion.instant);
-    _scale = Tween<double>(
-      begin: 1.0,
-      end: 0.96,
-    ).chain(CurveTween(curve: AppMotion.easeOut)).animate(_controller);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _onTapDown(TapDownDetails details) {
-    if (widget.enabled && !MediaQuery.disableAnimationsOf(context)) {
-      _controller.forward();
-    }
-  }
-
-  void _onTapUp(TapUpDetails details) {
-    _controller.reverse();
+class _PressButtonState extends State<PressButton> {
+  void _onTap() {
     if (!widget.enabled) return;
     HapticFeedback.selectionClick();
     widget.onTap();
@@ -214,7 +109,6 @@ class _PressButtonState extends State<PressButton>
 
   @override
   Widget build(BuildContext context) {
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return Semantics(
       button: true,
       enabled: widget.enabled,
@@ -225,8 +119,6 @@ class _PressButtonState extends State<PressButton>
         mouseCursor: widget.enabled
             ? SystemMouseCursors.click
             : MouseCursor.defer,
-        // Enter and Space come from WidgetsApp's default shortcuts, so a
-        // keyboard user activates a PressButton exactly like a tap.
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(
             onInvoke: (_) {
@@ -237,17 +129,8 @@ class _PressButtonState extends State<PressButton>
         },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: _onTapDown,
-          onTapUp: _onTapUp,
-          onTapCancel: () => _controller.reverse(),
-          child: AnimatedBuilder(
-            animation: _scale,
-            builder: (context, child) => Transform.scale(
-              scale: reduceMotion ? 1.0 : _scale.value,
-              child: child,
-            ),
-            child: widget.child,
-          ),
+          onTap: _onTap,
+          child: widget.child,
         ),
       ),
     );

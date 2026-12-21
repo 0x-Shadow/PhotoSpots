@@ -84,7 +84,7 @@ class _SpotMiniMapState extends State<SpotMiniMap> {
                             point: widget.point,
                             width: 32,
                             height: 32,
-                            child: const Icon(
+                            child: Icon(
                               Icons.place_rounded,
                               color: AppColors.accent,
                               size: 30,

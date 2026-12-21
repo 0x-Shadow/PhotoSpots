@@ -50,8 +50,8 @@ class _Photo360ViewerState extends State<Photo360Viewer> {
   /// Degrees. Zero looks at the centre of the equirectangular strip.
   double _yaw = 0;
   double _pitch = 0;
-  double _fov = 75;
-  double _dragStartFov = 75;
+  double _fov = 72;
+  double _dragStartFov = 72;
 
   Offset? _lastFocal;
   bool _dragging = false;
@@ -135,7 +135,7 @@ class _Photo360ViewerState extends State<Photo360Viewer> {
     setState(() {
       _yaw = 0;
       _pitch = 0;
-      _fov = 75;
+      _fov = 72;
     });
     widget.onReset?.call();
   }
@@ -213,6 +213,37 @@ class _Photo360ViewerState extends State<Photo360Viewer> {
                       strokeWidth: 2,
                       color: Colors.white70,
                     ),
+                  ),
+                ),
+              if (image != null)
+                Positioned(
+                  right: 10,
+                  bottom: 10,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _ViewerControl(
+                        icon: Icons.center_focus_strong_rounded,
+                        label: 'Reset view',
+                        onTap: _reset,
+                      ),
+                      const SizedBox(height: 6),
+                      _ViewerControl(
+                        icon: Icons.add_rounded,
+                        label: 'Zoom in',
+                        onTap: () => setState(
+                          () => _fov = (_fov - 8).clamp(_minFov, _maxFov),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      _ViewerControl(
+                        icon: Icons.remove_rounded,
+                        label: 'Zoom out',
+                        onTap: () => setState(
+                          () => _fov = (_fov + 8).clamp(_minFov, _maxFov),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               if (image != null && widget.showHint && !_dragging)
@@ -388,4 +419,41 @@ class _SpherePainter extends CustomPainter {
       oldDelegate.yawDeg != yawDeg ||
       oldDelegate.pitchDeg != pitchDeg ||
       oldDelegate.fovDeg != fovDeg;
+}
+
+
+/// One small round control over the sphere. Drawn on the photo, never on the
+/// ground, so it uses white on a dark scrim instead of a palette token.
+class _ViewerControl extends StatelessWidget {
+  const _ViewerControl({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: const Color(0x8C000000),
+            border: Border.all(color: const Color(0x33FFFFFF)),
+          ),
+          child: Icon(icon, color: Colors.white, size: 18),
+        ),
+      ),
+    );
+  }
 }

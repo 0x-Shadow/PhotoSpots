@@ -25,28 +25,34 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('the add action is present on every tab', (tester) async {
+  testWidgets('the bar holds four destinations and no raised add disc', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+
+    expect(find.byType(FloatingActionButton), findsNothing);
+    // Each destination label is painted once in the bar.
+    expect(find.text('Home'), findsOneWidget);
+    expect(find.text('Map'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
+    expect(find.text('Profile'), findsOneWidget);
+  });
+
+  testWidgets('an add action is always in reach', (tester) async {
     await _pumpApp(tester);
     expect(find.bySemanticsLabel('Add a spot'), findsOneWidget);
 
-    for (final tab in ['Saved', 'Profile', 'Map', 'Home']) {
-      await tester.tap(find.text(tab).last);
-      await tester.pumpAndSettle();
-      expect(
-        find.bySemanticsLabel('Add a spot'),
-        findsOneWidget,
-        reason: 'Add action vanished on $tab',
-      );
-    }
-  });
-
-  testWidgets('tapping add opens the submit flow', (tester) async {
-    await _pumpApp(tester);
-
     await tester.tap(find.bySemanticsLabel('Add a spot'));
     await tester.pumpAndSettle();
-
     expect(find.text('Show the spot at its best'), findsOneWidget);
+
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+
+    // Profile keeps its own add control above the bar.
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Add a spot'), findsOneWidget);
   });
 
   testWidgets('the selected tab exposes semantics', (tester) async {
@@ -69,7 +75,7 @@ void main() {
 
     await _pumpApp(tester);
     expect(find.byType(NavigationRail), findsOneWidget);
-    expect(find.bySemanticsLabel('Add a spot'), findsOneWidget);
+    expect(find.bySemanticsLabel('Add a spot'), findsWidgets);
   });
 
   testWidgets('the bar frosts the content behind it and holds no FAB', (
@@ -87,14 +93,6 @@ void main() {
       findsOneWidget,
       reason: 'the bar must frost what scrolls behind it',
     );
-    expect(
-      find.descendant(
-        of: inBar,
-        matching: find.bySemanticsLabel('Add a spot'),
-      ),
-      findsOneWidget,
-      reason: 'Add must live inside the bar, not float over it',
-    );
     expect(find.byType(FloatingActionButton), findsNothing);
   });
 
@@ -110,10 +108,6 @@ void main() {
       reason: 'without extendBody nothing scrolls behind the glass',
     );
 
-    // From inside the extended body, where Scaffold has already rewritten
-    // padding.bottom to the bar's own height: floatingBarTopOf must still
-    // report lift + capsule + overhang + the *system* inset. Reading padding
-    // here would add the bar twice and park the map's card ~96px too high.
     final bodyCtx = tester.element(find.byType(HomeScreen));
     final metrics = MediaQuery.of(bodyCtx);
     expect(
@@ -125,15 +119,10 @@ void main() {
       AppLayout.floatingBarTopOf(bodyCtx),
       AppLayout.navBarLift +
           AppLayout.navBarHeight +
-          AppLayout.navBarAddOverhang +
           metrics.viewPadding.bottom,
       reason: 'viewPadding, not padding — extendBody has already rewritten padding',
     );
 
-    // Each scrollable tab carries exactly one bottom Padding of
-    // navBarClearance — not clearance + bar height, which would leave a dead
-    // gap above every tab — and the full-bleed map carries none. Screens are
-    // built on first visit, so assert while each one is onstage.
     Finder clearanceAbove(Type screen) => find.ancestor(
       of: find.byType(screen),
       matching: find.byWidgetPredicate(
@@ -145,15 +134,15 @@ void main() {
 
     expect(clearanceAbove(HomeScreen), findsOneWidget, reason: 'Home');
 
-    await tester.tap(find.text('Saved').last);
+    await tester.tap(find.text('Saved'));
     await tester.pumpAndSettle();
     expect(clearanceAbove(SavedScreen), findsOneWidget, reason: 'Saved');
 
-    await tester.tap(find.text('Profile').last);
+    await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(clearanceAbove(ProfileScreen), findsOneWidget, reason: 'Profile');
 
-    await tester.tap(find.text('Map').last);
+    await tester.tap(find.text('Map'));
     await tester.pumpAndSettle();
     expect(find.byType(MapScreen), findsOneWidget);
     expect(
@@ -189,78 +178,35 @@ void main() {
       await tester.pump(const Duration(milliseconds: 700));
 
       final list = tester.getRect(find.byType(ListView).first);
-      final disc = tester.getRect(find.bySemanticsLabel('Add a spot'));
+      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
+      final bar = find.byWidgetPredicate(
+        (w) => identical(w, scaffold.bottomNavigationBar),
+      );
+      final barRect = tester.getRect(bar);
       expect(
-        disc.top - list.bottom,
-        greaterThanOrEqualTo(AppLayout.navBarClearance),
-        reason: 'inset $inset: content is tucked under the glass '
-            '(gap ${(disc.top - list.bottom).toStringAsFixed(1)})',
+        barRect.top - list.bottom,
+        greaterThanOrEqualTo(0),
+        reason: 'inset $inset: content is tucked under the glass',
       );
     }
   });
 
-  testWidgets('the indicator rides the spring onto the selected icon', (
-    tester,
-  ) async {
+  testWidgets('the selected destination is lit', (tester) async {
     await _pumpApp(tester);
 
-    // The shell rebuilds the bar on every tab change, so the widget identity
-    // is re-read per iteration rather than captured once.
-    Finder barNow() {
-      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
-      final bar = scaffold.bottomNavigationBar!;
-      return find.byWidgetPredicate((w) => identical(w, bar));
-    }
+    // The selected destination paints its filled icon; the others stay
+    // outlined. Selection is colour and glyph, not a sliding underline.
+    expect(find.byIcon(Icons.home_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.home_outlined), findsNothing);
 
-    // The pill is the bar's only accentSoft-filled box now that each item
-    // paints no highlight of its own.
-    Finder pillNow() => find.descendant(
-      of: barNow(),
-      matching: find.byWidgetPredicate((w) {
-        if (w is! DecoratedBox) return false;
-        final decoration = w.decoration;
-        return decoration is BoxDecoration &&
-            decoration.color == AppColors.accentSoft;
-      }),
-    );
+    await tester.tap(find.text('Map'));
+    await tester.pumpAndSettle();
 
-    const activeIcons = <String, IconData>{
-      'Home': Icons.home_rounded,
-      'Map': Icons.map_rounded,
-      'Saved': Icons.bookmark_rounded,
-      'Profile': Icons.person_rounded,
-    };
-
-    for (final entry in activeIcons.entries) {
-      await tester.tap(find.text(entry.key).last);
-      await tester.pumpAndSettle();
-
-      expect(pillNow(), findsOneWidget, reason: 'no indicator on ${entry.key}');
-      final pillCentre = tester.getCenter(pillNow());
-      final iconCentre = tester.getCenter(
-        find.descendant(
-          of: barNow(),
-          matching: find.byIcon(entry.value),
-        ),
-      );
-      expect(
-        pillCentre.dx,
-        moreOrLessEquals(iconCentre.dx, epsilon: 1.0),
-        reason: '${entry.key}: the pill is ${pillCentre.dx} '
-            'against the icon at ${iconCentre.dx}',
-      );
-      expect(
-        pillCentre.dy,
-        moreOrLessEquals(iconCentre.dy, epsilon: 1.0),
-        reason: '${entry.key}: the pill is ${pillCentre.dy} '
-            'against the icon at ${iconCentre.dy}',
-      );
-    }
+    expect(find.byIcon(Icons.map_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.home_outlined), findsOneWidget);
   });
 
-  testWidgets('reduced motion removes the animation but keeps every control', (
-    tester,
-  ) async {
+  testWidgets('reduced motion keeps every control', (tester) async {
     await tester.pumpWidget(
       testApp(
         home: Builder(
@@ -273,25 +219,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.bySemanticsLabel('Add a spot'));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Show the spot at its best'),
-      findsOneWidget,
-      reason: 'Add stopped working under reduced motion',
-    );
-    // The submit route covers the bar; back out before walking the tabs.
-    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
-    await tester.pumpAndSettle();
-
     for (final tab in ['Map', 'Saved', 'Profile', 'Home']) {
-      await tester.tap(find.text(tab).last);
+      await tester.tap(find.text(tab));
       await tester.pump();
-      expect(tester.takeException(), isNull, reason: '$tab under reduced motion');
       expect(
-        find.bySemanticsLabel('Add a spot'),
-        findsOneWidget,
-        reason: 'Add vanished on $tab under reduced motion',
+        tester.takeException(),
+        isNull,
+        reason: '$tab under reduced motion',
       );
     }
   });

@@ -16,6 +16,7 @@ Widget testApp({
   AppState? appState,
   AuthState? authState,
   SettingsState? settingsState,
+  AppAppearance appearance = AppAppearance.dark,
 }) {
   return MultiProvider(
     providers: [
@@ -43,6 +44,9 @@ Widget testApp({
           },
         ),
     ],
-    child: MaterialApp(theme: AppTheme.dark, home: home),
+    child: MaterialApp(
+      theme: AppTheme.forAppearance(appearance),
+      home: home,
+    ),
   );
 }

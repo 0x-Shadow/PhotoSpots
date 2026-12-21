@@ -1,0 +1,97 @@
+# PhotoSpot — working notes for every agent
+
+This file is the shared contract. Read it before you change code. Keep it
+current: if you change a rule or finish a roadmap item, update this file, the
+plan in `PLAN.md` and the checklist in `TODO.md` in the same change.
+
+## What this app is
+
+PhotoSpot (package `photospot`) is a Flutter app: a community map of photo
+spots, with light forecasts, saves, trip plans, reviews and photo upload
+(including spherical 360 images). Backend is Supabase when `--dart-define`
+values are present; otherwise the app runs in demo mode with mock data.
+
+- Repo: `0x-Shadow/PhotoSpots`
+- Site: https://0x-shadow.github.io/PhotoSpots/
+- Platforms: Android + iOS. The web platform is not configured.
+
+## Commands
+
+```bash
+C:/Users/nikol/flutter/bin/flutter analyze
+C:/Users/nikol/flutter/bin/flutter test
+C:/Users/nikol/flutter/bin/flutter build apk --release   # release is CI-driven
+```
+
+- CI runs analyze, tests and a release build on every push to `main`.
+- `tool/release_notes.py` and `tool/make_store_assets.py` build release copy
+  and store art. Release workflow ignores `site/**`, `docs/**` and `*.md`.
+- `tool/strip_palette_const.py` removes `const` from expressions that read
+  `AppColors.*` / `AppShadows.*`. Run it after adding a `const` widget that
+  uses those tokens, then run analyze.
+
+## The design system (read `docs/DESIGN.md` first)
+
+Two modes, one system:
+
+- Light: warm paper `#F5F3EE`, white glass, terracotta `#C2410C`.
+- Dark: ink-blue ground `#0B0F17`, raised charcoal glass, blue `#4C8DFF`.
+
+Rules that bind every screen:
+
+1. Colours come from `AppColors` (static getters over `AppPalette`). Never
+   hard-code a colour for text, ground or border. Photo overlays may use
+   white/black scrims because they sit on a photograph.
+2. No tracked-capital labels, no eyebrow above a heading. Sentence case.
+3. No animation on navigation, lists or presses. Motion only follows a
+   gesture the user made (map pan, 360 look, sheet drag).
+4. Cards are surfaces, not frames: one card layer, a hairline rim, no nested
+   cards.
+5. Every tap target is at least 44 pt; every interactive control has a
+   semantics label.
+6. Body text clears WCAG AA in both modes.
+7. Copy is plain and short. No middle-dot meta strings, no emoji as icons.
+
+The reference mockup lives in the conversation and is the layout target for
+Home, Map, Spot detail, Saved, Profile, All Spots, Empty Saved and Settings.
+
+## Where things live
+
+| Area | Files |
+| --- | --- |
+| Tokens, themes, layout metrics | `lib/theme/app_theme.dart` |
+| Route helpers (instant) | `lib/theme/app_animations.dart` |
+| Shared UI kit | `lib/widgets/ui_kit.dart` |
+| Row used by every list | `lib/widgets/spot_row.dart` |
+| Glass material | `lib/widgets/glass.dart` |
+| Shell + bottom bar | `lib/screens/root_shell.dart` |
+| Screens | `lib/screens/` |
+| State | `lib/state/` (`SettingsState.themeMode` is persisted) |
+| 360 detection | `lib/services/photo_format.dart` |
+| 360 viewer | `lib/widgets/photo_360_viewer.dart` |
+| Tests | `test/` (harness in `test/helpers/test_harness.dart`) |
+
+## 360 photos
+
+- Detection: XMP (`equirectangular`, `ProjectionType=spherical`,
+  `UsePanoramaViewer`) plus a 2:1 shape at 3000 px or wider.
+- `PhotoFormat.looksEquirectangular` (2000 px+) is the softer check used to
+  offer a manual "View as 360" switch in the photo preview.
+- The viewer is a warped spherical mesh. It needs horizontal drags, so any
+  surrounding `PageView` must set `NeverScrollableScrollPhysics` while the
+  current photo is 360.
+- Uploads keep up to 4096 px for 360 and strip metadata from the file.
+
+## Theme switching
+
+`main.dart` watches `SettingsState`, calls `AppColors.use(appearance)` and
+rebuilds `MaterialApp` with a keyed `AppEntry`. Toggling is instant from
+Settings > Dark mode. Any new screen must read tokens in `build`, not cache
+them in fields, or it will keep the old mode.
+
+## Known limits
+
+- Features 14, 19 and 21–24 in the old brainstorm need Supabase SQL the owner
+  must run (`supabase_setup.sql`, `supabase_fix_photos_is360.sql`).
+- Visual checks are done by rendering widget screenshots; there is no
+  configured web build and no emulator in CI.

@@ -73,11 +73,19 @@ class _PhotoSpotAppState extends State<PhotoSpotApp> {
         ),
       ],
       child: _LocationResumeObserver(
-        child: MaterialApp(
-          title: 'PhotoSpot',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.dark,
-          home: const AppEntry(),
+        child: Consumer<SettingsState>(
+          builder: (context, settings, _) {
+            final appearance = settings.isDarkMode
+                ? AppAppearance.dark
+                : AppAppearance.light;
+            AppColors.use(appearance);
+            return MaterialApp(
+              title: 'PhotoSpot',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.forAppearance(appearance),
+              home: const AppEntry(),
+            );
+          },
         ),
       ),
     );
@@ -166,7 +174,7 @@ class _AppEntryState extends State<AppEntry> {
   @override
   Widget build(BuildContext context) {
     if (_showSplash == null) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: AppColors.background,
         body: Center(
           child: SizedBox(
@@ -182,6 +190,10 @@ class _AppEntryState extends State<AppEntry> {
       return SplashScreen(onStart: _finishSplash);
     }
 
-    return const UpdateGate(child: RootShell());
+    // The shell is keyed by appearance so a mode switch rebuilds every tab
+    // with the new palette, without restarting the splash.
+    return UpdateGate(
+      child: RootShell(key: ValueKey(AppColors.appearance)),
+    );
   }
 }

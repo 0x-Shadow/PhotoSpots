@@ -1,113 +1,294 @@
 import 'package:flutter/material.dart';
 
-import 'app_animations.dart';
+/// The app runs in two derivations of one system.
+///
+/// [light] keeps the warm paper, white glass and terracotta accent the app has
+/// used since the light redesign. [dark] is the night rendering: an ink-blue
+/// ground, translucent charcoal glass, lifted white type and one blue signal.
+/// A dark mode is a second designed rendering, never an inversion: every
+/// token is re-derived, never flipped.
+enum AppAppearance { light, dark }
 
-/// PhotoSpot's visual world — warm paper ground, white glass cards, warm ink
-/// type, one terracotta accent. The material is the only loud thing.
+/// One complete set of colour tokens. Every screen reads colours through
+/// [AppColors], which forwards to the active palette, so switching appearance
+/// repaints the whole app without touching call sites.
+class AppPalette {
+  const AppPalette({
+    required this.background,
+    required this.surface,
+    required this.surfaceElevated,
+    required this.hairline,
+    required this.scrim,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textFaint,
+    required this.action,
+    required this.onAction,
+    required this.accent,
+    required this.accentSoft,
+    required this.glassFillTop,
+    required this.glassFillBottom,
+    required this.glassFill,
+    required this.glassFillStrong,
+    required this.glassBorder,
+    required this.glassHighlight,
+    required this.glassScrim,
+    required this.glassControl,
+    required this.star,
+    required this.trending,
+    required this.like,
+    required this.danger,
+    required this.success,
+    required this.mapBackground,
+    required this.catDate,
+    required this.catFriends,
+    required this.catSunset,
+    required this.catPhoto,
+    required this.catRelax,
+    required this.catNight,
+  });
+
+  final Color background;
+  final Color surface;
+  final Color surfaceElevated;
+  final Color hairline;
+  final Color scrim;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color textFaint;
+  final Color action;
+  final Color onAction;
+  final Color accent;
+  final Color accentSoft;
+  final Color glassFillTop;
+  final Color glassFillBottom;
+  final Color glassFill;
+  final Color glassFillStrong;
+  final Color glassBorder;
+  final Color glassHighlight;
+  final Color glassScrim;
+  final Color glassControl;
+  final Color star;
+  final Color trending;
+  final Color like;
+  final Color danger;
+  final Color success;
+  final Color mapBackground;
+  final Color catDate;
+  final Color catFriends;
+  final Color catSunset;
+  final Color catPhoto;
+  final Color catRelax;
+  final Color catNight;
+
+  /// Warm paper, white glass, terracotta. The shipped daytime look.
+  static const light = AppPalette(
+    background: Color(0xFFF5F3EE),
+    surface: Color(0xFFFFFFFF),
+    surfaceElevated: Color(0xFFFFFFFF),
+    hairline: Color(0x141C1813),
+    scrim: Color(0xF7FFFFFF),
+    textPrimary: Color(0xFF1B1813),
+    textSecondary: Color(0xFF625C52),
+    textFaint: Color(0xFF6F695F),
+    action: Color(0xFF1B1813),
+    onAction: Color(0xFFFFFDF9),
+    accent: Color(0xFFC2410C),
+    accentSoft: Color(0x1FC2410C),
+    glassFillTop: Color(0xF2FFFFFF),
+    glassFillBottom: Color(0xD9FFFFFF),
+    glassFill: Color(0x14FFFFFF),
+    glassFillStrong: Color(0x24FFFFFF),
+    glassBorder: Color(0x1A1C1813),
+    glassHighlight: Color(0xCCFFFFFF),
+    glassScrim: Color(0xF7FBFAF7),
+    glassControl: Color(0xD9FFFFFF),
+    star: Color(0xFFE0A100),
+    trending: Color(0xFFE2542B),
+    like: Color(0xFFE03E5C),
+    danger: Color(0xFFC62828),
+    success: Color(0xFF2E7D32),
+    mapBackground: Color(0xFFEDE9E2),
+    catDate: Color(0xFFD1495B),
+    catFriends: Color(0xFF6C5CE0),
+    catSunset: Color(0xFFD97706),
+    catPhoto: Color(0xFF2F6FED),
+    catRelax: Color(0xFF2E7D32),
+    catNight: Color(0xFF8E5BD9),
+  );
+
+  /// Ink-blue night. Ground is tinted toward blue, never black; type is tinted
+  /// white, never pure white; cards sit lighter than the ground; one blue
+  /// signal replaces terracotta so the signal survives on a dark field.
+  static const dark = AppPalette(
+    background: Color(0xFF0B0F17),
+    surface: Color(0xFF151B26),
+    surfaceElevated: Color(0xFF1B2331),
+    hairline: Color(0x1FFFFFFF),
+    scrim: Color(0xF20B0F17),
+    textPrimary: Color(0xFFF2F5FA),
+    textSecondary: Color(0xFFA9B2C1),
+    textFaint: Color(0xFF8E98A8),
+    action: Color(0xFF202836),
+    onAction: Color(0xFFF2F5FA),
+    accent: Color(0xFF4C8DFF),
+    accentSoft: Color(0x264C8DFF),
+    glassFillTop: Color(0xE6161D29),
+    glassFillBottom: Color(0xCC10151F),
+    glassFill: Color(0x12FFFFFF),
+    glassFillStrong: Color(0x1FFFFFFF),
+    glassBorder: Color(0x24FFFFFF),
+    glassHighlight: Color(0x40FFFFFF),
+    glassScrim: Color(0xF210151F),
+    glassControl: Color(0xD91A2130),
+    star: Color(0xFFF5C451),
+    trending: Color(0xFFFF8A6B),
+    like: Color(0xFFFF6B8A),
+    danger: Color(0xFFFF7070),
+    success: Color(0xFF4ADE80),
+    mapBackground: Color(0xFF0D1219),
+    catDate: Color(0xFFFF7A8C),
+    catFriends: Color(0xFFA99BFF),
+    catSunset: Color(0xFFFFAA5C),
+    catPhoto: Color(0xFF6FA8FF),
+    catRelax: Color(0xFF6ED49A),
+    catNight: Color(0xFFC08CFF),
+  );
+
+  static AppPalette forAppearance(AppAppearance appearance) =>
+      appearance == AppAppearance.dark ? dark : light;
+}
+
+/// Colour names every screen already uses. Reading one returns the value from
+/// the active palette; [use] swaps the palette when the appearance changes.
 class AppColors {
   AppColors._();
 
-  /// Warm off-white. Never pure white: pure white next to a photo turns the
-  /// page into a gallery wall, and every glass edge disappears.
-  static const background = Color(0xFFF5F3EE);
-  static const surface = Color(0xFFFFFFFF);
-  static const surfaceElevated = Color(0xFFFFFFFF);
-  static const hairline = Color(0x141C1813);
-  static const scrim = Color(0xF7FFFFFF);
+  static AppAppearance _appearance = AppAppearance.dark;
+  static AppPalette _palette = AppPalette.dark;
 
-  static const textPrimary = Color(0xFF1B1813);
-  static const textSecondary = Color(0xFF625C52);
+  static AppAppearance get appearance => _appearance;
+  static bool get isDark => _appearance == AppAppearance.dark;
 
-  /// Lowest-emphasis type. Tuned so it still clears WCAG AA (4.5:1) on both
-  /// the page ground and raised cards: 5.9:1 on [background], 6.4:1 on
-  /// [surface]. Anything dimmer than this must not carry text.
-  static const textFaint = Color(0xFF6F695F);
+  /// Switches the active palette. The app rebuilds from the settings screen,
+  /// which watches [SettingsState], so no manual repaint is needed.
+  static void use(AppAppearance appearance) {
+    _appearance = appearance;
+    _palette = AppPalette.forAppearance(appearance);
+  }
 
-  static const action = Color(0xFF1B1813);
-  static const onAction = Color(0xFFFFFFFF);
-  static const accent = Color(0xFFC2410C);
-  static const accentSoft = Color(0x1FC2410C);
+  // Ground and surface.
+  static Color get background => _palette.background;
+  static Color get surface => _palette.surface;
+  static Color get surfaceElevated => _palette.surfaceElevated;
+  static Color get hairline => _palette.hairline;
+  static Color get scrim => _palette.scrim;
 
-  /// Frosted surfaces. One material everywhere: nav bar, sheets, map chrome
-  /// and auth. Warm white, never grey — the tint is what stops a translucent
-  /// panel from turning the page behind it into mud.
-  ///
-  /// The slab is nearly opaque at the top, where type sits, and clears towards
-  /// the bottom so the blurred backdrop still shows through.
-  static const glassFillTop = Color(0xF2FFFFFF);
-  static const glassFillBottom = Color(0xD9FFFFFF);
-  static const glassFill = Color(0x14FFFFFF);
-  static const glassFillStrong = Color(0x24FFFFFF);
-  static const glassBorder = Color(0x1A1C1813);
-  static const glassHighlight = Color(0xCCFFFFFF);
-  static const glassScrim = Color(0xF7FBFAF7);
+  // Type.
+  static Color get textPrimary => _palette.textPrimary;
+  static Color get textSecondary => _palette.textSecondary;
+  static Color get textFaint => _palette.textFaint;
 
-  /// Round controls on top of live content: light enough to sit on a photo
-  /// without punching a hole in it, still translucent enough to be the same
-  /// material.
-  static const glassControl = Color(0xD9FFFFFF);
+  // Actions and signals.
+  static Color get action => _palette.action;
+  static Color get onAction => _palette.onAction;
+  static Color get accent => _palette.accent;
+  static Color get accentSoft => _palette.accentSoft;
 
-  static const star = Color(0xFFE0A100);
-  static const trending = Color(0xFFE2542B);
-  static const like = Color(0xFFE03E5C);
-  static const danger = Color(0xFFC62828);
-  static const success = Color(0xFF2E7D32);
+  // Frosted material.
+  static Color get glassFillTop => _palette.glassFillTop;
+  static Color get glassFillBottom => _palette.glassFillBottom;
+  static Color get glassFill => _palette.glassFill;
+  static Color get glassFillStrong => _palette.glassFillStrong;
+  static Color get glassBorder => _palette.glassBorder;
+  static Color get glassHighlight => _palette.glassHighlight;
+  static Color get glassScrim => _palette.glassScrim;
+  static Color get glassControl => _palette.glassControl;
 
-  static const mapBackground = Color(0xFFEDE9E2);
+  // Fixed signals, re-derived per mode.
+  static Color get star => _palette.star;
+  static Color get trending => _palette.trending;
+  static Color get like => _palette.like;
+  static Color get danger => _palette.danger;
+  static Color get success => _palette.success;
+  static Color get mapBackground => _palette.mapBackground;
 
-  static const catDate = Color(0xFFD1495B);
-  static const catFriends = Color(0xFF6C5CE0);
-  static const catSunset = Color(0xFFD97706);
-  static const catPhoto = Color(0xFF2F6FED);
-  static const catRelax = Color(0xFF2E7D32);
-  static const catNight = Color(0xFF8E5BD9);
+  // Topic colours.
+  static Color get catDate => _palette.catDate;
+  static Color get catFriends => _palette.catFriends;
+  static Color get catSunset => _palette.catSunset;
+  static Color get catPhoto => _palette.catPhoto;
+  static Color get catRelax => _palette.catRelax;
+  static Color get catNight => _palette.catNight;
+
+  /// The page ground as a gradient. In light mode both stops are the same
+  /// paper, so every screen that paints it stays flat; in dark mode the top
+  /// lifts a little, which is what stops a full-bleed photo from ending on a
+  /// hard edge.
+  static LinearGradient get groundGradient => LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: isDark
+        ? const [Color(0xFF121A29), Color(0xFF0B0F17)]
+        : const [Color(0xFFF5F3EE), Color(0xFFF5F3EE)],
+  );
 }
 
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get dark {
-    final base = ThemeData(brightness: Brightness.light, useMaterial3: false);
+  /// Kept for existing call sites and tests; the app now asks for a theme by
+  /// appearance so both modes come from the same builder.
+  static ThemeData get dark => forAppearance(AppAppearance.dark);
+  static ThemeData get light => forAppearance(AppAppearance.light);
+
+  static ThemeData forAppearance(AppAppearance appearance) {
+    final isDark = appearance == AppAppearance.dark;
+    final palette = AppPalette.forAppearance(appearance);
+    final base = ThemeData(
+      brightness: isDark ? Brightness.dark : Brightness.light,
+      useMaterial3: false,
+    );
 
     return base.copyWith(
-      scaffoldBackgroundColor: AppColors.background,
-      canvasColor: AppColors.background,
-      dividerColor: AppColors.hairline,
+      scaffoldBackgroundColor: palette.background,
+      canvasColor: palette.background,
+      dividerColor: palette.hairline,
       colorScheme: base.colorScheme.copyWith(
-        brightness: Brightness.light,
-        primary: AppColors.action,
-        onPrimary: AppColors.onAction,
-        secondary: AppColors.accent,
-        surface: AppColors.surface,
-        onSurface: AppColors.textPrimary,
-        error: AppColors.danger,
+        brightness: isDark ? Brightness.dark : Brightness.light,
+        primary: palette.action,
+        onPrimary: palette.onAction,
+        secondary: palette.accent,
+        surface: palette.surface,
+        onSurface: palette.textPrimary,
+        error: palette.danger,
       ),
-      textTheme: _textTheme(base.textTheme),
-      appBarTheme: const AppBarTheme(
+      textTheme: _textTheme(base.textTheme, palette),
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        iconTheme: IconThemeData(color: AppColors.textPrimary),
+        iconTheme: IconThemeData(color: palette.textPrimary),
         titleTextStyle: TextStyle(
           fontFamily: 'Inter',
           fontSize: 20,
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w700,
           letterSpacing: -0.4,
-          color: AppColors.textPrimary,
+          color: palette.textPrimary,
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.surface,
-        labelStyle: const TextStyle(
-          color: AppColors.textSecondary,
+        fillColor: isDark ? palette.glassFillStrong : palette.surface,
+        labelStyle: TextStyle(
+          color: palette.textSecondary,
           fontSize: 14,
           fontFamily: 'Inter',
         ),
-        hintStyle: const TextStyle(
-          color: AppColors.textFaint,
+        hintStyle: TextStyle(
+          color: palette.textFaint,
           fontSize: 15,
           fontFamily: 'Inter',
         ),
@@ -117,39 +298,39 @@ class AppTheme {
         ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.hairline),
+          borderSide: BorderSide(color: palette.hairline),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.hairline),
+          borderSide: BorderSide(color: palette.hairline),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: AppColors.hairline),
+          borderSide: BorderSide(color: palette.accent, width: 1.4),
         ),
       ),
       dialogTheme: DialogThemeData(
-        backgroundColor: AppColors.surfaceElevated,
+        backgroundColor: palette.surfaceElevated,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
-          side: const BorderSide(color: AppColors.glassBorder),
+          side: BorderSide(color: palette.glassBorder),
         ),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(
-        backgroundColor: AppColors.surfaceElevated,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: palette.surfaceElevated,
         surfaceTintColor: Colors.transparent,
-        modalBackgroundColor: AppColors.surfaceElevated,
+        modalBackgroundColor: palette.surfaceElevated,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-          side: BorderSide(color: AppColors.glassBorder),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          side: BorderSide(color: palette.glassBorder),
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: AppColors.action,
-        contentTextStyle: const TextStyle(
-          color: AppColors.onAction,
+        backgroundColor: isDark ? palette.surfaceElevated : palette.action,
+        contentTextStyle: TextStyle(
+          color: isDark ? palette.textPrimary : palette.onAction,
           fontFamily: 'Inter',
           fontSize: 13.5,
         ),
@@ -157,16 +338,16 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.glassBorder),
+          side: BorderSide(color: palette.glassBorder),
         ),
       ),
-      progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: AppColors.textPrimary,
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        color: palette.textPrimary,
       ),
-      textSelectionTheme: const TextSelectionThemeData(
-        cursorColor: AppColors.textPrimary,
-        selectionColor: Color(0x33C2410C),
-        selectionHandleColor: AppColors.accent,
+      textSelectionTheme: TextSelectionThemeData(
+        cursorColor: palette.textPrimary,
+        selectionColor: palette.accentSoft,
+        selectionHandleColor: palette.accent,
       ),
       pageTransitionsTheme: PageTransitionsTheme(
         builders: {
@@ -180,77 +361,77 @@ class AppTheme {
       ),
     );
   }
+}
 
-  static TextTheme _textTheme(TextTheme base) {
-    return base.copyWith(
-      displaySmall: const TextStyle(
-        fontFamily: 'Inter',
-        fontSize: 44,
-        height: 1.04,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -1.8,
-        color: AppColors.textPrimary,
-      ),
-      headlineMedium: const TextStyle(
-        fontFamily: 'Inter',
-        fontSize: 34,
-        height: 1.06,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -1.2,
-        color: AppColors.textPrimary,
-      ),
-      titleLarge: const TextStyle(
-        fontFamily: 'Inter',
-        fontSize: 20,
-        fontWeight: FontWeight.w800,
-        letterSpacing: -0.5,
-        color: AppColors.textPrimary,
-      ),
-      titleMedium: const TextStyle(
-        fontFamily: 'Inter',
-        fontSize: 17,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.3,
-        color: AppColors.textPrimary,
-      ),
-      titleSmall: const TextStyle(
-        fontFamily: 'Inter',
-        fontSize: 14,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.2,
-        color: AppColors.textPrimary,
-      ),
-      bodyLarge: const TextStyle(
-        fontFamily: 'Inter',
-        fontSize: 15.5,
-        height: 1.6,
-        color: AppColors.textSecondary,
-      ),
-      bodyMedium: const TextStyle(
-        fontFamily: 'Inter',
-        fontSize: 14,
-        color: AppColors.textSecondary,
-      ),
-      bodySmall: const TextStyle(
-        fontFamily: 'Inter',
-        fontSize: 12.5,
-        height: 1.45,
-        color: AppColors.textSecondary,
-      ),
-      labelMedium: const TextStyle(
-        fontFamily: 'Inter',
-        fontSize: 12,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-      ),
-      labelLarge: const TextStyle(
-        fontFamily: 'Inter',
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-        color: AppColors.textPrimary,
-      ),
-    );
-  }
+TextTheme _textTheme(TextTheme base, AppPalette palette) {
+  return base.copyWith(
+    displaySmall: TextStyle(
+      fontFamily: 'Inter',
+      fontSize: 42,
+      height: 1.05,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -1.6,
+      color: palette.textPrimary,
+    ),
+    headlineMedium: TextStyle(
+      fontFamily: 'Inter',
+      fontSize: 32,
+      height: 1.08,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -1.1,
+      color: palette.textPrimary,
+    ),
+    titleLarge: TextStyle(
+      fontFamily: 'Inter',
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.4,
+      color: palette.textPrimary,
+    ),
+    titleMedium: TextStyle(
+      fontFamily: 'Inter',
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+      letterSpacing: -0.2,
+      color: palette.textPrimary,
+    ),
+    titleSmall: TextStyle(
+      fontFamily: 'Inter',
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: palette.textPrimary,
+    ),
+    bodyLarge: TextStyle(
+      fontFamily: 'Inter',
+      fontSize: 15.5,
+      height: 1.55,
+      color: palette.textSecondary,
+    ),
+    bodyMedium: TextStyle(
+      fontFamily: 'Inter',
+      fontSize: 14,
+      height: 1.45,
+      color: palette.textSecondary,
+    ),
+    bodySmall: TextStyle(
+      fontFamily: 'Inter',
+      fontSize: 12.5,
+      height: 1.4,
+      color: palette.textSecondary,
+    ),
+    labelMedium: TextStyle(
+      fontFamily: 'Inter',
+      fontSize: 12,
+      fontWeight: FontWeight.w600,
+      color: palette.textPrimary,
+    ),
+    labelLarge: TextStyle(
+      fontFamily: 'Inter',
+      fontSize: 13,
+      fontWeight: FontWeight.w600,
+      color: palette.textPrimary,
+    ),
+  );
 }
 
 /// Corner values in use. Rounding is part of the identity — three sizes and a
@@ -258,23 +439,14 @@ class AppTheme {
 class AppRadius {
   AppRadius._();
 
-  /// Chips, small controls, tiny media.
   static const sm = 12.0;
-
-  /// Inputs, thumbnails, compact cards.
   static const md = 16.0;
-
-  /// Standard cards.
   static const lg = 20.0;
-
-  /// Large media, floating panels, the spot card.
-  static const xl = 26.0;
-
+  static const xl = 24.0;
   static const pill = 999.0;
 }
 
-/// The 4pt spacing ladder. Screens pick from here instead of inventing
-/// 13/17/23 pixel gaps that no one can reproduce.
+/// The 4pt spacing ladder.
 class AppSpace {
   AppSpace._();
 
@@ -287,60 +459,74 @@ class AppSpace {
   static const section = 32.0;
 }
 
-/// Three shadows only: things resting on the page, things floating over it,
-/// and small round controls. Floating glass gets a wide ambient shadow plus a
-/// tight contact shadow — one blurred blob reads as a drop shadow, the pair
-/// reads as an object sitting above the page.
+/// Two shadow sets. In light mode things rest on paper, so they get a soft
+/// shadow. In dark mode elevation is lightness, so shadows go away: a heavy
+/// shadow on a dark ground reads as soot.
 class AppShadows {
   AppShadows._();
 
-  static const card = <BoxShadow>[
-    BoxShadow(
-      color: Color(0x141C1813),
-      blurRadius: 26,
-      spreadRadius: -10,
-      offset: Offset(0, 10),
-    ),
-  ];
+  static List<BoxShadow> get card => AppColors.isDark
+      ? const []
+      : const [
+          BoxShadow(
+            color: Color(0x141C1813),
+            blurRadius: 26,
+            spreadRadius: -10,
+            offset: Offset(0, 10),
+          ),
+        ];
 
-  /// Floating glass. A wide, very soft ambient shadow plus a tight contact
-  /// shadow — the pair is what reads as a slab hovering above the page. Values
-  /// stay low-opacity on purpose: a dark, heavy shadow is what makes glass look
-  /// like a sticker.
-  static const floating = <BoxShadow>[
-    BoxShadow(
-      color: Color(0x1A1C1813),
-      blurRadius: 34,
-      spreadRadius: -16,
-      offset: Offset(0, 16),
-    ),
-    BoxShadow(
-      color: Color(0x0F1C1813),
-      blurRadius: 6,
-      spreadRadius: -2,
-      offset: Offset(0, 2),
-    ),
-  ];
+  static List<BoxShadow> get floating => AppColors.isDark
+      ? const [
+          BoxShadow(
+            color: Color(0x33000000),
+            blurRadius: 30,
+            spreadRadius: -14,
+            offset: Offset(0, 14),
+          ),
+        ]
+      : const [
+          BoxShadow(
+            color: Color(0x1A1C1813),
+            blurRadius: 34,
+            spreadRadius: -16,
+            offset: Offset(0, 16),
+          ),
+          BoxShadow(
+            color: Color(0x0F1C1813),
+            blurRadius: 6,
+            spreadRadius: -2,
+            offset: Offset(0, 2),
+          ),
+        ];
 
-  /// Round floating controls: the same idea at a smaller scale.
-  static const control = <BoxShadow>[
-    BoxShadow(
-      color: Color(0x1F1C1813),
-      blurRadius: 18,
-      spreadRadius: -6,
-      offset: Offset(0, 7),
-    ),
-    BoxShadow(
-      color: Color(0x0F1C1813),
-      blurRadius: 4,
-      spreadRadius: -1,
-      offset: Offset(0, 1),
-    ),
-  ];
+  static List<BoxShadow> get control => AppColors.isDark
+      ? const [
+          BoxShadow(
+            color: Color(0x40000000),
+            blurRadius: 18,
+            spreadRadius: -6,
+            offset: Offset(0, 7),
+          ),
+        ]
+      : const [
+          BoxShadow(
+            color: Color(0x1F1C1813),
+            blurRadius: 18,
+            spreadRadius: -6,
+            offset: Offset(0, 7),
+          ),
+          BoxShadow(
+            color: Color(0x0F1C1813),
+            blurRadius: 4,
+            spreadRadius: -1,
+            offset: Offset(0, 1),
+          ),
+        ];
 }
 
-/// Shared chrome metrics. The tab bar is opaque and lives outside the body,
-/// so pages pad for breathing room, never to clear the bar.
+/// Shared chrome metrics. The tab bar is a floating glass capsule that lives
+/// outside the body, so pages pad for breathing room, never to clear the bar.
 class AppLayout {
   AppLayout._();
 
@@ -348,66 +534,40 @@ class AppLayout {
   static const pagePad = EdgeInsets.symmetric(horizontal: 20);
   static const minTapTarget = 48.0;
 
-  /// Height of the floating bar's capsule — the glass itself, excluding the
-  /// room the raised Add disc needs above it and the system gesture inset.
-  static const navBarHeight = 76.0;
+  /// Height of the floating bar's capsule.
+  static const navBarHeight = 68.0;
 
-  /// Air between the physical bottom and the capsule: the bar floats, so it
-  /// never touches an edge.
-  static const navBarLift = 10.0;
-
-  /// How far the Add disc rises above the capsule. Doubles as the bar's own
-  /// top padding, so the disc breaks the material without ever overflowing the
-  /// bar's layout box — and therefore without perturbing the body's inset.
-  static const navBarAddOverhang = 10.0;
+  /// Air between the physical bottom and the capsule.
+  static const navBarLift = 8.0;
 
   /// Air on the left and right of the capsule.
-  static const navBarSideMargin = 16.0;
+  static const navBarSideMargin = 14.0;
 
   /// Air above the whole bar, added by the shell so the last row of a
-  /// scrollable tab stops clear of the raised disc.
-  static const navBarClearance = 16.0;
+  /// scrollable tab stops clear of the capsule.
+  static const navBarClearance = 12.0;
 
-  /// The selection indicator that slides behind the bar's active icon:
-  /// wider and taller than the icon it lights, so it reads as a lit slot
-  /// rather than a highlight drawn tight around the glyph.
-  static const navIndicatorW = 64.0;
-  static const navIndicatorH = 34.0;
+  /// The thin lit bar over the active destination.
+  static const navIndicatorW = 18.0;
+  static const navIndicatorH = 3.0;
 
-  /// Distance from the capsule's top rim to the indicator.
-  ///
-  /// Derived, not measured: each item centres a 28px icon box, a 3px gap and
-  /// its label inside the 76px capsule, putting the icon's centre at 29.9px —
-  /// so a 34px pill starting at 13px lands on it (30px), while the icon's own
-  /// top edge sits 19px down, clear of the 10px specular.
-  static const navIndicatorTop = 13.0;
+  /// Kept so older layouts and tests still compile.
+  static const navBarAddOverhang = 0.0;
+  static const addButtonSize = 52.0;
+  static const navIndicatorTop = 8.0;
 
-  /// Diameter of the Add disc.
-  static const addButtonSize = 56.0;
-
-  /// Bottom padding for scrollable pages.
   static const pageBottomPad = AppSpace.section;
 
-  /// Distance from the physical bottom to the top of the whole bar widget:
-  /// lift + capsule + the room the raised Add disc needs above it, plus the
-  /// system gesture inset.
-  ///
-  /// Reads [MediaQuery.viewPaddingOf], never [MediaQuery.paddingOf]. The shell
-  /// runs `extendBody: true`, and Scaffold *replaces* `MediaQuery.padding.bottom`
-  /// inside the body with the bar's own height — reading `padding` here would
-  /// count the bar twice and park anything positioned from this figure ~96px
-  /// too high. `viewPadding` is the raw system inset, and Scaffold does not
-  /// rewrite it.
+  /// Distance from the physical bottom to the top of the whole bar widget.
   static double floatingBarTopOf(BuildContext context) =>
       navBarLift +
       navBarHeight +
-      navBarAddOverhang +
       MediaQuery.viewPaddingOf(context).bottom;
 }
 
-/// The app's one push transition: a small lift and fade, identical on every
-/// platform. Replaces FadeUpwards so navigation reads the same on iOS and
-/// Android.
+/// The app's one push transition. The redesign removes decorative motion:
+/// screens appear immediately, and only motion the user asked for (a drag,
+/// a map pan) moves.
 class AppPageTransitionsBuilder extends PageTransitionsBuilder {
   const AppPageTransitionsBuilder();
 
@@ -419,16 +579,6 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    if (MediaQuery.disableAnimationsOf(context)) return child;
-    return FadeTransition(
-      opacity: animation,
-      child: SlideTransition(
-        position: Tween<Offset>(
-          begin: const Offset(0, 0.06),
-          end: Offset.zero,
-        ).animate(CurvedAnimation(parent: animation, curve: AppMotion.easeOut)),
-        child: child,
-      ),
-    );
+    return child;
   }
 }

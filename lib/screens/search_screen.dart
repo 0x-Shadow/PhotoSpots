@@ -88,7 +88,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           shape: BoxShape.circle,
                           border: Border.all(color: AppColors.hairline),
                         ),
-                        child: const Icon(Icons.arrow_back_rounded,
+                        child: Icon(Icons.arrow_back_rounded,
                             color: AppColors.textPrimary, size: 22),
                       ),
                     ),
@@ -99,14 +99,14 @@ class _SearchScreenState extends State<SearchScreen> {
                         focusNode: _focusNode,
                         autofocus: true,
                         textInputAction: TextInputAction.search,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 15,
                         ),
                         onChanged: (value) => setState(() => _query = value),
                         decoration: InputDecoration(
                           hintText: 'Places, cities, tags…',
-                          prefixIcon: const Icon(Icons.search_rounded,
+                          prefixIcon: Icon(Icons.search_rounded,
                               color: AppColors.textFaint, size: 20),
                           suffixIcon: hasQuery
                               ? IconButton(
@@ -116,7 +116,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                     setState(() => _query = '');
                                     _focusNode.requestFocus();
                                   },
-                                  icon: const Icon(Icons.close_rounded,
+                                  icon: Icon(Icons.close_rounded,
                                       color: AppColors.textFaint, size: 19),
                                 )
                               : null,
@@ -178,7 +178,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                             '${results.length == 1 ? 'spot' : 'spots'}'
                                         : '$filter · ${results.length} '
                                             '${results.length == 1 ? 'spot' : 'spots'}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textSecondary,
                                       fontSize: 12.5,
                                     ),
@@ -294,7 +294,7 @@ class _Suggestions extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 120),
       children: [
-        const Text(
+        Text(
           'Browse by tag',
           style: TextStyle(
             color: AppColors.textPrimary,
@@ -304,7 +304,7 @@ class _Suggestions extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Tap a tag to see every spot that fits.',
           style: TextStyle(
             color: AppColors.textSecondary,
@@ -332,7 +332,7 @@ class _Suggestions extends StatelessWidget {
                   ),
                   child: Text(
                     '#$tag',
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: AppColors.textSecondary,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,

@@ -81,7 +81,7 @@ class _EditSpotSheetState extends State<_EditSpotSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(
                 'Edit spot',
@@ -97,7 +97,7 @@ class _EditSpotSheetState extends State<_EditSpotSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Text(
                   _error!,
-                  style: const TextStyle(color: AppColors.danger, fontSize: 12.5),
+                  style: TextStyle(color: AppColors.danger, fontSize: 12.5),
                 ),
               ),
             Expanded(

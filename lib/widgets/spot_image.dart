@@ -79,7 +79,7 @@ class SpotImage extends StatelessWidget {
         return SizedBox(
           width: width,
           height: height,
-          child: const ColoredBox(
+          child: ColoredBox(
             color: AppColors.surfaceElevated,
             child: Center(
               child: SizedBox(

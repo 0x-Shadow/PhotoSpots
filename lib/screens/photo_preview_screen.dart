@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/spot.dart';
+import '../services/photo_format.dart';
 import '../theme/app_theme.dart';
 import '../widgets/photo_360_viewer.dart';
 
@@ -27,6 +28,10 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
   late PageController _controller;
   int _index = 0;
 
+  /// Photos the person chose to view as a sphere, for files whose metadata
+  /// was stripped before they reached the app.
+  final Set<int> _forced360 = {};
+
   @override
   void initState() {
     super.initState();
@@ -48,6 +53,9 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
         children: [
           PageView.builder(
             controller: _controller,
+            // A 360 photo owns horizontal drags to look around; the page
+            // cannot also claim them, or the sphere appears to ignore touch.
+            physics: _is360 ? const NeverScrollableScrollPhysics() : null,
             itemCount: widget.photos.length,
             onPageChanged: (i) => setState(() => _index = i),
             itemBuilder: (_, i) {
@@ -113,7 +121,48 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  if (widget.photos[_index].is360)
+                  if (!_is360 && _canOffer360)
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: _PreviewPressButton(
+                        semanticLabel: 'View as a 360 photo',
+                        onTap: () =>
+                            setState(() => _forced360.add(_index)),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 7,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0x99000000),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: const Color(0x33FFFFFF),
+                            ),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.threesixty_rounded,
+                                color: Colors.white,
+                                size: 14,
+                              ),
+                              SizedBox(width: 5),
+                              Text(
+                                'View as 360',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (_is360)
                     Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -181,7 +230,17 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
     );
   }
 
-  bool get _is360 => widget.photos[_index].is360;
+  bool get _is360 =>
+      widget.photos[_index].is360 || _forced360.contains(_index);
+
+  /// True when this photo is not tagged 360 but has the 2:1 shape of a
+  /// spherical capture, so the viewer can offer the switch instead of
+  /// silently showing a flattened panorama.
+  bool get _canOffer360 {
+    final photo = widget.photos[_index];
+    if (photo.is360 || photo.bytes == null) return false;
+    return PhotoFormat.looksEquirectangular(photo.bytes!);
+  }
 }
 
 /// Regular photo with pinch-to-zoom.

@@ -81,13 +81,13 @@ class _CommentsSectionState extends State<CommentsSection> {
       children: [
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.forum_outlined,
               color: AppColors.textSecondary,
               size: 18,
             ),
             const SizedBox(width: 8),
-            const Text(
+            Text(
               'Comments',
               style: TextStyle(
                 color: AppColors.textPrimary,
@@ -103,7 +103,7 @@ class _CommentsSectionState extends State<CommentsSection> {
                     ? state.spotById(widget.spotId)?.commentCount ?? 0
                     : comments.length,
               ),
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textFaint,
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -128,7 +128,7 @@ class _CommentsSectionState extends State<CommentsSection> {
               borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppColors.hairline),
             ),
-            child: const Text(
+            child: Text(
               'No comments yet. Share what you saw — light, timing, the best angle.',
               style: TextStyle(
                 color: AppColors.textSecondary,
@@ -164,7 +164,7 @@ class _CommentsSectionState extends State<CommentsSection> {
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(color: AppColors.hairline),
               ),
-              child: const Text(
+              child: Text(
                 'Sign in to post a comment',
                 style: TextStyle(
                   color: AppColors.accent,
@@ -186,7 +186,7 @@ class _CommentsSectionState extends State<CommentsSection> {
           ),
         if (!AppInfo.backendConfigured) ...[
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Demo mode: comments stay on this device.',
             style: TextStyle(color: AppColors.textFaint, fontSize: 12),
           ),
@@ -223,7 +223,7 @@ class _CommentTile extends StatelessWidget {
             width: 34,
             height: 34,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
@@ -252,7 +252,7 @@ class _CommentTile extends StatelessWidget {
                         comment.authorName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -262,7 +262,7 @@ class _CommentTile extends StatelessWidget {
                     const SizedBox(width: 7),
                     Text(
                       formatAgo(comment.createdAt),
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textFaint,
                         fontSize: 12,
                       ),
@@ -272,7 +272,7 @@ class _CommentTile extends StatelessWidget {
                 const SizedBox(height: 3),
                 Text(
                   comment.body,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 13,
                     height: 1.45,
@@ -283,7 +283,7 @@ class _CommentTile extends StatelessWidget {
           ),
           PopupMenuButton<String>(
             tooltip: 'Comment options',
-            icon: const Icon(
+            icon: Icon(
               Icons.more_vert_rounded,
               size: 16,
               color: AppColors.textFaint,
@@ -304,7 +304,7 @@ class _CommentTile extends StatelessWidget {
             },
             itemBuilder: (_) => [
               if (isOwn)
-                const PopupMenuItem(
+                PopupMenuItem(
                   value: 'delete',
                   child: Text(
                     'Delete comment',
@@ -353,7 +353,7 @@ class _Composer extends StatelessWidget {
             maxLines: 4,
             maxLength: 500,
             textCapitalization: TextCapitalization.sentences,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 14,
             ),
@@ -382,14 +382,14 @@ class _Composer extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
               ),
               child: posting
-                  ? const Padding(
+                  ? Padding(
                       padding: EdgeInsets.all(14),
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: AppColors.onAction,
                       ),
                     )
-                  : const Icon(
+                  : Icon(
                       Icons.send_rounded,
                       color: AppColors.onAction,
                       size: 20,

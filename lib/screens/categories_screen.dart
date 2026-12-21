@@ -35,11 +35,11 @@ class CategoriesScreen extends StatelessWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: const Color(0x14FFFFFF),
+                        color: AppColors.glassFillStrong,
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.hairline),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.arrow_back_rounded,
                         color: AppColors.textPrimary,
                         size: 20,
@@ -47,7 +47,7 @@ class CategoriesScreen extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -80,11 +80,11 @@ class CategoriesScreen extends StatelessWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: const Color(0x14FFFFFF),
+                        color: AppColors.glassFillStrong,
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.hairline),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.search_rounded,
                         color: AppColors.textPrimary,
                         size: 21,
@@ -215,7 +215,7 @@ class _CategoryCard extends StatelessWidget {
                             category.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
@@ -227,7 +227,7 @@ class _CategoryCard extends StatelessWidget {
                             '$count ${count == 1 ? 'spot' : 'spots'}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 12,
                             ),
@@ -235,7 +235,7 @@ class _CategoryCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.chevron_right_rounded,
                       color: AppColors.textFaint,
                       size: 18,

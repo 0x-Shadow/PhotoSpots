@@ -67,7 +67,7 @@ class SavedRow extends StatelessWidget {
                         spot.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 15.5,
                           fontWeight: FontWeight.w800,
@@ -77,12 +77,12 @@ class SavedRow extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          const Icon(Icons.star_rounded,
+                          Icon(Icons.star_rounded,
                               color: AppColors.star, size: 13),
                           const SizedBox(width: 3),
                           Text(
                             spot.rating.toStringAsFixed(1),
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 12.5,
                               fontWeight: FontWeight.w700,
@@ -90,7 +90,7 @@ class SavedRow extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           if (distanceKm != null) ...[
-                            const Icon(Icons.near_me_rounded,
+                            Icon(Icons.near_me_rounded,
                                 color: AppColors.textFaint, size: 12),
                             const SizedBox(width: 3),
                             Flexible(
@@ -98,14 +98,14 @@ class SavedRow extends StatelessWidget {
                                 formatDistance(distanceKm!, metric: metric),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontSize: 12.5,
                                 ),
                               ),
                             ),
                           ] else ...[
-                            const Icon(Icons.place_rounded,
+                            Icon(Icons.place_rounded,
                                 color: AppColors.textFaint, size: 13),
                             const SizedBox(width: 3),
                             Flexible(
@@ -113,7 +113,7 @@ class SavedRow extends StatelessWidget {
                                 spot.city,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontSize: 12.5,
                                 ),
@@ -137,12 +137,12 @@ class SavedRow extends StatelessWidget {
                         minWidth: AppLayout.minTapTarget,
                         minHeight: AppLayout.minTapTarget,
                       ),
-                      icon: const Icon(Icons.bookmark_remove_outlined,
+                      icon: Icon(Icons.bookmark_remove_outlined,
                           color: AppColors.textSecondary),
                     ),
                   )
                 else
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(right: 12),
                     child: Icon(Icons.chevron_right_rounded,
                         color: AppColors.textFaint, size: 20),

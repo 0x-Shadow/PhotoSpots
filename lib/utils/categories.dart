@@ -28,7 +28,7 @@ class SpotCategory {
   final String seed;
 }
 
-const spotCategories = <SpotCategory>[
+List<SpotCategory> get spotCategories => <SpotCategory>[
   SpotCategory(
     id: 'date',
     label: 'Date',

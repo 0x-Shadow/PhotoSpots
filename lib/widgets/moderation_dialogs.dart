@@ -88,14 +88,14 @@ Future<void> showReportSheet(
               children: [
                 Text(
                   targetType == 'spot' ? 'Report spot' : 'Report comment',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 20,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
+                Text(
                   'Help keep PhotoSpot safe and accurate. Reports are reviewed '
                   'under our Community Guidelines.',
                   style: TextStyle(
@@ -125,7 +125,7 @@ Future<void> showReportSheet(
                           Expanded(
                             child: Text(
                               item,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 color: AppColors.textPrimary,
                                 fontSize: 14,
                               ),
@@ -158,12 +158,12 @@ Future<void> showReportSheet(
                     onChanged: (v) => setSheetState(() => alsoBlock = v),
                     title: Text(
                       'Block ${authorName?.isNotEmpty == true ? authorName : 'this user'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textPrimary,
                         fontSize: 14,
                       ),
                     ),
-                    subtitle: const Text(
+                    subtitle: Text(
                       'Hide all spots and comments from this person.',
                       style: TextStyle(
                         color: AppColors.textSecondary,

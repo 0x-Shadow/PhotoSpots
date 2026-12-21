@@ -76,7 +76,7 @@ class LegalScreen extends StatelessWidget {
                 const SizedBox(height: 18),
               ],
               if (Validators.isSafeHttpsUrl(spec.externalUrl)) ...[
-                const Divider(height: 1, color: AppColors.hairline),
+                Divider(height: 1, color: AppColors.hairline),
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
                   onPressed: () => launchUrl(

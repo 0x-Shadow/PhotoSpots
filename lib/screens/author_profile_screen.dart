@@ -52,7 +52,7 @@ class AuthorProfileScreen extends StatelessWidget {
                       width: 58,
                       height: 58,
                       alignment: Alignment.center,
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
                           colors: [AppColors.accent, Color(0xFF7C6CFF)],
@@ -74,7 +74,7 @@ class AuthorProfileScreen extends StatelessWidget {
                         children: [
                           Text(
                             authorName.isEmpty ? 'Explorer' : authorName,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 19,
                               fontWeight: FontWeight.w800,
@@ -85,7 +85,7 @@ class AuthorProfileScreen extends StatelessWidget {
                             '${spots.length} ${spots.length == 1 ? 'spot' : 'spots'} · '
                             '${formatCount(totalSaves)} saves · '
                             '${formatCount(totalLikes)} likes',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 12.5,
                             ),
@@ -97,7 +97,7 @@ class AuthorProfileScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 22),
-              const Text(
+              Text(
                 'Shared spots',
                 style: TextStyle(
                   color: AppColors.textPrimary,
@@ -145,7 +145,7 @@ class AuthorProfileScreen extends StatelessWidget {
                                     spot.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textPrimary,
                                       fontSize: 15,
                                       fontWeight: FontWeight.w700,
@@ -156,7 +156,7 @@ class AuthorProfileScreen extends StatelessWidget {
                                     spot.city.isNotEmpty
                                         ? spot.city
                                         : 'Photo spot',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: AppColors.textSecondary,
                                       fontSize: 12.5,
                                     ),
@@ -164,7 +164,7 @@ class AuthorProfileScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-                            const Icon(
+                            Icon(
                               Icons.chevron_right_rounded,
                               color: AppColors.textFaint,
                             ),
