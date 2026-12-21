@@ -33,7 +33,6 @@ class SpotPin extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = pinStyleForSpot(spot);
     final width = selected ? MapPinMetrics.selectedWidth : MapPinMetrics.width;
     final height = selected
         ? MapPinMetrics.selectedHeight
@@ -43,9 +42,9 @@ class SpotPin extends StatelessWidget {
     // The reference pins are light card pins with dark glyphs; the selected
     // one fills with the signal colour. Photos replace the glyph when zoomed
     // in, which is the app's own addition.
-    final bodyColor = selected ? AppColors.accent : const Color(0xFFF3F6FB);
-    final rimColor = selected ? const Color(0xFFFFFFFF) : const Color(0xFFC9D3E3);
-    final glyphColor = selected ? Colors.white : style.color;
+    final bodyColor = AppColors.accent;
+    const rimColor = Colors.white;
+    const glyphColor = Colors.white;
 
     final glyph = showPhoto
         ? ClipOval(
@@ -57,7 +56,7 @@ class SpotPin extends StatelessWidget {
               cacheWidth: 128,
             ),
           )
-        : Icon(style.icon, color: glyphColor, size: head * 0.88);
+        : Icon(Icons.circle_rounded, color: glyphColor, size: head * 0.52);
 
     return RepaintBoundary(
       child: SizedBox(
@@ -190,7 +189,9 @@ class _PinPainter extends CustomPainter {
       )
       ..close();
 
-    canvas.drawShadow(path, const Color(0xCC000000), selected ? 9 : 5, false);
+    if (selected) {
+      canvas.drawShadow(path, const Color(0x88000000), 4, false);
+    }
 
     final fill = Paint()
       ..shader = LinearGradient(
@@ -237,79 +238,34 @@ class _PinPainter extends CustomPainter {
       oldDelegate.selected != selected;
 }
 
-/// A live location dot with one slow expanding halo. Motion is skipped when the
-/// platform asks for reduced animation.
-class PulsingLocationDot extends StatefulWidget {
+/// A static location indicator that stays inexpensive while the map moves.
+class PulsingLocationDot extends StatelessWidget {
   const PulsingLocationDot({super.key, this.size = 26});
 
   final double size;
 
   @override
-  State<PulsingLocationDot> createState() => _PulsingLocationDotState();
-}
-
-class _PulsingLocationDotState extends State<PulsingLocationDot>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 2400),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _controller.stop();
-    } else if (!_controller.isAnimating) {
-      _controller.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final size = widget.size;
-    // Its own layer: without this, the halo's 60fps ticker repaints every
-    // pin in the marker layer on every frame, map idle or not.
     return RepaintBoundary(
       child: SizedBox(
         width: size,
         height: size,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) {
-                final t = _controller.value;
-                return Container(
-                  width: size * (0.55 + 0.45 * t),
-                  height: size * (0.55 + 0.45 * t),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.accent.withValues(alpha: 0.26 * (1 - t)),
-                  ),
-                );
-              },
-            ),
-            Container(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: AppColors.accent.withValues(alpha: 0.18),
+          ),
+          child: Center(
+            child: Container(
               width: size * 0.52,
               height: size * 0.52,
               decoration: BoxDecoration(
                 color: AppColors.accent,
                 shape: BoxShape.circle,
                 border: Border.all(color: Colors.white, width: 2.5),
-                boxShadow: const [
-                  BoxShadow(color: Color(0x66000000), blurRadius: 8),
-                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );

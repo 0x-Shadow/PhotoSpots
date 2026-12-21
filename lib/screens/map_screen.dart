@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -15,8 +14,8 @@ import '../widgets/location_prompt.dart';
 import '../state/settings_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
-import '../utils/actions.dart';
 import '../utils/categories.dart';
+import '../utils/actions.dart';
 import '../utils/format.dart';
 import '../utils/navigation.dart';
 import '../utils/ranking.dart';
@@ -32,16 +31,10 @@ enum _MapSort { recommended, nearest, topRated, saved }
 class _MapMetrics {
   _MapMetrics._();
 
-  static const searchRowTop = AppSpace.sm;
-  static const searchBarHeight = 48.0;
-
-  /// One gap under the search field.
-  static const filterRowTop = searchRowTop + searchBarHeight + AppSpace.sm;
-
-  static const cardPhotoHeight = 116.0;
+  static const cardPhotoHeight = 126.0;
 
   /// Card padding (10) above and below the photo.
-  static const cardHeight = cardPhotoHeight + 20;
+  static const cardHeight = cardPhotoHeight + 56;
 
   /// Where the right-hand control column stops so the card and the Add button
   /// both stay clear.
@@ -81,14 +74,10 @@ class _MapScreenState extends State<MapScreen> {
   LatLng? _lastCenteredLocation;
   DateTime? _lastMarkerTap;
 
-  /// Marker culling & throttling. Rebuilding pins on every pinch-zoom frame
-  /// causes lag when zooming in and out, so camera updates are coalesced via
-  /// [_cameraThrottle] and settled cleanly when the gesture ends.
+  /// Keep a buffered viewport and refresh pins when camera gestures settle.
   LatLngBounds? _bufferedBounds;
   double _zoom = 12.5;
   bool _showPhotoPins = true;
-  Timer? _cameraThrottle;
-  MapCamera? _latestCamera;
   LatLng? _lastGeoFetchCenter;
 
   /// Memoized filtered+sorted list so pan/zoom frames never recompute Haversine
@@ -219,28 +208,13 @@ class _MapScreenState extends State<MapScreen> {
     MapScreen.spotCardOpen.value = id != null;
   }
 
-  /// The selected spot, but only while it is visible under the active filter
-  /// and search query.
-  /// Coalesces camera updates so pinch-zooming in/out never triggers 60fps
-  /// marker rebuilds. Culling & zoom-level thresholds update at most ~7 times
-  /// per second while moving, plus immediately once the gesture finishes.
-  void _onCameraChanged(MapCamera camera) {
-    if (!_mapReady) return;
-    _latestCamera = camera;
-    if (_cameraThrottle?.isActive ?? false) return;
-    _cameraThrottle = Timer(const Duration(milliseconds: 140), () {
-      if (mounted && _latestCamera != null) {
-        _applyCameraState(_latestCamera!);
-      }
-    });
-  }
-
+  /// Refresh the buffered marker set after a gesture settles. The map handles
+  /// camera movement itself while the user is dragging.
   void _onMapEvent(MapEvent event) {
     if (!_mapReady) return;
     if (event is MapEventMoveEnd ||
         event is MapEventFlingAnimationEnd ||
         event is MapEventDoubleTapZoomEnd) {
-      _cameraThrottle?.cancel();
       _applyCameraState(event.camera);
       _maybeFetchNearby(event.camera.center);
     }
@@ -359,9 +333,9 @@ class _MapScreenState extends State<MapScreen> {
     // disappears from under its own card.
     // Every pin is a widget that MarkerLayer re-lays out on each camera frame,
     // so the ceiling is what keeps a dense city scrolling at frame rate.
-    if (visible.length > 140) {
+    if (visible.length > 70) {
       visible.sort((a, b) => b.rating.compareTo(a.rating));
-      visible = visible.sublist(0, 140);
+      visible = visible.sublist(0, 70);
     }
     final selected = _selectedId;
     if (selected != null && !visible.any((spot) => spot.id == selected)) {
@@ -386,7 +360,6 @@ class _MapScreenState extends State<MapScreen> {
   @override
   void dispose() {
     MapScreen.spotCardOpen.value = false;
-    _cameraThrottle?.cancel();
     MapScreen.focusRequest.removeListener(_onFocusRequested);
     _searchController.dispose();
     _mapController.dispose();
@@ -457,6 +430,33 @@ class _MapScreenState extends State<MapScreen> {
       LatLng(state.userLocation!.latitude, state.userLocation!.longitude),
       14,
     );
+  }
+
+  Future<void> _openFilterSheet() async {
+    final choice = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (var i = 0; i < spotFilters.length; i++)
+              ListTile(
+                title: Text(spotFilters[i].label),
+                trailing: spotFilters[i].categoryId == _filterCategoryId
+                    ? Icon(Icons.check_rounded, color: AppColors.accent)
+                    : null,
+                onTap: () => Navigator.of(context).pop(i),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || choice == null) return;
+    setState(() {
+      _filterCategoryId = spotFilters[choice].categoryId;
+      _setSelected(null);
+    });
   }
 
   Future<void> _openSortSheet() async {
@@ -565,7 +565,6 @@ class _MapScreenState extends State<MapScreen> {
                     InteractiveFlag.doubleTapZoom |
                     InteractiveFlag.flingAnimation,
               ),
-              onPositionChanged: (camera, _) => _onCameraChanged(camera),
               onMapEvent: _onMapEvent,
               onMapReady: () {
                 final camera = _mapController.camera;
@@ -651,7 +650,7 @@ class _MapScreenState extends State<MapScreen> {
           ),
         ),
 
-        // Floating glass search + sort.
+        // Floating search and location controls.
         Positioned(
           top: 0,
           left: 0,
@@ -718,13 +717,11 @@ class _MapScreenState extends State<MapScreen> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  GlassIconButton(
-                    icon: Icons.tune_rounded,
-                    semanticLabel: 'Sort spots',
-                    onTap: _openSortSheet,
-                    size: 48,
-                    iconSize: 19,
-                    form: GlassForm.flat,
+                  _MapControl(
+                    icon: Icons.near_me_rounded,
+                    semanticLabel: 'Go to my location',
+                    loading: state.locationLoading,
+                    onTap: _goToMyLocation,
                   ),
                 ],
               ),
@@ -774,85 +771,6 @@ class _MapScreenState extends State<MapScreen> {
                 ),
         ),
 
-        // Filter chips, one row under the search field.
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.only(top: _MapMetrics.filterRowTop),
-              child: SizedBox(
-                height: 44,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  itemCount: spotFilters.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (_, i) {
-                    final filter = spotFilters[i];
-                    final active = filter.categoryId == _filterCategoryId;
-                    return GestureDetector(
-                      onTap: () => setState(() {
-                        // Tapping the active chip clears it; "All" always
-                        // resets the filter.
-                        _filterCategoryId = filter.categoryId == null || active
-                            ? null
-                            : filter.categoryId;
-                        if (_selectedId != null &&
-                            !_visible(state).any((s) => s.id == _selectedId)) {
-                          _setSelected(null);
-                        }
-                      }),
-                      child: Container(
-                        alignment: Alignment.center,
-                        padding: const EdgeInsets.symmetric(horizontal: 15),
-                        decoration: BoxDecoration(
-                          color: active
-                              ? AppColors.action
-                              : const Color(0xD90F0F11),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: active
-                                ? AppColors.action
-                                : const Color(0x2EFFFFFF),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (active) ...[
-                              Icon(
-                                Icons.check_rounded,
-                                size: 14,
-                                color: AppColors.onAction,
-                              ),
-                              const SizedBox(width: 5),
-                            ],
-                            Text(
-                              filter.label,
-                              style: TextStyle(
-                                color: active
-                                    ? AppColors.onAction
-                                    : AppColors.textSecondary,
-                                fontSize: 12.5,
-                                fontWeight: active
-                                    ? FontWeight.w800
-                                    : FontWeight.w600,
-                                height: 1.1,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-          ),
-        ),
-
         // One control column on the right. It sits clear of the Add button
         // when nothing is selected, and above the spot card when one is.
         Positioned(
@@ -883,10 +801,15 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               if (state.hasReferenceFix) const SizedBox(height: 8),
               _MapControl(
-                icon: Icons.my_location_rounded,
-                semanticLabel: 'Go to my location',
-                loading: state.locationLoading,
-                onTap: _goToMyLocation,
+                icon: Icons.filter_alt_outlined,
+                semanticLabel: 'Filter spots',
+                onTap: _openFilterSheet,
+              ),
+              const SizedBox(height: 8),
+              _MapControl(
+                icon: Icons.tune_rounded,
+                semanticLabel: 'Sort spots',
+                onTap: _openSortSheet,
               ),
             ],
           ),
@@ -942,9 +865,19 @@ class _MapScreenState extends State<MapScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: AnimatedSwitcher(
-                  duration: Duration.zero,
-                  switchInCurve: Curves.linear,
-                  switchOutCurve: Curves.linear,
+                  duration: AppMotion.durationOf(context, AppMotion.quick),
+                  switchInCurve: AppMotion.easeOut,
+                  switchOutCurve: Curves.easeIn,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.12),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
                   child: selected == null
                       ? const SizedBox.shrink(key: ValueKey('no-selection'))
                       : _PlaceCard(
@@ -976,19 +909,7 @@ class _MapScreenState extends State<MapScreen> {
 
     final pin = SpotPin(spot: spot, selected: selected, showPhoto: showPhoto);
 
-    // Only the active pin animates. A TweenAnimationBuilder per marker would
-    // spawn a ticker for every pin on the map and rebuild them all on each
-    // camera settle.
-    final Widget child = selected
-        ? TweenAnimationBuilder<double>(
-            duration: AppMotion.quick,
-            curve: AppMotion.easeOut,
-            tween: Tween(begin: 0.82, end: 1.0),
-            builder: (context, scale, pin) =>
-                Transform.scale(scale: scale, child: pin),
-            child: pin,
-          )
-        : pin;
+    final Widget child = pin;
 
     // The tail tip is the anchor, so the pin points at the coordinate.
     return Marker(
@@ -996,15 +917,19 @@ class _MapScreenState extends State<MapScreen> {
       width: width,
       height: height,
       alignment: Alignment.topCenter,
-      child: GestureDetector(
-        onTap: () {
-          FocusManager.instance.primaryFocus?.unfocus();
-          _lastMarkerTap = DateTime.now();
-          setState(() => _setSelected(spot.id));
-          _moveMap(spot.location, 15);
-        },
-        behavior: HitTestBehavior.opaque,
-        child: child,
+      child: Semantics(
+        button: true,
+        label: 'Preview ${spot.title}',
+        selected: selected,
+        child: GestureDetector(
+          onTap: () {
+            FocusManager.instance.primaryFocus?.unfocus();
+            _lastMarkerTap = DateTime.now();
+            setState(() => _setSelected(spot.id));
+          },
+          behavior: HitTestBehavior.opaque,
+          child: child,
+        ),
       ),
     );
   }
@@ -1077,7 +1002,7 @@ class _FallbackNotice extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 460),
         padding: const EdgeInsets.only(left: 14, right: 4, top: 4, bottom: 4),
         decoration: BoxDecoration(
-          color: const Color(0xE61A1A1D),
+          color: AppColors.surfaceElevated,
           borderRadius: BorderRadius.circular(999),
           border: Border.all(color: AppColors.hairline),
         ),
@@ -1117,8 +1042,7 @@ class _FallbackNotice extends StatelessWidget {
   }
 }
 
-/// The floating preview for a tapped pin: a frosted card that leads with the
-/// photo and shows the live engagement the ranking actually uses.
+/// A photo-led preview with separate open and save actions.
 class _PlaceCard extends StatelessWidget {
   const _PlaceCard({
     super.key,
@@ -1126,7 +1050,6 @@ class _PlaceCard extends StatelessWidget {
     this.distanceKm,
     this.onClose,
   });
-
   final Spot spot;
   final double? distanceKm;
   final VoidCallback? onClose;
@@ -1134,99 +1057,83 @@ class _PlaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = context.watch<AppState>();
-    final saved = state.isSaved(spot.id);
     final metric = context.watch<SettingsState>().metricUnits;
-    final live = state.realtimeConnected;
-
-    return GestureDetector(
-      onTap: () => openSpot(context, spot),
-      child: GlassPanel(
-        borderRadius: AppRadius.xl,
-        // Flat, like the rest of the map's chrome: this card floats over a map
-        // that is still moving, so a backdrop blur would re-sample the whole
-        // viewport under it on every frame of a pan.
-        form: GlassForm.flat,
-        padding: const EdgeInsets.all(10),
-        child: Row(
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.md),
+    final saved = state.isSaved(spot.id);
+    return Material(
+      color: AppColors.surfaceElevated,
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(
+            button: true,
+            label: 'Open ${spot.title}',
+            child: GestureDetector(
+              onTap: () => openSpot(context, spot),
               child: SizedBox(
-                width: 104,
-                height: _MapMetrics.cardPhotoHeight,
+                height: 126,
+                width: double.infinity,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    SpotImage(
-                      photo: spot.coverPhoto,
-                      cacheWidth: 240,
-                      iconSize: 26,
-                    ),
-                    const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [Color(0x33000000), Color(0x00000000)],
-                        ),
-                      ),
-                    ),
-                    // Close sits on the photo with a full 44pt touch area so
-                    // it never needs a tiny circle of its own.
-                    if (onClose != null)
-                      Positioned(
-                        left: 0,
-                        top: 0,
-                        child: PressButton(
-                          semanticLabel: 'Close place card',
-                          onTap: onClose!,
-                          child: SizedBox(
-                            width: 44,
-                            height: 44,
-                            child: Center(
-                              child: Container(
-                                width: 26,
-                                height: 26,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: const Color(0xB3000000),
-                                  border: Border.all(
-                                    color: const Color(0x33FFFFFF),
-                                  ),
-                                ),
-                                child: const Icon(
-                                  Icons.close_rounded,
-                                  color: Colors.white,
-                                  size: 16,
-                                ),
-                              ),
-                            ),
+                    SpotImage(photo: spot.coverPhoto, cacheWidth: 720),
+                    const IgnorePointer(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0x00000000), Color(0xB8000000)],
+                            stops: [0.2, 1],
                           ),
                         ),
                       ),
-                    if (spot.bestTime != null)
-                      Positioned(
-                        left: 7,
-                        bottom: 7,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xA6000000),
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: const Color(0x26FFFFFF)),
-                          ),
-                          child: Text(
-                            spot.bestTime!,
+                    ),
+                    Positioned(
+                      left: 14,
+                      right: 52,
+                      bottom: 12,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            spot.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 12,
+                              fontSize: 20,
                               fontWeight: FontWeight.w700,
+                              letterSpacing: -0.5,
                             ),
+                          ),
+                          if (distanceKm != null || spot.city.isNotEmpty)
+                            Text(
+                              distanceKm == null
+                                  ? spot.city
+                                  : formatDistance(distanceKm!, metric: metric),
+                              style: const TextStyle(
+                                color: Colors.white70,
+                                fontSize: 13,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (onClose != null)
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: IconButton(
+                          tooltip: 'Close place card',
+                          onPressed: onClose,
+                          style: IconButton.styleFrom(
+                            backgroundColor: const Color(0x99000000),
+                          ),
+                          icon: const Icon(
+                            Icons.close_rounded,
+                            color: Colors.white,
                           ),
                         ),
                       ),
@@ -1234,241 +1141,39 @@ class _PlaceCard extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                mainAxisSize: MainAxisSize.min,
-                children: [
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Row(
+              children: [
+                if (spot.reviewCount > 0) ...[
+                  Icon(Icons.star_rounded, color: AppColors.star, size: 18),
+                  const SizedBox(width: 4),
                   Text(
-                    spot.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                    spot.rating.toStringAsFixed(1),
                     style: TextStyle(
                       color: AppColors.textPrimary,
-                      fontSize: 16,
-                      height: 1.15,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.4,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.place_rounded,
-                        color: AppColors.textSecondary,
-                        size: 13,
-                      ),
-                      const SizedBox(width: 3),
-                      Flexible(
-                        child: Text(
-                          [
-                            if (spot.city.isNotEmpty) spot.city,
-                            if (distanceKm != null)
-                              formatDistance(distanceKm!, metric: metric),
-                          ].join(' · '),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                      if (live) ...[
-                        const SizedBox(width: 7),
-                        const _LiveBadge(),
-                      ],
-                    ],
-                  ),
-                  const SizedBox(height: 9),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.star_rounded,
-                        color: AppColors.star,
-                        size: 13,
-                      ),
-                      const SizedBox(width: 3),
-                      Text(
-                        spot.rating.toStringAsFixed(1),
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      _StatChip(
-                        icon: Icons.favorite_rounded,
-                        value: formatCount(spot.likeCount),
-                        tint: AppColors.like,
-                      ),
-                      const SizedBox(width: 8),
-                      _StatChip(
-                        icon: Icons.forum_rounded,
-                        value: formatCount(spot.commentCount),
-                        tint: AppColors.textSecondary,
-                      ),
-                      const SizedBox(width: 8),
-                      _StatChip(
-                        icon: Icons.bookmark_rounded,
-                        value: formatCount(spot.saveCount),
-                        tint: AppColors.textSecondary,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 9),
-                  Row(
-                    children: [
-                      Text(
-                        'View spot',
-                        style: TextStyle(
-                          color: AppColors.textPrimary.withValues(alpha: 0.9),
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                      Icon(
-                        Icons.arrow_forward_rounded,
-                        color: AppColors.textSecondary,
-                        size: 14,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 4),
-            SizedBox(
-              height: _MapMetrics.cardPhotoHeight,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  PressButton(
-                    semanticLabel: saved ? 'Remove from saved' : 'Save spot',
-                    onTap: () => toggleSaveWithFeedback(context, spot),
-                    child: Container(
-                      width: AppLayout.minTapTarget,
-                      height: AppLayout.minTapTarget,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: saved
-                            ? AppColors.action
-                            : const Color(0x1FFFFFFF),
-                        border: Border.all(
-                          color: saved
-                              ? AppColors.action
-                              : AppColors.glassBorder,
-                        ),
-                      ),
-                      child: Icon(
-                        saved
-                            ? Icons.bookmark_rounded
-                            : Icons.bookmark_outline_rounded,
-                        color: saved
-                            ? AppColors.onAction
-                            : AppColors.textPrimary,
-                        size: 18,
-                      ),
-                    ),
-                  ),
-                  PressButton(
-                    semanticLabel: 'Directions to ${spot.title}',
-                    onTap: () => openDirections(context, spot),
-                    child: Container(
-                      width: AppLayout.minTapTarget,
-                      height: AppLayout.minTapTarget,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: const Color(0x14FFFFFF),
-                        border: Border.all(color: AppColors.glassBorder),
-                      ),
-                      child: Icon(
-                        Icons.near_me_rounded,
-                        color: AppColors.textPrimary,
-                        size: 20,
-                      ),
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _StatChip extends StatelessWidget {
-  const _StatChip({
-    required this.icon,
-    required this.value,
-    required this.tint,
-  });
-
-  final IconData icon;
-  final String value;
-  final Color tint;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 13, color: tint),
-        const SizedBox(width: 3),
-        Text(
-          value,
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// A quiet "live" marker: the community data on this card updates itself.
-class _LiveBadge extends StatelessWidget {
-  const _LiveBadge();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: BoxDecoration(
-        color: AppColors.success.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 4,
-            height: 4,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: AppColors.success,
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-          SizedBox(width: 4),
-          Text(
-            'Live',
-            style: TextStyle(
-              color: AppColors.success,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.2,
+                const Spacer(),
+                IconButton(
+                  tooltip: saved ? 'Remove from saved' : 'Save spot',
+                  onPressed: () => toggleSaveWithFeedback(context, spot),
+                  icon: Icon(
+                    saved
+                        ? Icons.bookmark_rounded
+                        : Icons.bookmark_outline_rounded,
+                    color: saved ? AppColors.accent : AppColors.textSecondary,
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () => openSpot(context, spot),
+                  icon: const Icon(Icons.arrow_forward_rounded, size: 18),
+                  label: const Text('View spot'),
+                ),
+              ],
             ),
           ),
         ],

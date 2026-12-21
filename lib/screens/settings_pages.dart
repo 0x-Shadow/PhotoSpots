@@ -60,8 +60,9 @@ class AccountSettingsPage extends StatelessWidget {
                   icon: Icons.person_add_alt_1_rounded,
                   label: 'Sign in or create account',
                   subtitle: 'Publish spots, comment and sync your saves',
-                  onTap: () => Navigator.of(context)
-                      .push(AppMotion.slideUp(const AuthScreen())),
+                  onTap: () =>
+                      Navigator.of(context)
+                          .push(AppMotion.slideUp(const AuthScreen())),
                 ),
             ],
           ),
@@ -101,9 +102,9 @@ class AccountSettingsPage extends StatelessWidget {
                 onTap: () async {
                   await auth.signOut();
                   if (!context.mounted) return;
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Signed out.')),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(const SnackBar(content: Text('Signed out.')));
                 },
               ),
             ],
@@ -125,7 +126,8 @@ class AccountSettingsPage extends StatelessWidget {
         ],
         SettingsSection(
           title: 'Account removal without the app',
-          footnote: 'Google Play asks for a web page that works after an '
+          footnote:
+              'Google Play asks for a web page that works after an '
               'uninstall. This opens that page.',
           children: [
             SettingsRow(
@@ -230,8 +232,7 @@ class AccountSettingsPage extends StatelessWidget {
                         contentPadding: EdgeInsets.zero,
                         title: Text(
                           'User ${id.length > 8 ? id.substring(0, 8) : id}',
-                          style:
-                              TextStyle(color: AppColors.textPrimary),
+                          style: TextStyle(color: AppColors.textPrimary),
                         ),
                         trailing: TextButton(
                           onPressed: () async {
@@ -281,8 +282,9 @@ class AccountSettingsPage extends StatelessWidget {
     if (!context.mounted) return;
     if (res.success) await app.clearAllLocalActivity();
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(res.message ?? 'Account deleted.')));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(res.message ?? 'Account deleted.')));
   }
 }
 
@@ -328,6 +330,11 @@ class _MapSettingsPageState extends State<MapSettingsPage> {
               ? 'Paste a CARTO API key to use this style.'
               : 'CARTO is served with your own key.',
           children: [
+            SettingsChoiceRow(
+              label: 'Match appearance',
+              selected: settings.mapStyle == 'auto',
+              onTap: () => settings.setMapStyle('auto'),
+            ),
             for (final style in [
               TileSources.dark,
               TileSources.street,
@@ -463,7 +470,8 @@ class FeedSettingsPage extends StatelessWidget {
           children: [
             SettingsInfoRow(
               label: 'From',
-              value: '${app.savedIds.length} saves · '
+              value:
+                  '${app.savedIds.length} saves · '
                   '${app.likedCount} likes · ${app.viewedCount} views',
             ),
             SettingsInfoRow(
@@ -489,10 +497,7 @@ class FeedSettingsPage extends StatelessWidget {
     );
   }
 
-  Future<void> _chooseSort(
-    BuildContext context,
-    SettingsState settings,
-  ) async {
+  Future<void> _chooseSort(BuildContext context, SettingsState settings) async {
     final picked = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
@@ -712,9 +717,9 @@ class AboutSettingsPage extends StatelessWidget {
             SettingsRow(
               icon: Icons.gavel_rounded,
               label: 'Terms of Service',
-              onTap: () => Navigator.of(context).push(
-                AppMotion.slideUp(const LegalScreen(doc: LegalDoc.terms)),
-              ),
+              onTap: () => Navigator.of(
+                context,
+              ).push(AppMotion.slideUp(const LegalScreen(doc: LegalDoc.terms))),
             ),
             SettingsRow(
               icon: Icons.shield_outlined,
@@ -747,10 +752,7 @@ class AboutSettingsPage extends StatelessWidget {
         Center(
           child: Text(
             'Made for people who go out for the light.',
-            style: TextStyle(
-              color: AppColors.textFaint,
-              fontSize: 12.5,
-            ),
+            style: TextStyle(color: AppColors.textFaint, fontSize: 12.5),
           ),
         ),
       ],

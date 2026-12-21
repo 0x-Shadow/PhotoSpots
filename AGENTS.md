@@ -34,10 +34,11 @@ C:/Users/nikol/flutter/bin/flutter build apk --release   # release is CI-driven
 
 Two modes, one system:
 
-- Light: warm paper `#F5F3EE`, white glass, terracotta `#C2410C`.
-- Dark: ink-blue ground `#0B0F17`, solid charcoal cards, blue `#4C8DFF`.
-  Night surfaces are opaque: `GlassPanel` drops the blur and the specular in
-  dark mode, so nothing turns grey over the page.
+- Light: cool daylight `#F4F6FB`, white surfaces, blue `#2865E3`.
+- Dark: ink-blue ground `#0B0F17`, blue `#4C8DFF`.
+  Both modes share the light layout, component structure and glass treatment.
+  Only palette values and system brightness change.
+- Map overlays and the bottom bar use flat material to avoid sampling the moving map.
 - The bottom bar has four destinations plus a filled round add action in the
   middle. It opens the submit sheet and never takes a selected state.
 - A mode switch remounts `MaterialApp` (keyed by appearance). `const` widgets
@@ -49,8 +50,9 @@ Rules that bind every screen:
    hard-code a colour for text, ground or border. Photo overlays may use
    white/black scrims because they sit on a photograph.
 2. No tracked-capital labels, no eyebrow above a heading. Sentence case.
-3. No animation on navigation, lists or presses. Motion only follows a
-   gesture the user made (map pan, 360 look, sheet drag).
+3. Use short transitions for routes, selection, upload steps and presses.
+   Respect reduced motion. Keep lists and map gestures free of decorative
+   animations and avoid continuous decorative motion.
 4. Cards are surfaces, not frames: one card layer, a hairline rim, no nested
    cards.
 5. Every tap target is at least 44 pt; every interactive control has a
@@ -66,7 +68,7 @@ Home, Map, Spot detail, Saved, Profile, All Spots, Empty Saved and Settings.
 | Area | Files |
 | --- | --- |
 | Tokens, themes, layout metrics | `lib/theme/app_theme.dart` |
-| Route helpers (instant) | `lib/theme/app_animations.dart` |
+| Route and motion helpers | `lib/theme/app_animations.dart` |
 | Shared UI kit | `lib/widgets/ui_kit.dart` |
 | Row used by every list | `lib/widgets/spot_row.dart` |
 | Glass material | `lib/widgets/glass.dart` |
@@ -76,6 +78,10 @@ Home, Map, Spot detail, Saved, Profile, All Spots, Empty Saved and Settings.
 | 360 detection | `lib/services/photo_format.dart` |
 | 360 viewer | `lib/widgets/photo_360_viewer.dart` |
 | Tests | `test/` (harness in `test/helpers/test_harness.dart`) |
+| Account entry and first-use guide | `lib/screens/auth_screen.dart`, `lib/screens/onboarding_screen.dart` |
+| Launcher artwork | `tool/make_launcher_icons.py` |
+| Personal lists, stamps and reminders | `lib/state/spot_library.dart` |
+| Offline covers | `lib/services/offline_photos.dart` |
 
 ## 360 photos
 
@@ -87,6 +93,8 @@ Home, Map, Spot detail, Saved, Profile, All Spots, Empty Saved and Settings.
   surrounding `PageView` must set `NeverScrollableScrollPhysics` while the
   current photo is 360.
 - Uploads keep up to 4096 px for 360 and strip metadata from the file.
+- The submit form allows marking each cover photo as a stitched panorama.
+  Raw camera projects and video must first be exported as equirectangular images.
 
 ## Theme switching
 
@@ -101,3 +109,11 @@ them in fields, or it will keep the old mode.
   must run (`supabase_setup.sql`, `supabase_fix_photos_is360.sql`).
 - Visual checks are done by rendering widget screenshots; there is no
   configured web build and no emulator in CI.
+
+## Home-screen light widget
+
+Android uses an app widget and iOS uses a WidgetKit extension. The app supplies
+up to three days of golden-hour windows for the first saved spot, or the first
+recommended spot when none are saved. Open the app to refresh the snapshot.
+iOS signing requires the shared app group `group.com.photospot.photospot` on
+both targets.

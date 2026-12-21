@@ -45,6 +45,7 @@ Widget testApp({
         ),
     ],
     child: MaterialApp(
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.forAppearance(appearance),
       home: home,
     ),

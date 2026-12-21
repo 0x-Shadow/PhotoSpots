@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
+import 'dart:ui' as ui show Size;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -11,6 +12,7 @@ import '../app_info.dart';
 import '../data/spot_repository.dart';
 import '../map/map_tile_layers.dart';
 import '../map/tile_sources.dart';
+import '../models/spot.dart';
 import '../services/geocoding.dart';
 import '../services/photo_compression.dart';
 import '../services/photo_format.dart';
@@ -24,6 +26,7 @@ import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/location_prompt.dart';
+import '../widgets/framing_guide.dart';
 import '../widgets/map_pin.dart';
 import '../widgets/photo_360_viewer.dart';
 import '../widgets/spot_details_form.dart';
@@ -34,17 +37,11 @@ import 'legal_screen.dart';
 /// to tell the user, because it decides whether they have to move the map.
 enum _LocationSource { none, photo, device, map }
 
-/// One page, top to bottom: photos, then where it is, then the details.
-///
-/// There used to be two steps, which meant the person had to finish one screen
-/// before they could see whether the pin had even been found. The whole job is
-/// one short scroll now, and the only thing pinned to the bottom is the action
-/// that publishes.
+/// A three-step composer for photos, location and spot details.
 class SubmitScreen extends StatefulWidget {
   const SubmitScreen({super.key, this.initialStep = 0});
 
-  /// Kept for callers that used to open the composer at a step. The composer
-  /// no longer has steps, so this is ignored.
+  /// Retained for compatibility with existing callers.
   final int initialStep;
 
   static LatLng initialPin(AppState state, {LatLng? mapCenter}) {
@@ -57,6 +54,8 @@ class SubmitScreen extends StatefulWidget {
 }
 
 class _SubmitScreenState extends State<SubmitScreen> {
+  int _step = 0;
+  bool _forward = true;
   bool _usingDemoSeed = false;
 
   final _draft = SpotDraftController();
@@ -84,6 +83,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
   bool _searchEmpty = false;
   bool _resolving = false;
   bool _picking = false;
+  String? _photoNotice;
   bool _mapReadyForPin = false;
   LatLng? _pendingCenter;
   LatLng? _suppressCenterAt;
@@ -190,7 +190,12 @@ class _SubmitScreenState extends State<SubmitScreen> {
         // Keep raw bytes out of public storage, but use safe converted output
         // for both preview and upload. This also handles raw/HEIC originals
         // that the platform image decoder cannot reliably display directly.
-        added.add(await compressForUpload(photo.bytes, is360: is360));
+        added.add(
+          await compressForUpload(
+            photo.bytes,
+            is360: is360 || PhotoFormat.looksEquirectangular(photo.bytes),
+          ),
+        );
         locations.add(gps);
         addedIs360.add(is360);
       }
@@ -210,12 +215,9 @@ class _SubmitScreenState extends State<SubmitScreen> {
           LatLng(firstGps.latitude, firstGps.longitude),
           source: _LocationSource.photo,
         );
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Location found in your photo — drag the map to nudge it.',
-            ),
-          ),
+        setState(
+          () => _photoNotice =
+              'Location found in your photo. Check the pin next.',
         );
         return;
       }
@@ -226,22 +228,14 @@ class _SubmitScreenState extends State<SubmitScreen> {
       final state = context.read<AppState>();
       if (state.hasCachedFix) {
         _applyLocation(state.referenceLocation, source: _LocationSource.device);
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'No location in that photo — the pin is on your position. '
-              'Drag the map if it was taken somewhere else.',
-            ),
-          ),
+        setState(
+          () => _photoNotice =
+              'Using your position. Adjust the pin on the next step.',
         );
       } else {
-        messenger.showSnackBar(
-          const SnackBar(
-            content: Text(
-              'No location in that photo — tap the map or use your location '
-              'to place the pin.',
-            ),
-          ),
+        setState(
+          () => _photoNotice =
+              'No photo location found. Place the pin on the next step.',
         );
       }
     } catch (error, stack) {
@@ -447,6 +441,8 @@ class _SubmitScreenState extends State<SubmitScreen> {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final app = context.read<AppState>();
+    Spot? published;
+    var addedPhotos = 0;
     setState(() => _submitting = true);
 
     try {
@@ -469,6 +465,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
         photoBytes: coverBytes,
         photoIs360: _coverIs360,
       );
+      published = spot;
 
       // Add the remaining photos to the spot gallery.
       if (_photoBytesList.length > 1 && mounted) {
@@ -480,6 +477,7 @@ class _SubmitScreenState extends State<SubmitScreen> {
             photoBytes: _photoBytesList[i],
             photoIs360: i < _is360List.length ? _is360List[i] : false,
           );
+          addedPhotos++;
           added++;
         }
         if (!mounted) return;
@@ -500,6 +498,17 @@ class _SubmitScreenState extends State<SubmitScreen> {
       );
     } catch (error) {
       if (!mounted) return;
+      if (published != null) {
+        navigator.pop();
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              'Spot published. $addedPhotos extra photos added. Open the spot to add the remaining photos.',
+            ),
+          ),
+        );
+        return;
+      }
       // Keep the real backend reason visible instead of hiding RLS/schema/
       // storage failures behind a retry loop that cannot work.
       debugPrint('Could not publish spot: $error');
@@ -531,116 +540,271 @@ class _SubmitScreenState extends State<SubmitScreen> {
         ? TileSources.street
         : settings.activeMapStyle;
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        leadingWidth: 64,
-        leading: PressButton(
-          semanticLabel: 'Close',
-          onTap: () => Navigator.of(context).maybePop(),
-          child: Container(
-            width: 36,
-            height: 36,
-            margin: const EdgeInsets.only(left: 16),
-            decoration: BoxDecoration(
-              color: AppColors.glassFillStrong,
-              shape: BoxShape.circle,
-              border: Border.all(color: AppColors.hairline, width: 0.8),
+    void moveTo(int next) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      setState(() {
+        _forward = next > _step;
+        if (_step == 1 && next != 1) _mapReadyForPin = false;
+        _step = next;
+      });
+    }
+
+    Future<void> close() async {
+      if (_step > 0) {
+        moveTo(_step - 1);
+        return;
+      }
+      if (_photoBytesList.isNotEmpty || _draft.name.isNotEmpty) {
+        final discard = await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Discard this draft?'),
+            content: const Text(
+              'Your selected photos and details will be lost.',
             ),
-            child: Icon(
-              Icons.close_rounded,
-              color: AppColors.textPrimary,
-              size: 19,
-            ),
-          ),
-        ),
-        title: const Text('New spot'),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        top: false,
-        child: ResponsiveBody(
-          maxWidth: 560,
-          child: Column(
-            children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
-                  children: [
-                    if (_usingDemoSeed) const _DemoNotice(),
-                    _PhotoSection(
-                      coverBytes: _coverBytes,
-                      coverIs360: _coverIs360,
-                      coverLocation: _coverLocation,
-                      photos: _photoBytesList,
-                      coverIndex: _coverIndex,
-                      picking: _picking,
-                      onPick: _pickPhotos,
-                      onSetCover: _setCover,
-                      onRemove: _removePhoto,
-                    ),
-                    const SizedBox(height: AppSpace.section),
-                    _LocationSection(
-                      source: _source,
-                      address: _address,
-                      pinned: _pinned,
-                      resolving: _resolving,
-                      searchController: _searchController,
-                      searching: _searching,
-                      searchFailed: _searchFailed,
-                      searchEmpty: _searchEmpty,
-                      suggestions: _suggestions,
-                      style: style,
-                      mapController: _mapController,
-                      onSearch: _search,
-                      onChoose: _chooseSuggestion,
-                      onMapReady: _onMapReady,
-                      onCenterChanged: _onCenterChanged,
-                      onUseMyLocation: _useMyLocation,
-                      onFallback: () {
-                        if (!_streetFallback) {
-                          setState(() => _streetFallback = true);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: AppSpace.section),
-                    const _SectionLabel('Details'),
-                    const SizedBox(height: AppSpace.md),
-                    SpotDetailsForm(
-                      controller: _draft,
-                      initialName: _draft.name,
-                      initialCity: _draft.city,
-                      cityEditable: _cityManual,
-                      submitting: _submitting,
-                      onPublish: _publish,
-                      showPublishButton: false,
-                    ),
-                    const SizedBox(height: AppSpace.sm),
-                    Center(
-                      child: TextButton(
-                        onPressed: () => Navigator.of(context).push(
-                          AppMotion.slideUp(
-                            const LegalScreen(doc: LegalDoc.guidelines),
-                          ),
-                        ),
-                        child: Text(
-                          'By publishing you agree to our Community Guidelines',
-                          style: TextStyle(
-                            color: AppColors.textFaint,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Keep editing'),
               ),
-              _PublishBar(
-                ready: _coverBytes != null && !_submitting,
-                submitting: _submitting,
-                onPublish: _publish,
+              TextButton(
+                onPressed: () => Navigator.pop(context, true),
+                child: const Text('Discard'),
               ),
             ],
+          ),
+        );
+        if (discard != true || !context.mounted) return;
+      }
+      if (context.mounted) Navigator.of(context).pop();
+    }
+
+    void advance() {
+      if (_step == 0) {
+        if (_coverBytes != null) moveTo(1);
+      } else if (_step == 1) {
+        if (_source == _LocationSource.none) {
+          setState(() {
+            _source = _LocationSource.map;
+            _usingDemoSeed = false;
+          });
+          _resolveAddress(_pinned);
+        }
+        moveTo(2);
+      } else {
+        _publish();
+      }
+    }
+
+    final content = switch (_step) {
+      0 => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _PhotoSection(
+            coverBytes: _coverBytes,
+            coverIs360: _coverIs360,
+            coverLocation: _coverLocation,
+            photos: _photoBytesList,
+            coverIndex: _coverIndex,
+            picking: _picking,
+            onPick: _pickPhotos,
+            onSetCover: _setCover,
+            onRemove: _removePhoto,
+            onSet360: (value) =>
+                setState(() => _is360List[_coverIndex] = value),
+          ),
+        ],
+      ),
+      1 => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Place the pin',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Drag the map or search for the viewpoint. Confirm the pin where the camera stood.',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 20),
+          _LocationSection(
+            source: _source,
+            address: _address,
+            pinned: _pinned,
+            resolving: _resolving,
+            searchController: _searchController,
+            searching: _searching,
+            searchFailed: _searchFailed,
+            searchEmpty: _searchEmpty,
+            suggestions: _suggestions,
+            style: style,
+            mapController: _mapController,
+            onSearch: _search,
+            onChoose: _chooseSuggestion,
+            onMapReady: _onMapReady,
+            onCenterChanged: _onCenterChanged,
+            onUseMyLocation: _useMyLocation,
+            onFallback: () {
+              if (!_streetFallback) setState(() => _streetFallback = true);
+            },
+          ),
+        ],
+      ),
+      _ => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Describe the spot',
+            style: Theme.of(context).textTheme.headlineSmall,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Add a name and a few details to help the next photographer.',
+            style: TextStyle(color: AppColors.textSecondary),
+          ),
+          const SizedBox(height: 16),
+          if (_coverBytes != null)
+            Material(
+              color: AppColors.surfaceElevated,
+              borderRadius: BorderRadius.circular(18),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: () => moveTo(1),
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.memory(
+                          _coverBytes!,
+                          width: 56,
+                          height: 56,
+                          fit: BoxFit.cover,
+                          cacheWidth: 160,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Location confirmed',
+                              style: TextStyle(
+                                color: AppColors.textPrimary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              _address.isNotEmpty ? _address : 'Map pin set',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: AppColors.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.edit_location_alt_outlined,
+                        color: AppColors.textSecondary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          const SizedBox(height: 22),
+          SpotDetailsForm(
+            controller: _draft,
+            initialName: _draft.name,
+            initialCity: _draft.city,
+            cityEditable: _cityManual,
+            submitting: _submitting,
+            onPublish: _publish,
+            showPublishButton: false,
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).push(
+              AppMotion.slideUp(const LegalScreen(doc: LegalDoc.guidelines)),
+            ),
+            child: const Text('Community guidelines'),
+          ),
+        ],
+      ),
+    };
+
+    return PopScope(
+      canPop: _step == 0 && _photoBytesList.isEmpty && _draft.name.isEmpty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) close();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.background,
+        appBar: AppBar(
+          leading: IconButton(
+            tooltip: _step == 0 ? 'Close' : 'Previous step',
+            onPressed: close,
+            icon: Icon(
+              _step == 0 ? Icons.close_rounded : Icons.arrow_back_rounded,
+            ),
+          ),
+          title: const Text('Share a spot'),
+        ),
+        body: SafeArea(
+          top: false,
+          child: ResponsiveBody(
+            maxWidth: 560,
+            child: Column(
+              children: [
+                _ComposerProgress(step: _step),
+                Expanded(
+                  child: AnimatedSwitcher(
+                    duration: AppMotion.durationOf(context, AppMotion.quick),
+                    switchInCurve: AppMotion.easeOut,
+                    transitionBuilder: (child, animation) => FadeTransition(
+                      opacity: animation,
+                      child: SlideTransition(
+                        position: Tween<Offset>(
+                          begin: Offset(_forward ? 0.035 : -0.035, 0),
+                          end: Offset.zero,
+                        ).animate(animation),
+                        child: child,
+                      ),
+                    ),
+                    child: ListView(
+                      key: ValueKey(_step),
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+                      children: [
+                        if (_step < 2 && _usingDemoSeed) const _DemoNotice(),
+                        content,
+                        if (_step == 0 && _photoNotice != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                _photoNotice!,
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                _ComposerFooter(
+                  step: _step,
+                  ready: _coverBytes != null && !_submitting,
+                  submitting: _submitting,
+                  onBack: close,
+                  onNext: advance,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -707,6 +871,7 @@ class _PhotoSection extends StatelessWidget {
     required this.onPick,
     required this.onSetCover,
     required this.onRemove,
+    required this.onSet360,
   });
 
   final Uint8List? coverBytes;
@@ -718,6 +883,7 @@ class _PhotoSection extends StatelessWidget {
   final ValueChanged<ImageSource> onPick;
   final ValueChanged<int> onSetCover;
   final ValueChanged<int> onRemove;
+  final ValueChanged<bool> onSet360;
 
   @override
   Widget build(BuildContext context) {
@@ -843,13 +1009,15 @@ class _PhotoSection extends StatelessWidget {
                       ),
                     ),
                   ),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x00000000), Color(0x8C000000)],
-                      stops: [0.55, 1.0],
+                const IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x00000000), Color(0x8C000000)],
+                        stops: [0.55, 1.0],
+                      ),
                     ),
                   ),
                 ),
@@ -880,6 +1048,13 @@ class _PhotoSection extends StatelessWidget {
               ],
             ),
           ),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('This photo is a 360° panorama'),
+          subtitle: const Text('Use for stitched equirectangular images.'),
+          value: coverIs360,
+          onChanged: onSet360,
         ),
         const SizedBox(height: AppSpace.md),
         SizedBox(
@@ -934,9 +1109,8 @@ class _PhotoSection extends StatelessWidget {
                           photos[i],
                           fit: BoxFit.cover,
                           cacheWidth: 200,
-                          errorBuilder: (_, _, _) => ColoredBox(
-                            color: AppColors.surfaceElevated,
-                          ),
+                          errorBuilder: (_, _, _) =>
+                              ColoredBox(color: AppColors.surfaceElevated),
                         ),
                         Positioned(
                           right: 3,
@@ -983,7 +1157,7 @@ class _PhotoHeading extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Show the spot at its best',
+          'Choose your photos',
           style: TextStyle(
             color: AppColors.textPrimary,
             fontSize: 26,
@@ -994,9 +1168,13 @@ class _PhotoHeading extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         Text(
-          'Add one or more. The location is read from the photo on this '
-          'device, then stripped before upload.',
+          'Choose a cover and add more angles if you have them.',
           style: Theme.of(context).textTheme.bodySmall,
+        ),
+        TextButton.icon(
+          onPressed: () => showFramingGuide(context),
+          icon: const Icon(Icons.grid_on_rounded),
+          label: const Text('Camera framing guide'),
         ),
       ],
     );
@@ -1343,10 +1521,16 @@ class _LocationSection extends StatelessWidget {
                       onTap: (_, point) {
                         try {
                           mapController.move(point, mapController.camera.zoom);
+                          onCenterChanged(point);
                         } catch (_) {}
                       },
-                      onPositionChanged: (camera, _) =>
-                          onCenterChanged(camera.center),
+                      onMapEvent: (event) {
+                        if (event is MapEventMoveEnd ||
+                            event is MapEventFlingAnimationEnd ||
+                            event is MapEventDoubleTapZoomEnd) {
+                          onCenterChanged(event.camera.center);
+                        }
+                      },
                     ),
                     children: [
                       MapTileLayers(
@@ -1375,7 +1559,7 @@ class _LocationSection extends StatelessWidget {
                     semanticLabel: 'Use my location',
                     onTap: onUseMyLocation,
                     child: Container(
-                      height: 38,
+                      height: 44,
                       padding: const EdgeInsets.symmetric(
                         horizontal: AppSpace.md,
                       ),
@@ -1397,7 +1581,7 @@ class _LocationSection extends StatelessWidget {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            'My location',
+                            'Pin my location',
                             style: theme.labelLarge?.copyWith(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
@@ -1417,60 +1601,116 @@ class _LocationSection extends StatelessWidget {
   }
 }
 
-/// The one pinned action. Publishing is the goal of the screen, so it never
-/// scrolls out of reach.
-class _PublishBar extends StatelessWidget {
-  const _PublishBar({
+/// The current stage remains visible while the form scrolls.
+class _ComposerProgress extends StatelessWidget {
+  const _ComposerProgress({required this.step});
+  final int step;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 10, 20, 8),
+    child: Row(
+      children: [
+        for (var i = 0; i < 3; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AnimatedContainer(
+                  duration: AppMotion.durationOf(context, AppMotion.instant),
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: i <= step ? AppColors.accent : AppColors.hairline,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  const ['Photos', 'Location', 'Details'][i],
+                  style: TextStyle(
+                    color: i == step
+                        ? AppColors.textPrimary
+                        : AppColors.textSecondary,
+                    fontSize: 13,
+                    fontWeight: i == step ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
+}
+
+class _ComposerFooter extends StatelessWidget {
+  const _ComposerFooter({
+    required this.step,
     required this.ready,
     required this.submitting,
-    required this.onPublish,
+    required this.onBack,
+    required this.onNext,
   });
-
+  final int step;
   final bool ready;
   final bool submitting;
-  final VoidCallback onPublish;
+  final VoidCallback onBack;
+  final VoidCallback onNext;
 
   @override
   Widget build(BuildContext context) {
+    final enabled = !submitting && (step != 0 || ready);
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.hairline, width: 0.8)),
+        color: AppColors.surface,
+        border: Border(top: BorderSide(color: AppColors.hairline)),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, AppSpace.md, 20, AppSpace.lg),
-        child: PressButton(
-          key: const ValueKey('composer_primary'),
-          semanticLabel: submitting ? 'Publishing' : 'Share spot',
-          enabled: ready,
-          onTap: ready ? onPublish : () {},
-          child: AnimatedContainer(
-            duration: AppMotion.instant,
-            curve: AppMotion.easeOut,
-            height: 52,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: ready ? AppColors.action : const Color(0x1AFFFFFF),
-              borderRadius: BorderRadius.circular(AppRadius.pill),
-            ),
-            child: submitting
-                ? SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.2,
-                      color: AppColors.onAction,
-                    ),
-                  )
-                : Text(
-                    ready ? 'Share spot' : 'Add a photo to share',
-                    style: TextStyle(
-                      color: ready ? AppColors.onAction : AppColors.textFaint,
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.2,
-                    ),
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+        child: Row(
+          children: [
+            if (step > 0) ...[
+              IconButton.outlined(
+                tooltip: 'Previous step',
+                onPressed: submitting ? null : onBack,
+                icon: const Icon(Icons.arrow_back_rounded),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: FilledButton(
+                key: const ValueKey('composer_primary'),
+                onPressed: enabled ? onNext : null,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.action,
+                  foregroundColor: AppColors.onAction,
+                  minimumSize: const ui.Size(double.infinity, 52),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
                   ),
-          ),
+                ),
+                child: submitting
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(switch (step) {
+                            0 => 'Continue to location',
+                            1 => 'Confirm location',
+                            _ => 'Share spot',
+                          }),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.arrow_forward_rounded, size: 19),
+                        ],
+                      ),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -36,7 +36,7 @@ void main() {
     expect(find.text('Map'), findsOneWidget);
     expect(find.text('Saved'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
-    expect(find.text('Add'), findsOneWidget);
+    expect(find.bySemanticsLabel('Add a spot'), findsOneWidget);
   });
 
   testWidgets('an add action is always in reach', (tester) async {
@@ -45,7 +45,7 @@ void main() {
 
     await tester.tap(find.bySemanticsLabel('Add a spot'));
     await tester.pumpAndSettle();
-    expect(find.text('Show the spot at its best'), findsOneWidget);
+    expect(find.text('Choose your photos'), findsOneWidget);
 
     tester.state<NavigatorState>(find.byType(Navigator).first).pop();
     await tester.pumpAndSettle();
@@ -54,6 +54,30 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('Add a spot'), findsOneWidget);
+  });
+
+  testWidgets('the add button keeps the light theme blue in both modes', (
+    tester,
+  ) async {
+    addTearDown(() => AppColors.use(AppAppearance.dark));
+    for (final appearance in AppAppearance.values) {
+      AppColors.use(appearance);
+      await tester.pumpWidget(
+        testApp(home: const RootShell(), appearance: appearance),
+      );
+      await tester.pump();
+      final button = find.ancestor(
+        of: find.byIcon(Icons.add_rounded),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Container &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration as BoxDecoration).color ==
+                  AppPalette.light.accent,
+        ),
+      );
+      expect(button, findsOneWidget);
+    }
   });
 
   testWidgets('the selected tab exposes semantics', (tester) async {
@@ -79,9 +103,7 @@ void main() {
     expect(find.bySemanticsLabel('Add a spot'), findsWidgets);
   });
 
-  testWidgets('the bar is a solid capsule at night and holds no FAB', (
-    tester,
-  ) async {
+  testWidgets('the bar is a flat capsule and holds no FAB', (tester) async {
     await _pumpApp(tester);
 
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
@@ -92,7 +114,7 @@ void main() {
     expect(
       find.descendant(of: inBar, matching: find.byType(BackdropFilter)),
       findsNothing,
-      reason: 'night surfaces are opaque; the bar never samples the page',
+      reason: 'the bar never samples the page while scrolling',
     );
     expect(find.byType(FloatingActionButton), findsNothing);
   });
@@ -114,14 +136,17 @@ void main() {
     expect(
       metrics.padding.bottom,
       greaterThan(metrics.viewPadding.bottom),
-      reason: 'extendBody must have rewritten padding for this to mean anything',
+      reason:
+          'extendBody must have rewritten padding for this to mean anything',
     );
     expect(
       AppLayout.floatingBarTopOf(bodyCtx),
       AppLayout.navBarLift +
           AppLayout.navBarHeight +
+          AppLayout.navBarAddLift +
           metrics.viewPadding.bottom,
-      reason: 'viewPadding, not padding — extendBody has already rewritten padding',
+      reason:
+          'viewPadding, not padding — extendBody has already rewritten padding',
     );
 
     Finder clearanceAbove(Type screen) => find.ancestor(
@@ -129,7 +154,8 @@ void main() {
       matching: find.byWidgetPredicate(
         (w) =>
             w is Padding &&
-            w.padding == const EdgeInsets.only(bottom: AppLayout.navBarClearance),
+            w.padding ==
+                const EdgeInsets.only(bottom: AppLayout.navBarClearance),
       ),
     );
 
@@ -153,7 +179,7 @@ void main() {
     );
   });
 
-  testWidgets('content clears the floating bar at every gesture inset', (
+  testWidgets('home actions clear the floating bar at every gesture inset', (
     tester,
   ) async {
     for (final inset in [0.0, 34.0]) {
@@ -177,18 +203,25 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 700));
+      await tester.pump();
 
-      final list = tester.getRect(find.byType(ListView).first);
       final scaffold = tester.widget<Scaffold>(find.byType(Scaffold).first);
       final bar = find.byWidgetPredicate(
         (w) => identical(w, scaffold.bottomNavigationBar),
       );
       final barRect = tester.getRect(bar);
-      expect(
-        barRect.top - list.bottom,
-        greaterThanOrEqualTo(0),
-        reason: 'inset $inset: content is tucked under the glass',
-      );
+      // The hero photo deliberately extends beneath the floating bar.
+      // Its interactive search and spot controls must remain above it.
+      for (final action in [
+        find.text('Search nearby...'),
+        find.byType(Hero).first,
+      ]) {
+        expect(
+          barRect.top - tester.getRect(action).bottom,
+          greaterThanOrEqualTo(0),
+          reason: 'inset $inset: a home action is tucked under the bar',
+        );
+      }
     }
   });
 

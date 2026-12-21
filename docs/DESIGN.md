@@ -1,8 +1,8 @@
 # PhotoSpot design system
 
-Two modes, one system. Light is warm paper; dark is ink blue. Dark mode is
-a second rendering, not an inversion: ground, type, surface and signal are each
-re-derived for the dark field.
+Two modes, one system. Light is cool daylight and dark is ink blue. Both
+appearances use the same layouts, component structure and material treatment.
+The palette supplies the colors for each appearance.
 
 The rules below borrow from three references the owner asked us to use:
 Hallmark (anti-slop gates: no eyebrows or tracked capitals, no invented facts,
@@ -17,21 +17,21 @@ Every token is a static getter on `AppColors`; the value comes from the active
 
 | Token | Light | Dark | Use |
 | --- | --- | --- | --- |
-| `background` | `#F5F3EE` | `#0B0F17` | page ground |
+| `background` | `#F4F6FB` | `#0B0F17` | page ground |
 | `surface` | `#FFFFFF` | `#151B26` | cards |
 | `surfaceElevated` | `#FFFFFF` | `#1B2331` | sheets, dialogs |
 | `hairline` | 8% ink | 12% white | dividers, card rims |
-| `textPrimary` | `#1B1813` | `#F2F5FA` | headings, values |
-| `textSecondary` | `#625C52` | `#A9B2C1` | body, labels |
-| `textFaint` | `#6F695F` | `#8E98A8` | captions (AA on ground) |
-| `action` | `#1B1813` | `#202836` | strong pill fill |
-| `onAction` | `#FFFDF9` | `#F2F5FA` | text on the pill |
-| `accent` | `#C2410C` | `#4C8DFF` | one signal per screen |
+| `textPrimary` | `#141821` | `#F2F5FA` | headings, values |
+| `textSecondary` | `#5B6472` | `#A9B2C1` | body, labels |
+| `textFaint` | `#626B79` | `#8E98A8` | captions (AA on ground) |
+| `action` | `#1B2230` | `#202836` | strong pill fill |
+| `onAction` | `#FFFFFF` | `#F2F5FA` | text on the pill |
+| `accent` | `#2865E3` | `#4C8DFF` | one signal per screen |
 | `accentSoft` | 12% accent | 15% accent | selected backgrounds |
-| `glassScrim` | `#F7FBFAF7` | `#F210151F` | bar and sheet material |
+| `glassScrim` | `#F2FBFCFF` | `#F210151F` | bar and sheet material |
 | `glassBorder` | 10% ink | 14% white | glass rim |
 | `glassControl` | `#D9FFFFFF` | `#D91A2130` | round controls |
-| `star` | `#E0A100` | `#F5C451` | ratings only |
+| `star` | `#F2B23E` | `#F5C451` | ratings only |
 
 Signals: `trending`, `like`, `danger`, `success` follow the same
 re-derivation. Topic colours are separate names (`catDate`, `catFriends`, …)
@@ -41,11 +41,12 @@ so a topic never borrows the app accent.
 
 - Text never sits on a translucent fill without checking contrast. Put text
   on `surface` or `glassScrim`.
-- No pure `#000` or `#FFF` for ground or type. Tint toward the mode's hue.
+- Tint grounds and type toward the mode's hue. White is used for text on the
+  strong action fill.
 - One accent posture per screen. Photos are the other colour; keep chrome
   neutral.
-- Dark mode removes drop shadows (`AppShadows.card` is empty). Elevation is
-  the lightness step from `background` to `surface`.
+- Both appearances share shadow geometry, glass layers and surface shapes.
+  Shadow opacity and glass colors come from the active palette.
 
 ## Type
 
@@ -61,8 +62,8 @@ controls, 400 for body.
 4 pt ladder (`AppSpace`). Page padding is 20 px. Cards use radius 24, rows 20,
 thumbnails 14, pills full. The bottom bar is a 68 px floating capsule with
 14 px side margins and 8 px lift; scrollable tabs add 12 px clearance. Four
-destinations frame a filled round add action in the middle of the bar. Night
-surfaces are solid, with no blur and no specular edge.
+destinations frame a filled add action in the middle of the bar. Both
+appearances share this layout. Map overlays use flat material for performance.
 
 ## Components (`lib/widgets/ui_kit.dart`)
 
@@ -79,9 +80,10 @@ Screens must use these instead of re-inventing a card, pill or row.
 
 ## Motion
 
-Navigation, list reveals and press feedback are instant. The only motion left
-is direct manipulation: map pan/zoom, 360 look/zoom, sheet drag. Honour
-`MediaQuery.disableAnimations` for anything that remains.
+Routes fade and move slightly, navigation selection changes in place, and
+presses scale briefly. Upload steps and map previews use short fades and slides.
+Respect `MediaQuery.disableAnimations`. Keep lists free of staggered reveals
+and let map pan, 360 look and sheet drag follow the user directly.
 
 ## Accessibility
 

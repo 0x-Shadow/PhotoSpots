@@ -5,14 +5,14 @@ import 'package:photospot/theme/app_theme.dart';
 import 'package:photospot/theme/app_typography.dart';
 
 void main() {
-  group('light mode keeps the warm paper system', () {
+  group('light mode uses the daylight palette', () {
     setUp(() => AppColors.use(AppAppearance.light));
 
-    test('paper, ink and terracotta', () {
-      expect(AppColors.background, const Color(0xFFF5F3EE));
-      expect(AppColors.textPrimary, const Color(0xFF1B1813));
-      expect(AppColors.accent, const Color(0xFFC2410C));
-      expect(AppColors.star, const Color(0xFFE0A100));
+    test('daylight, ink and blue', () {
+      expect(AppColors.background, const Color(0xFFF4F6FB));
+      expect(AppColors.textPrimary, const Color(0xFF141821));
+      expect(AppColors.accent, const Color(0xFF2865E3));
+      expect(AppColors.star, const Color(0xFFF2B23E));
       expect(AppTheme.light.brightness, Brightness.light);
     });
 
@@ -33,7 +33,7 @@ void main() {
     });
   });
 
-  group('dark mode is a second design, not an inversion', () {
+  group('dark mode uses the shared design', () {
     setUp(() => AppColors.use(AppAppearance.dark));
 
     test('ink ground, tinted white type, one blue signal', () {
@@ -44,10 +44,16 @@ void main() {
       expect(AppTheme.dark.brightness, Brightness.dark);
     });
 
-    test('cards sit lighter than the ground and shadows go away', () {
+    test('cards sit above the ground with shared elevation geometry', () {
       double l(Color c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
       expect(l(AppColors.surface), greaterThan(l(AppColors.background)));
-      expect(AppShadows.card, isEmpty);
+      final darkShadow = AppShadows.card.single;
+      AppColors.use(AppAppearance.light);
+      final lightShadow = AppShadows.card.single;
+      expect(darkShadow.blurRadius, lightShadow.blurRadius);
+      expect(darkShadow.offset, lightShadow.offset);
+      expect(darkShadow.spreadRadius, lightShadow.spreadRadius);
+      AppColors.use(AppAppearance.dark);
       expect(AppColors.background, isNot(const Color(0xFF000000)));
       expect(AppColors.textPrimary, isNot(const Color(0xFFFFFFFF)));
     });
@@ -61,8 +67,14 @@ void main() {
         return (hi + 0.05) / (lo + 0.05);
       }
 
-      expect(ratio(AppColors.textPrimary, AppColors.background), greaterThan(4.5));
-      expect(ratio(AppColors.textSecondary, AppColors.surface), greaterThan(4.5));
+      expect(
+        ratio(AppColors.textPrimary, AppColors.background),
+        greaterThan(4.5),
+      );
+      expect(
+        ratio(AppColors.textSecondary, AppColors.surface),
+        greaterThan(4.5),
+      );
     });
   });
 
@@ -114,7 +126,10 @@ void main() {
       final theme = AppTheme.forAppearance(appearance);
       BorderSide? sideOf(ShapeBorder? s) =>
           (s as RoundedRectangleBorder?)?.side;
-      expect(sideOf(theme.bottomSheetTheme.shape)?.color, AppColors.glassBorder);
+      expect(
+        sideOf(theme.bottomSheetTheme.shape)?.color,
+        AppColors.glassBorder,
+      );
       expect(sideOf(theme.dialogTheme.shape)?.color, AppColors.glassBorder);
       expect(sideOf(theme.snackBarTheme.shape)?.color, AppColors.glassBorder);
     }

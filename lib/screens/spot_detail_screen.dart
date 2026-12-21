@@ -22,9 +22,9 @@ import '../widgets/photo_360_viewer.dart';
 import '../widgets/spot_image.dart';
 import '../widgets/sun_path.dart';
 import 'photo_preview_screen.dart';
+import 'library_screen.dart';
 import 'root_shell.dart';
 import '../widgets/spot_mini_map.dart';
-import '../widgets/ui_kit.dart';
 import '../widgets/state_views.dart';
 import 'author_profile_screen.dart';
 import 'spot_list_screen.dart';
@@ -101,7 +101,7 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
               return false;
             },
             child: SingleChildScrollView(
-              padding: const EdgeInsets.only(bottom: AppSpace.section),
+              padding: const EdgeInsets.only(bottom: 110),
               child: ResponsiveBody(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,7 +118,7 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                               state.distanceKm(state.referenceLocation, spot),
                               metric: settings.metricUnits,
                             )
-                          : 'Lisbon',
+                          : spot.city,
                       onPageChanged: (i) => setState(() => _photoIndex = i),
                       onPhotoTap: (i) {
                         Navigator.of(context).push(
@@ -136,23 +136,22 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            spot.description,
-                            style: Theme.of(context).textTheme.bodyLarge,
-                          ),
-                          const SizedBox(height: 18),
-                          AppPill(
-                            label: 'View on map',
-                            icon: Icons.near_me_rounded,
-                            tone: AppPillTone.glass,
-                            expand: true,
-                            height: 50,
-                            onTap: () {
+                          if (spot.description.isNotEmpty) ...[
+                            Text(
+                              spot.description,
+                              style: Theme.of(context).textTheme.bodyLarge,
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          TextButton.icon(
+                            onPressed: () {
                               Navigator.of(context).maybePop();
                               RootShell.openMapAt(spot.location);
                             },
+                            icon: const Icon(Icons.map_outlined),
+                            label: const Text('View on map'),
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 10),
                           SpotMiniMap(
                             point: spot.location,
                             label: 'Open ${spot.title} on the map',
@@ -161,6 +160,22 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                           _EngagementRow(spot: spot),
                           const SizedBox(height: 18),
                           _SolarLightCard(spot: spot),
+                          if (spot.coverPhoto.takenAt != null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Text(
+                                'Cover photo added ${MaterialLocalizations.of(context).formatMediumDate(spot.coverPhoto.takenAt!.toLocal())}',
+                                style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          TextButton.icon(
+                            onPressed: () =>
+                                showSpotPlanningSheet(context, spot),
+                            icon: const Icon(Icons.event_available_outlined),
+                            label: const Text('Plan this spot'),
+                          ),
                           if (spot.focalLength != null ||
                               spot.tripodFriendly == true ||
                               (spot.accessNote?.isNotEmpty ?? false)) ...[
@@ -461,9 +476,9 @@ class _HeroGallery extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = (MediaQuery.sizeOf(context).height * 0.52).clamp(
-      360.0,
-      520.0,
+    final height = (MediaQuery.sizeOf(context).height * 0.48).clamp(
+      280.0,
+      480.0,
     );
 
     return SizedBox(
@@ -535,6 +550,14 @@ class _HeroGallery extends StatelessWidget {
                     onTap: () => Navigator.of(context).maybePop(),
                   ),
                   const Spacer(),
+                  if (photos[index].is360) ...[
+                    _HeroButton(
+                      icon: Icons.open_in_full_rounded,
+                      label: 'Open full-screen panorama',
+                      onTap: () => onPhotoTap(index),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
                   _HeroButton(
                     icon: saved
                         ? Icons.bookmark_rounded
@@ -546,10 +569,34 @@ class _HeroGallery extends StatelessWidget {
               ),
             ),
           ),
+          if (photos[index].is360 && photos.length > 1)
+            Positioned(
+              left: 8,
+              right: 8,
+              top: height * 0.32,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  _HeroButton(
+                    icon: Icons.chevron_left_rounded,
+                    label: 'Previous photo',
+                    onTap: () => controller.jumpToPage(
+                      (index - 1 + photos.length) % photos.length,
+                    ),
+                  ),
+                  _HeroButton(
+                    icon: Icons.chevron_right_rounded,
+                    label: 'Next photo',
+                    onTap: () =>
+                        controller.jumpToPage((index + 1) % photos.length),
+                  ),
+                ],
+              ),
+            ),
           Positioned(
             left: 20,
             right: 20,
-            bottom: 22,
+            bottom: 18,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -558,53 +605,70 @@ class _HeroGallery extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Color(0xFFFFFFFF),
+                    color: Colors.white,
                     fontSize: 30,
                     height: 1.08,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: -1.0,
+                    letterSpacing: -1,
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Row(
                   children: [
                     const Icon(
-                      Icons.star_rounded,
-                      color: Color(0xFFF5C451),
+                      Icons.place_rounded,
+                      color: Colors.white70,
                       size: 16,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      spot.rating.toStringAsFixed(1),
-                      style: const TextStyle(
-                        color: Color(0xFFFFFFFF),
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    const Icon(
-                      Icons.place_rounded,
-                      color: Color(0xCCFFFFFF),
-                      size: 15,
-                    ),
-                    const SizedBox(width: 4),
-                    Flexible(
+                    Expanded(
                       child: Text(
                         distanceLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: Color(0xCCFFFFFF),
-                          fontSize: 13.5,
+                          color: Colors.white70,
+                          fontSize: 14,
                         ),
                       ),
                     ),
+                    if (spot.reviewCount > 0) ...[
+                      Icon(Icons.star_rounded, color: AppColors.star, size: 17),
+                      const SizedBox(width: 4),
+                      Text(
+                        spot.rating.toStringAsFixed(1),
+                        style: const TextStyle(color: Colors.white),
+                      ),
+                    ],
                   ],
                 ),
               ],
             ),
           ),
+          if (photos.length > 1)
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + 22,
+              left: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0x99000000),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Text(
+                      '${index + 1} / ${photos.length}',
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                    ),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );
@@ -761,10 +825,7 @@ class _SolarLightCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
                   color: now.phase == LightPhase.goldenHour
                       ? AppColors.star.withValues(alpha: 0.18)
@@ -1272,7 +1333,6 @@ class _SpotMoreButton extends StatelessWidget {
     );
   }
 }
-
 
 class _ActionBar extends StatelessWidget {
   const _ActionBar({required this.spot, required this.saved});

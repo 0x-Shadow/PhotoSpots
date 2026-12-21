@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -7,8 +9,10 @@ import 'app_info.dart';
 import 'data/spot_repository.dart';
 import 'data/supabase_repository.dart';
 import 'screens/root_shell.dart';
+import 'screens/onboarding_screen.dart';
 import 'screens/splash_screen.dart';
 import 'services/crash_log.dart';
+import 'services/light_widget.dart';
 import 'state/app_state.dart';
 import 'state/auth_state.dart';
 import 'state/settings_state.dart';
@@ -46,20 +50,17 @@ class _PhotoSpotAppState extends State<PhotoSpotApp> {
   @override
   void initState() {
     super.initState();
-    _repository =
-        AppInfo.backendConfigured ? SupabaseSpotRepository() : MockSpotRepository();
+    _repository = AppInfo.backendConfigured
+        ? SupabaseSpotRepository()
+        : MockSpotRepository();
   }
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => SettingsState()..load(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => AuthState()..load(),
-        ),
+        ChangeNotifierProvider(create: (_) => SettingsState()..load()),
+        ChangeNotifierProvider(create: (_) => AuthState()..load()),
         ChangeNotifierProxyProvider2<AuthState, SettingsState, AppState>(
           create: (_) => AppState(_repository)..load(),
           update: (_, auth, settings, app) {
@@ -72,24 +73,29 @@ class _PhotoSpotAppState extends State<PhotoSpotApp> {
           },
         ),
       ],
-      child: _LocationResumeObserver(
-        child: Consumer<SettingsState>(
-          builder: (context, settings, _) {
-            final appearance = settings.isDarkMode
-                ? AppAppearance.dark
-                : AppAppearance.light;
-            AppColors.use(appearance);
-            // The key remounts the whole tree on a mode change. Widgets built
-            // as `const` keep their first paint otherwise, which left light
-            // text and cards on the new light ground.
-            return MaterialApp(
-              key: ValueKey(appearance),
-              title: 'PhotoSpot',
-              debugShowCheckedModeBanner: false,
-              theme: AppTheme.forAppearance(appearance),
-              home: const AppEntry(),
-            );
-          },
+      child: Builder(
+        builder: (context) => LightWidgetSync(
+          state: context.read<AppState>(),
+          child: _LocationResumeObserver(
+            child: Consumer<SettingsState>(
+              builder: (context, settings, _) {
+                final appearance = settings.isDarkMode
+                    ? AppAppearance.dark
+                    : AppAppearance.light;
+                AppColors.use(appearance);
+                // The key remounts the whole tree on a mode change. Widgets built
+                // as `const` keep their first paint otherwise, which left light
+                // text and cards on the new light ground.
+                return MaterialApp(
+                  key: ValueKey(appearance),
+                  title: 'PhotoSpot',
+                  debugShowCheckedModeBanner: false,
+                  theme: AppTheme.forAppearance(appearance),
+                  home: const AppEntry(),
+                );
+              },
+            ),
+          ),
         ),
       ),
     );
@@ -105,20 +111,27 @@ class _LocationResumeObserver extends StatefulWidget {
   final Widget child;
 
   @override
-  State<_LocationResumeObserver> createState() => _LocationResumeObserverState();
+  State<_LocationResumeObserver> createState() =>
+      _LocationResumeObserverState();
 }
 
 class _LocationResumeObserverState extends State<_LocationResumeObserver>
     with WidgetsBindingObserver {
+  Timer? _reminderTimer;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _reminderTimer = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (mounted) context.read<AppState>().library.collectDue();
+    });
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _reminderTimer?.cancel();
     super.dispose();
   }
 
@@ -126,6 +139,7 @@ class _LocationResumeObserverState extends State<_LocationResumeObserver>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       context.read<AppState>().onAppResumed();
+      context.read<AppState>().library.collectDue();
     }
   }
 
@@ -146,6 +160,7 @@ class _AppEntryState extends State<AppEntry> {
   static const _seenSplashKey = 'seen_splash';
 
   bool? _showSplash;
+  bool _showIntro = false;
 
   @override
   void initState() {
@@ -165,8 +180,15 @@ class _AppEntryState extends State<AppEntry> {
     setState(() => _showSplash = !seen);
   }
 
-  Future<void> _finishSplash() async {
-    setState(() => _showSplash = false);
+  void _finishSplash() {
+    setState(() {
+      _showSplash = false;
+      _showIntro = true;
+    });
+  }
+
+  Future<void> _finishIntro() async {
+    setState(() => _showIntro = false);
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_seenSplashKey, true);
@@ -193,11 +215,12 @@ class _AppEntryState extends State<AppEntry> {
     if (_showSplash == true) {
       return SplashScreen(onStart: _finishSplash);
     }
+    if (_showIntro) {
+      return OnboardingScreen(onDone: _finishIntro);
+    }
 
     // The shell is keyed by appearance so a mode switch rebuilds every tab
     // with the new palette, without restarting the splash.
-    return UpdateGate(
-      child: RootShell(key: ValueKey(AppColors.appearance)),
-    );
+    return UpdateGate(child: RootShell(key: ValueKey(AppColors.appearance)));
   }
 }

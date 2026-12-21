@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 /// The app runs in two derivations of one system.
 ///
-/// [light] keeps the warm paper, white glass and terracotta accent the app has
-/// used since the light redesign. [dark] is the night rendering: an ink-blue
+/// [light] uses cool daylight, white surfaces and blue accents. [dark] is the
+/// night rendering with an ink-blue
 /// ground, translucent charcoal glass, lifted white type and one blue signal.
 /// A dark mode is a second designed rendering, never an inversion: every
 /// token is re-derived, never flipped.
@@ -81,40 +81,41 @@ class AppPalette {
   final Color catRelax;
   final Color catNight;
 
-  /// Warm paper, white glass, terracotta. The shipped daytime look.
+  /// Cool daylight: pale blue-white ground, white cards, one blue signal. The
+  /// daytime rendering of the reference design.
   static const light = AppPalette(
-    background: Color(0xFFF5F3EE),
+    background: Color(0xFFF4F6FB),
     surface: Color(0xFFFFFFFF),
-    surfaceElevated: Color(0xFFFFFFFF),
-    hairline: Color(0x141C1813),
+    surfaceElevated: Color(0xFFFBFCFE),
+    hairline: Color(0xFFE4E9F1),
     scrim: Color(0xF7FFFFFF),
-    textPrimary: Color(0xFF1B1813),
-    textSecondary: Color(0xFF625C52),
-    textFaint: Color(0xFF6F695F),
-    action: Color(0xFF1B1813),
-    onAction: Color(0xFFFFFDF9),
-    accent: Color(0xFFC2410C),
-    accentSoft: Color(0x1FC2410C),
+    textPrimary: Color(0xFF141821),
+    textSecondary: Color(0xFF5B6472),
+    textFaint: Color(0xFF626B79),
+    action: Color(0xFF1B2230),
+    onAction: Color(0xFFFFFFFF),
+    accent: Color(0xFF2865E3),
+    accentSoft: Color(0x1F2865E3),
     glassFillTop: Color(0xF2FFFFFF),
     glassFillBottom: Color(0xD9FFFFFF),
     glassFill: Color(0x14FFFFFF),
     glassFillStrong: Color(0x24FFFFFF),
-    glassBorder: Color(0x1A1C1813),
+    glassBorder: Color(0xFFE3E8F1),
     glassHighlight: Color(0xCCFFFFFF),
-    glassScrim: Color(0xF7FBFAF7),
-    glassControl: Color(0xD9FFFFFF),
-    star: Color(0xFFE0A100),
+    glassScrim: Color(0xF2FBFCFF),
+    glassControl: Color(0xE6FFFFFF),
+    star: Color(0xFFF2B23E),
     trending: Color(0xFFE2542B),
     like: Color(0xFFE03E5C),
-    danger: Color(0xFFC62828),
-    success: Color(0xFF2E7D32),
-    mapBackground: Color(0xFFEDE9E2),
+    danger: Color(0xFFD92D20),
+    success: Color(0xFF12B76A),
+    mapBackground: Color(0xFFE8EEF6),
     catDate: Color(0xFFD1495B),
-    catFriends: Color(0xFF6C5CE0),
-    catSunset: Color(0xFFD97706),
+    catFriends: Color(0xFF5B6BE0),
+    catSunset: Color(0xFFE08A1E),
     catPhoto: Color(0xFF2F6FED),
-    catRelax: Color(0xFF2E7D32),
-    catNight: Color(0xFF8E5BD9),
+    catRelax: Color(0xFF1F9D6B),
+    catNight: Color(0xFF7B5BE0),
   );
 
   /// Ink-blue night. Ground is tinted toward blue, never black; type is tinted
@@ -193,6 +194,10 @@ class AppColors {
   static Color get action => _palette.action;
   static Color get onAction => _palette.onAction;
   static Color get accent => _palette.accent;
+
+  /// The navigation add action keeps the daylight blue in both appearances.
+  static Color get navAdd => AppPalette.light.accent;
+  static Color get onNavAdd => AppPalette.light.onAction;
   static Color get accentSoft => _palette.accentSoft;
 
   // Frosted material.
@@ -230,7 +235,7 @@ class AppColors {
     end: Alignment.bottomCenter,
     colors: isDark
         ? const [Color(0xFF121A29), Color(0xFF0B0F17)]
-        : const [Color(0xFFF5F3EE), Color(0xFFF5F3EE)],
+        : const [Color(0xFFF7F9FD), Color(0xFFF1F4FA)],
   );
 }
 
@@ -281,7 +286,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: isDark ? palette.glassFillStrong : palette.surface,
+        fillColor: palette.surface,
         labelStyle: TextStyle(
           color: palette.textSecondary,
           fontSize: 14,
@@ -328,9 +333,9 @@ class AppTheme {
         ),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: isDark ? palette.surfaceElevated : palette.action,
+        backgroundColor: palette.action,
         contentTextStyle: TextStyle(
-          color: isDark ? palette.textPrimary : palette.onAction,
+          color: palette.onAction,
           fontFamily: 'Inter',
           fontSize: 13.5,
         ),
@@ -459,70 +464,51 @@ class AppSpace {
   static const section = 32.0;
 }
 
-/// Two shadow sets. In light mode things rest on paper, so they get a soft
-/// shadow. In dark mode elevation is lightness, so shadows go away: a heavy
-/// shadow on a dark ground reads as soot.
+/// Shared elevation geometry with palette-appropriate shadow opacity.
 class AppShadows {
   AppShadows._();
 
-  static List<BoxShadow> get card => AppColors.isDark
-      ? const []
-      : const [
-          BoxShadow(
-            color: Color(0x141C1813),
-            blurRadius: 26,
-            spreadRadius: -10,
-            offset: Offset(0, 10),
-          ),
-        ];
+  static Color _ink(int light, int dark) =>
+      Color(AppColors.isDark ? dark : light);
 
-  static List<BoxShadow> get floating => AppColors.isDark
-      ? const [
-          BoxShadow(
-            color: Color(0x33000000),
-            blurRadius: 30,
-            spreadRadius: -14,
-            offset: Offset(0, 14),
-          ),
-        ]
-      : const [
-          BoxShadow(
-            color: Color(0x1A1C1813),
-            blurRadius: 34,
-            spreadRadius: -16,
-            offset: Offset(0, 16),
-          ),
-          BoxShadow(
-            color: Color(0x0F1C1813),
-            blurRadius: 6,
-            spreadRadius: -2,
-            offset: Offset(0, 2),
-          ),
-        ];
+  static List<BoxShadow> get card => [
+    BoxShadow(
+      color: _ink(0x14101822, 0x30000000),
+      blurRadius: 26,
+      spreadRadius: -10,
+      offset: const Offset(0, 10),
+    ),
+  ];
 
-  static List<BoxShadow> get control => AppColors.isDark
-      ? const [
-          BoxShadow(
-            color: Color(0x40000000),
-            blurRadius: 18,
-            spreadRadius: -6,
-            offset: Offset(0, 7),
-          ),
-        ]
-      : const [
-          BoxShadow(
-            color: Color(0x1F1C1813),
-            blurRadius: 18,
-            spreadRadius: -6,
-            offset: Offset(0, 7),
-          ),
-          BoxShadow(
-            color: Color(0x0F1C1813),
-            blurRadius: 4,
-            spreadRadius: -1,
-            offset: Offset(0, 1),
-          ),
-        ];
+  static List<BoxShadow> get floating => [
+    BoxShadow(
+      color: _ink(0x1A101822, 0x33000000),
+      blurRadius: 34,
+      spreadRadius: -16,
+      offset: const Offset(0, 16),
+    ),
+    BoxShadow(
+      color: _ink(0x0F101822, 0x24000000),
+      blurRadius: 6,
+      spreadRadius: -2,
+      offset: const Offset(0, 2),
+    ),
+  ];
+
+  static List<BoxShadow> get control => [
+    BoxShadow(
+      color: _ink(0x1F101822, 0x40000000),
+      blurRadius: 18,
+      spreadRadius: -6,
+      offset: const Offset(0, 7),
+    ),
+    BoxShadow(
+      color: _ink(0x0F101822, 0x24000000),
+      blurRadius: 4,
+      spreadRadius: -1,
+      offset: const Offset(0, 1),
+    ),
+  ];
 }
 
 /// Shared chrome metrics. The tab bar is a floating glass capsule that lives
@@ -547,6 +533,9 @@ class AppLayout {
   /// scrollable tab stops clear of the capsule.
   static const navBarClearance = 12.0;
 
+  /// The publish action sits inside the dock.
+  static const navBarAddLift = 0.0;
+
   /// The thin lit bar over the active destination.
   static const navIndicatorW = 18.0;
   static const navIndicatorH = 3.0;
@@ -558,10 +547,12 @@ class AppLayout {
 
   static const pageBottomPad = AppSpace.section;
 
-  /// Distance from the physical bottom to the top of the whole bar widget.
+  /// Distance from the physical bottom to the top of the whole bar widget,
+  /// including the round add control that rises above the capsule.
   static double floatingBarTopOf(BuildContext context) =>
       navBarLift +
       navBarHeight +
+      navBarAddLift +
       MediaQuery.viewPaddingOf(context).bottom;
 }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/spot.dart';
+import '../services/offline_photos.dart';
 import '../services/photo_format.dart';
 import '../theme/app_theme.dart';
 import '../widgets/photo_360_viewer.dart';
@@ -45,6 +46,12 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
     super.dispose();
   }
 
+  void _goToPage(int index) {
+    if (index < 0 || index >= widget.photos.length) return;
+    _controller.jumpToPage(index);
+    setState(() => _index = index);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -60,21 +67,15 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
             onPageChanged: (i) => setState(() => _index = i),
             itemBuilder: (_, i) {
               final photo = widget.photos[i];
-              if (photo.is360) {
+              if (photo.is360 || _forced360.contains(i)) {
                 return Photo360Viewer(
-                  image: photo.bytes != null
-                      ? MemoryImage(photo.bytes!)
-                      : NetworkImage(photo.url),
+                  image: OfflinePhotos.provider(photo),
                   width: MediaQuery.sizeOf(context).width,
                   height: MediaQuery.sizeOf(context).height,
                   showHint: false,
                 );
               }
-              return _PhotoRegular(
-                image: photo.bytes != null
-                    ? MemoryImage(photo.bytes!)
-                    : NetworkImage(photo.url),
-              );
+              return _PhotoRegular(image: OfflinePhotos.provider(photo));
             },
           ),
           // Header: close + counter + 360 hint.
@@ -126,8 +127,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
                       padding: const EdgeInsets.only(right: 8),
                       child: _PreviewPressButton(
                         semanticLabel: 'View as a 360 photo',
-                        onTap: () =>
-                            setState(() => _forced360.add(_index)),
+                        onTap: () => setState(() => _forced360.add(_index)),
                         child: Container(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 11,
@@ -136,9 +136,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
                           decoration: BoxDecoration(
                             color: const Color(0x99000000),
                             borderRadius: BorderRadius.circular(999),
-                            border: Border.all(
-                              color: const Color(0x33FFFFFF),
-                            ),
+                            border: Border.all(color: const Color(0x33FFFFFF)),
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
@@ -196,6 +194,29 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
               ),
             ),
           ),
+          if (_is360 && widget.photos.length > 1)
+            SafeArea(
+              child: Align(
+                alignment: Alignment.center,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    _PageArrow(
+                      icon: Icons.chevron_left_rounded,
+                      label: 'Previous photo',
+                      onTap: _index > 0 ? () => _goToPage(_index - 1) : null,
+                    ),
+                    _PageArrow(
+                      icon: Icons.chevron_right_rounded,
+                      label: 'Next photo',
+                      onTap: _index + 1 < widget.photos.length
+                          ? () => _goToPage(_index + 1)
+                          : null,
+                    ),
+                  ],
+                ),
+              ),
+            ),
           // Bottom hint: what the gesture does on this photo.
           SafeArea(
             child: Align(
@@ -230,17 +251,36 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
     );
   }
 
-  bool get _is360 =>
-      widget.photos[_index].is360 || _forced360.contains(_index);
+  bool get _is360 => widget.photos[_index].is360 || _forced360.contains(_index);
 
   /// True when this photo is not tagged 360 but has the 2:1 shape of a
   /// spherical capture, so the viewer can offer the switch instead of
   /// silently showing a flattened panorama.
   bool get _canOffer360 {
     final photo = widget.photos[_index];
-    if (photo.is360 || photo.bytes == null) return false;
+    if (photo.is360) return false;
+    // Older uploads may have lost their projection metadata. Let viewers
+    // explicitly try the sphere for remote photos as well.
+    if (photo.bytes == null) return true;
     return PhotoFormat.looksEquirectangular(photo.bytes!);
   }
+}
+
+class _PageArrow extends StatelessWidget {
+  const _PageArrow({required this.icon, required this.label, this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: label,
+    onPressed: onTap,
+    icon: Icon(icon),
+    color: Colors.white,
+    style: IconButton.styleFrom(backgroundColor: Colors.black54),
+  );
 }
 
 /// Regular photo with pinch-to-zoom.
@@ -278,10 +318,7 @@ class _PreviewPressButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: semanticLabel,
-      child: GestureDetector(
-        onTap: onTap,
-        child: child,
-      ),
+      child: GestureDetector(onTap: onTap, child: child),
     );
   }
 }

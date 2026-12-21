@@ -77,9 +77,9 @@ class _SavedScreenState extends State<SavedScreen> {
                 Padding(
                   padding: const EdgeInsets.only(top: 60),
                   child: _EmptySaved(
-                    onAdd: () => Navigator.of(
-                      context,
-                    ).push(AppMotion.slideUpModal(const SubmitScreen())),
+                    onAdd: () =>
+                        Navigator.of(context)
+                            .push(AppMotion.slideUpModal(const SubmitScreen())),
                     onExplore: () => RootShell.openTab(1),
                   ),
                 )
@@ -158,8 +158,7 @@ class _SavedScreenState extends State<SavedScreen> {
                     AppMotion.slideUp(
                       SpotListScreen(
                         title: 'Find spots',
-                        subtitle:
-                            'The community favorites, ranked by saves and likes.',
+                        subtitle: 'The community favorites, ranked by saves and likes.',
                         spotIds: [
                           for (final spot in state.recommendedSpots) spot.id,
                         ],
@@ -188,9 +187,9 @@ class _EmptySaved extends StatelessWidget {
     return Column(
       children: [
         AppRoundButton(
-          icon: Icons.add_rounded,
-          label: 'Add a spot',
-          onTap: onAdd,
+          icon: Icons.bookmark_outline_rounded,
+          label: 'Explore map',
+          onTap: onExplore,
           size: 72,
           iconSize: 30,
         ),
@@ -296,10 +295,6 @@ class SavedSpotCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SpotRow(
-      spot: spot,
-      heroTag: heroTag,
-      distanceKm: distanceKm,
-    );
+    return SpotRow(spot: spot, heroTag: heroTag, distanceKm: distanceKm);
   }
 }

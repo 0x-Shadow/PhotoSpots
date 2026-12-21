@@ -10,13 +10,20 @@ import '../app_info.dart';
 import '../data/spot_repository.dart';
 import '../models/comment.dart';
 import '../models/spot.dart';
+import '../services/offline_photos.dart';
+import '../services/light_reminder.dart';
 import '../utils/categories.dart';
 import '../utils/ranking.dart';
 import 'location_outcome.dart';
+import 'spot_library.dart';
 
 /// Central app state: spots, saves, ranking, submission, moderation, and location.
 class AppState extends ChangeNotifier {
-  AppState(this._repo);
+  AppState(this._repo) {
+    library.addListener(_notify);
+  }
+
+  final SpotLibrary library = SpotLibrary();
 
   static const savedIdsKey = 'saved_spot_ids';
   static const savedSpotsCacheKey = 'saved_spots_cache_v1';
@@ -75,6 +82,7 @@ class AppState extends ChangeNotifier {
 
   bool get loading => _loading;
   Object? get error => _error;
+
   /// Visible spots, memoized between notifications.
   ///
   /// Screens call this getter several times per frame (map build, culling,
@@ -84,11 +92,13 @@ class AppState extends ChangeNotifier {
   List<Spot>? _visibleSpotsCache;
 
   List<Spot> get spots => _visibleSpotsCache ??= List.unmodifiable(
-        _spots.where((s) =>
-            !_hiddenSpotIds.contains(s.id) &&
-            (s.submittedById == null ||
-                !_blockedUserIds.contains(s.submittedById))),
-      );
+    _spots.where(
+      (s) =>
+          !_hiddenSpotIds.contains(s.id) &&
+          (s.submittedById == null ||
+              !_blockedUserIds.contains(s.submittedById)),
+    ),
+  );
   Set<String> get savedIds => Set.unmodifiable(_savedIds);
   Set<String> get blockedUserIds => Set.unmodifiable(_blockedUserIds);
   Position? get userLocation => _userLocation;
@@ -149,9 +159,11 @@ class AppState extends ChangeNotifier {
     final uid = _activeUserId;
     if (uid == null || uid.isEmpty) return const [];
     return spots
-        .where((spot) =>
-            spot.submittedById == uid ||
-            (!AppInfo.backendConfigured && spot.submittedBy == 'you'))
+        .where(
+          (spot) =>
+              spot.submittedById == uid ||
+              (!AppInfo.backendConfigured && spot.submittedBy == 'you'),
+        )
         .toList();
   }
 
@@ -163,7 +175,8 @@ class AppState extends ChangeNotifier {
 
   /// Spots ordered by raw community engagement, for "most famous" surfaces.
   List<Spot> get mostEngaged =>
-      [...spots]..sort((a, b) => b.engagementCount.compareTo(a.engagementCount));
+      [...spots]
+        ..sort((a, b) => b.engagementCount.compareTo(a.engagementCount));
 
   /// What this person's saves, likes, views and uploads say they care about.
   InterestProfile get interestProfile {
@@ -186,10 +199,12 @@ class AppState extends ChangeNotifier {
     final counts = <String, int>{};
     final uid = _activeUserId;
     for (final spot in spots) {
-      final isOwn = uid != null &&
+      final isOwn =
+          uid != null &&
           (spot.submittedById == uid ||
               (!AppInfo.backendConfigured && spot.submittedBy == 'you'));
-      final weight = (_savedIds.contains(spot.id) ? InterestProfile.saveWeight : 0) +
+      final weight =
+          (_savedIds.contains(spot.id) ? InterestProfile.saveWeight : 0) +
           (_likedIds.contains(spot.id) ? InterestProfile.likeWeight : 0) +
           (_viewedIds.contains(spot.id) ? InterestProfile.viewWeight : 0) +
           (isOwn ? InterestProfile.publishWeight : 0);
@@ -198,33 +213,34 @@ class AppState extends ChangeNotifier {
         counts[category.id] = (counts[category.id] ?? 0) + weight;
       }
     }
-    final ranked = spotCategories.where((c) => counts.containsKey(c.id)).toList()
-      ..sort((a, b) => counts[b.id]!.compareTo(counts[a.id]!));
+    final ranked =
+        spotCategories.where((c) => counts.containsKey(c.id)).toList()
+          ..sort((a, b) => counts[b.id]!.compareTo(counts[a.id]!));
     return ranked;
   }
 
   /// Personalised feed: community popularity blended with learned taste,
   /// current shooting light, and nearby proximity.
   List<Spot> get recommendedSpots => SpotRanking.recommend(
-        spots,
-        interestProfile,
-        userLocation: hasReferenceFix ? referenceLocation : null,
-      );
+    spots,
+    interestProfile,
+    userLocation: hasReferenceFix ? referenceLocation : null,
+  );
 
   /// Spots in [category], ranked by popularity first and taste second.
   List<Spot> categorySpots(SpotCategory category) => SpotRanking.recommend(
-        spotsInCategory(spots, category),
-        interestProfile,
-        userLocation: hasReferenceFix ? referenceLocation : null,
-      );
+    spotsInCategory(spots, category),
+    interestProfile,
+    userLocation: hasReferenceFix ? referenceLocation : null,
+  );
 
   bool isLiked(String spotId) => _likedIds.contains(spotId);
 
   List<SpotComment> commentsFor(String spotId) => List.unmodifiable(
-        (_comments[spotId] ?? const <SpotComment>[]).where(
-          (c) => !_blockedUserIds.contains(c.authorId),
-        ),
-      );
+    (_comments[spotId] ?? const <SpotComment>[]).where(
+      (c) => !_blockedUserIds.contains(c.authorId),
+    ),
+  );
 
   bool isLoadingComments(String spotId) => _loadingComments.contains(spotId);
 
@@ -235,9 +251,11 @@ class AppState extends ChangeNotifier {
       final km = distance.as(LengthUnit.Kilometer, origin, spot.location);
       return km <= radiusKm;
     }).toList();
-    list.sort((a, b) => distance
-        .as(LengthUnit.Kilometer, origin, a.location)
-        .compareTo(distance.as(LengthUnit.Kilometer, origin, b.location)));
+    list.sort(
+      (a, b) => distance
+          .as(LengthUnit.Kilometer, origin, a.location)
+          .compareTo(distance.as(LengthUnit.Kilometer, origin, b.location)),
+    );
     return list;
   }
 
@@ -269,13 +287,29 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> load() async {
+    if (!library.loaded) await library.load();
+    unawaited(OfflinePhotos.initialize());
     final seq = ++_loadSeq;
     _loading = true;
     _error = null;
     _notify();
 
     try {
-      final spots = await _repo.fetchSpots();
+      if (AppInfo.backendConfigured && _spots.isEmpty) {
+        final cached = {
+          for (final spot in await _readFeedCache()) spot.id: spot,
+          for (final spot in await _readSavedSpotsCache()) spot.id: spot,
+        };
+        if (seq != _loadSeq) return;
+        if (cached.isNotEmpty) {
+          _spots = cached.values.toList();
+          _savedIds.addAll(await _readIds(savedIdsKey));
+          _notify();
+        }
+      }
+      final spots = await _repo.fetchSpots().timeout(
+        const Duration(seconds: 15),
+      );
       final local = await _readIds(savedIdsKey);
       final likedLocal = await _readIds(likedIdsKey);
       final viewed = await _readIds(viewedIdsKey);
@@ -327,18 +361,20 @@ class AppState extends ChangeNotifier {
       await _persistSavedSpotsCache();
       await _persistFeedCache();
       _error = null;
+      unawaited(_downloadSavedCovers());
     } catch (error) {
       if (seq != _loadSeq) return;
       // If offline, restore the saved spots so the Saved tab and Trip Planner
       // work on the trail, and the last feed snapshot so Home and the map are
       // not empty when the phone has no signal.
       final cachedSaved = await _readSavedSpotsCache();
-      final cachedFeed = cachedSaved.isEmpty
-          ? await _readFeedCache()
-          : const <Spot>[];
-      final cached = cachedSaved.isNotEmpty ? cachedSaved : cachedFeed;
-      if (cached.isNotEmpty) {
-        _spots = cached;
+      final cachedFeed = await _readFeedCache();
+      final cached = {
+        for (final spot in cachedFeed) spot.id: spot,
+        for (final spot in cachedSaved) spot.id: spot,
+      }.values.toList();
+      if (cached.isNotEmpty || _spots.isNotEmpty) {
+        if (_spots.isEmpty) _spots = cached;
         _savedIds.addAll(await _readIds(savedIdsKey));
         _error = null;
       } else {
@@ -350,6 +386,22 @@ class AppState extends ChangeNotifier {
         _loading = false;
         _notify();
       }
+    }
+  }
+
+  Future<void> _downloadSavedCovers() async {
+    for (final spot in savedSpots) {
+      if (_disposed) return;
+      await _downloadCover(spot);
+    }
+  }
+
+  Future<void> _downloadCover(Spot spot) async {
+    await OfflinePhotos.download(spot.coverPhoto);
+    if (!isSaved(spot.id)) {
+      await OfflinePhotos.remove(spot.coverUrl);
+    } else if (OfflinePhotos.fileFor(spot.coverUrl) != null) {
+      _notify();
     }
   }
 
@@ -464,6 +516,11 @@ class AppState extends ChangeNotifier {
       _notify();
       await _persistIds(savedIdsKey, _savedIds);
       await _persistSavedSpotsCache();
+      if (next) {
+        unawaited(_downloadCover(spot));
+      } else if (!savedSpots.any((s) => s.coverUrl == spot.coverUrl)) {
+        unawaited(OfflinePhotos.remove(spot.coverUrl));
+      }
 
       try {
         final synced = await _repo.toggleSave(spot, saved: next);
@@ -484,6 +541,7 @@ class AppState extends ChangeNotifier {
         }
         _applySaveCount(spot.id, wasSaved ? 1 : -1);
         await _persistIds(savedIdsKey, _savedIds);
+        await _persistSavedSpotsCache();
         _notify();
         return false;
       }
@@ -553,8 +611,9 @@ class AppState extends ChangeNotifier {
     }
     final index = _spots.indexWhere((s) => s.id == spot.id);
     if (index != -1 && firstView) {
-      _spots[index] =
-          _spots[index].copyWith(viewCount: _spots[index].viewCount + 1);
+      _spots[index] = _spots[index].copyWith(
+        viewCount: _spots[index].viewCount + 1,
+      );
     }
 
     if (!firstView) return;
@@ -585,9 +644,7 @@ class AppState extends ChangeNotifier {
       _comments[spotId] = comments;
       final index = _spots.indexWhere((s) => s.id == spotId);
       if (index != -1) {
-        _spots[index] = _spots[index].copyWith(
-          commentCount: comments.length,
-        );
+        _spots[index] = _spots[index].copyWith(commentCount: comments.length);
       }
     } catch (_) {
       // Leave the cached list (possibly empty) in place; posting still works.
@@ -744,7 +801,6 @@ class AppState extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final saved = _spots
           .where((s) => _savedIds.contains(s.id))
-          .take(100)
           .map((s) => s.toCacheJson())
           .toList();
       await prefs.setString(savedSpotsCacheKey, jsonEncode(saved));
@@ -817,9 +873,7 @@ class AppState extends ChangeNotifier {
     final index = _spots.indexWhere((s) => s.id == spotId);
     if (index != -1) {
       final next = _spots[index].commentCount - 1;
-      _spots[index] = _spots[index].copyWith(
-        commentCount: next < 0 ? 0 : next,
-      );
+      _spots[index] = _spots[index].copyWith(commentCount: next < 0 ? 0 : next);
     }
     _notify();
   }
@@ -878,10 +932,23 @@ class AppState extends ChangeNotifier {
     } catch (_) {}
   }
 
-  /// Clears all locally cached personalization signals (views and hidden list).
+  /// Clears local activity after account deletion.
   Future<void> clearAllLocalActivity() async {
+    final covers = savedSpots.map((s) => s.coverUrl).toSet();
+    for (final id in library.reminderIds) {
+      await LightReminderService.cancel(id);
+    }
+    await library.clear();
+    _savedIds.clear();
+    _likedIds.clear();
     _viewedIds.clear();
     _hiddenSpotIds.clear();
+    await _persistIds(savedIdsKey, _savedIds);
+    await _persistIds(likedIdsKey, _likedIds);
+    await _persistSavedSpotsCache();
+    for (final url in covers) {
+      await OfflinePhotos.remove(url);
+    }
     await _persistIds(viewedIdsKey, _viewedIds);
     await _persistIds(hiddenSpotIdsKey, _hiddenSpotIds);
     _notify();
@@ -903,18 +970,21 @@ class AppState extends ChangeNotifier {
         'city': city,
       },
       'activity': {
+        'personalLibrary': library.export(),
         'savedSpotIds': _savedIds.toList(),
         'likedSpotIds': _likedIds.toList(),
         'viewedSpotIds': _viewedIds.toList(),
         'submittedSpots': submittedSpots
-            .map((s) => {
-                  'id': s.id,
-                  'title': s.title,
-                  'city': s.city,
-                  'tags': s.tags,
-                  'latitude': s.location.latitude,
-                  'longitude': s.location.longitude,
-                })
+            .map(
+              (s) => {
+                'id': s.id,
+                'title': s.title,
+                'city': s.city,
+                'tags': s.tags,
+                'latitude': s.location.latitude,
+                'longitude': s.location.longitude,
+              },
+            )
             .toList(),
         'blockedUserIds': _blockedUserIds.toList(),
       },
@@ -978,15 +1048,17 @@ class AppState extends ChangeNotifier {
   /// permission in system settings, pick up the fix without asking again.
   void onAppResumed() {
     if (_locationLoading || hasUserLocation) return;
-    Geolocator.checkPermission().then((permission) {
-      if (permission == LocationPermission.always ||
-          permission == LocationPermission.whileInUse) {
-        requestLocation();
-      }
-    }).catchError((_) {
-      // A failed recheck is invisible; the user can still tap the location
-      // button, which runs the full recovery flow.
-    });
+    Geolocator.checkPermission()
+        .then((permission) {
+          if (permission == LocationPermission.always ||
+              permission == LocationPermission.whileInUse) {
+            requestLocation();
+          }
+        })
+        .catchError((_) {
+          // A failed recheck is invisible; the user can still tap the location
+          // button, which runs the full recovery flow.
+        });
   }
 
   /// Remembers the last good fix so the next launch can sort distances from
@@ -1049,6 +1121,8 @@ class AppState extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    library.removeListener(_notify);
+    library.dispose();
     _realtimeRefreshTimer?.cancel();
     _realtimeDisposer?.call();
     _realtimeDisposer = null;

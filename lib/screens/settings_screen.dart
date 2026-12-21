@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../app_info.dart';
-import '../map/tile_sources.dart';
 import '../state/app_state.dart';
 import '../state/auth_state.dart';
 import '../state/settings_state.dart';
@@ -12,6 +11,7 @@ import '../utils/format.dart';
 import '../widgets/location_prompt.dart';
 import '../widgets/ui_kit.dart';
 import 'settings_pages.dart';
+import 'onboarding_screen.dart';
 
 /// Settings: a hub of short rows. Appearance is the first thing on the page
 /// because the mode switch is the setting people reach for most.
@@ -23,10 +23,7 @@ class SettingsScreen extends StatelessWidget {
     final auth = context.watch<AuthState>();
     final settings = context.watch<SettingsState>();
     final app = context.watch<AppState>();
-    final basemap = TileSources.byId(
-      settings.mapStyle,
-      cartoApiKey: settings.cartoApiKey,
-    );
+    final basemap = settings.activeMapStyle;
 
     return Scaffold(
       body: SafeArea(
@@ -52,9 +49,7 @@ class SettingsScreen extends StatelessWidget {
                         ? Icons.dark_mode_outlined
                         : Icons.light_mode_outlined,
                     label: 'Dark mode',
-                    subtitle: settings.isDarkMode
-                        ? 'Ink blue'
-                        : 'Warm paper',
+                    subtitle: settings.isDarkMode ? 'Ink blue' : 'Daylight',
                     showChevron: false,
                     onTap: () => settings.setDarkMode(!settings.isDarkMode),
                     trailing: Switch.adaptive(
@@ -82,12 +77,13 @@ class SettingsScreen extends StatelessWidget {
                 children: [
                   MenuRow(
                     icon: Icons.person_outline_rounded,
-                    label: auth.isSignedIn ? auth.displayName : 'Browsing as guest',
+                    label: auth.isSignedIn
+                        ? auth.displayName
+                        : 'Browsing as guest',
                     subtitle: auth.isSignedIn
                         ? auth.email
                         : 'Sign in to publish spots and sync saves',
-                    onTap: () =>
-                        _open(context, const AccountSettingsPage()),
+                    onTap: () => _open(context, const AccountSettingsPage()),
                   ),
                   MenuRow(
                     icon: Icons.auto_awesome_rounded,
@@ -115,6 +111,20 @@ class SettingsScreen extends StatelessWidget {
                     label: 'Data & storage',
                     subtitle: 'Permissions, cache, export',
                     onTap: () => _open(context, const DataSettingsPage()),
+                  ),
+                  MenuRow(
+                    icon: Icons.school_outlined,
+                    label: 'How to use PhotoSpot',
+                    subtitle: 'A quick guide to exploring and sharing',
+                    onTap: () => Navigator.of(context).push(
+                      AppMotion.slideUp(
+                        Builder(
+                          builder: (guideContext) => OnboardingScreen(
+                            onDone: () => Navigator.of(guideContext).pop(),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                   MenuRow(
                     icon: Icons.info_outline_rounded,
@@ -154,10 +164,7 @@ class SettingsScreen extends StatelessWidget {
               Center(
                 child: Text(
                   '${AppInfo.name} v${AppInfo.version}',
-                  style: TextStyle(
-                    color: AppColors.textFaint,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: AppColors.textFaint, fontSize: 12),
                 ),
               ),
             ],

@@ -34,9 +34,7 @@ class HomeScreen extends StatelessWidget {
     final ranked = state.recommendedSpots;
     final spotlight = ranked.isNotEmpty ? ranked.first : null;
     final nearby = state.nearby(state.referenceLocation);
-    final nearPicks = (nearby.isNotEmpty ? nearby : ranked)
-        .take(5)
-        .toList();
+    final nearPicks = (nearby.isNotEmpty ? nearby : ranked).take(5).toList();
 
     final golden = ranked.where(
       (spot) => spot.bestTime?.toLowerCase().contains('golden') ?? false,
@@ -46,6 +44,7 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       body: SafeArea(
         top: false,
+        bottom: false,
         child: ListView(
           padding: EdgeInsets.zero,
           children: [
@@ -55,7 +54,7 @@ class HomeScreen extends StatelessWidget {
                 AppSpace.xl,
                 AppSpace.xl,
                 AppSpace.xl,
-                AppLayout.pageBottomPad,
+                AppLayout.navBarHeight + AppLayout.navBarLift + AppSpace.xl,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,8 +66,7 @@ class HomeScreen extends StatelessWidget {
                       child: EmptyState(
                         icon: Icons.explore_rounded,
                         title: 'No spots yet',
-                        message:
-                            'Add the first photo spot and start the map.',
+                        message: 'Add the first photo spot and start the map.',
                         actionLabel: 'Add a spot',
                         onAction: () => Navigator.of(context)
                             .push(AppMotion.slideUpModal(const SubmitScreen())),
@@ -102,8 +100,7 @@ class HomeScreen extends StatelessWidget {
                           AppMotion.slideUp(
                             SpotListScreen(
                               title: 'Golden hour',
-                              subtitle:
-                                  'Places that earn their best photograph near sunrise or sunset.',
+                              subtitle: 'Places that earn their best photograph near sunrise or sunset.',
                               spotIds: [for (final spot in bestLight) spot.id],
                             ),
                           ),
@@ -115,8 +112,7 @@ class HomeScreen extends StatelessWidget {
                           scrollDirection: Axis.horizontal,
                           clipBehavior: Clip.none,
                           itemCount: bestLight.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(width: 12),
+                          separatorBuilder: (_, _) => const SizedBox(width: 12),
                           itemBuilder: (_, i) => SizedBox(
                             width: 164,
                             child: TopPickCard(
@@ -131,9 +127,8 @@ class HomeScreen extends StatelessWidget {
                     SectionTitle(
                       title: 'Topics',
                       actionLabel: 'See all',
-                      onAction: () => Navigator.of(context).push(
-                        AppMotion.slideUp(const CategoriesScreen()),
-                      ),
+                      onAction: () => Navigator.of(context)
+                          .push(AppMotion.slideUp(const CategoriesScreen())),
                     ),
                     _Topics(
                       onTap: (category) => Navigator.of(context).push(
@@ -172,86 +167,100 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = (MediaQuery.sizeOf(context).height * 0.62).clamp(400.0, 560.0);
+    final height = MediaQuery.sizeOf(context).height.clamp(520.0, 900.0);
     final topInset = MediaQuery.paddingOf(context).top;
-
     return SizedBox(
       height: height,
       child: Stack(
         fit: StackFit.expand,
         children: [
           if (spot != null)
-            SpotImage(photo: spot!.coverPhoto, iconSize: 56)
-          else
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFF1E2A3F), Color(0xFF0B0F17)],
-                ),
+            SpotImage(
+              photo: spot!.coverPhoto,
+              iconSize: 56,
+              placeholder: const Image(
+                image: AssetImage('assets/images/home_hero.jpg'),
+                fit: BoxFit.cover,
+                alignment: Alignment(0.65, 0),
               ),
+            )
+          else
+            const Image(
+              image: AssetImage('assets/images/home_hero.jpg'),
+              fit: BoxFit.cover,
+              alignment: Alignment(0.65, 0),
             ),
-          const DecoratedBox(
+          DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color(0x66000000),
-                  Color(0x12000000),
-                  Color(0xD9000000),
-                  Color(0xF20A0D13),
+                  AppColors.background.withValues(alpha: 0.95),
+                  AppColors.background.withValues(alpha: 0.70),
+                  AppColors.background.withValues(alpha: 0.14),
+                  AppColors.background.withValues(alpha: 0.92),
                 ],
-                stops: [0.0, 0.32, 0.72, 1.0],
+                stops: const [0, 0.22, 0.59, 1],
+              ),
+            ),
+          ),
+          Positioned(
+            top: topInset + 16,
+            right: AppSpace.xl,
+            child: AppRoundButton(
+              icon: Icons.near_me_rounded,
+              label: 'Explore map',
+              onTap: () => RootShell.openTab(1),
+            ),
+          ),
+          Positioned(
+            left: AppSpace.xl,
+            top: topInset + 72,
+            child: SizedBox(
+              width: 220,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Find the light.',
+                    style: TextStyle(
+                      color: AppColors.textPrimary,
+                      fontSize: 46,
+                      height: 1.02,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -1.8,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Discover the best spots around you.',
+                    style: TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 16,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
           Positioned(
             left: AppSpace.xl,
             right: AppSpace.xl,
-            top: topInset + 22,
-            child: Text(
-              _greeting(),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Color(0xCCFFFFFF),
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ),
-          Positioned(
-            left: AppSpace.xl,
-            right: AppSpace.xl,
-            bottom: AppSpace.xl,
+            bottom:
+                106 +
+                (MediaQuery.paddingOf(context).bottom -
+                        AppLayout.navBarHeight -
+                        AppLayout.navBarAddLift -
+                        AppLayout.navBarLift)
+                    .clamp(0.0, double.infinity),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Find the light.',
-                  style: TextStyle(
-                    color: Color(0xFFFFFFFF),
-                    fontSize: 46,
-                    height: 1.02,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -1.8,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Discover the best spots around you.',
-                  style: TextStyle(
-                    color: Color(0xD9FFFFFF),
-                    fontSize: 15,
-                    height: 1.35,
-                  ),
-                ),
-                const SizedBox(height: 18),
                 const _SearchPill(),
                 if (spot != null) ...[
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   _SpotStrip(spot: spot!),
                 ],
               ],
@@ -268,9 +277,7 @@ class _SearchPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // The pill sits on the hero photo in both modes, so it carries its own
-    // contrast: ink glass at night, a white slab by day.
-    final dark = AppColors.isDark;
+    // Both appearances use the same surface over the photograph.
     return Semantics(
       button: true,
       label: 'Search photo spots',
@@ -282,19 +289,14 @@ class _SearchPill extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 18),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.pill),
-            color: dark
-                ? AppColors.surfaceElevated
-                : Colors.white.withValues(alpha: 0.94),
-            border: Border.all(
-              color: dark ? AppColors.hairline : AppColors.glassBorder,
-              width: 0.8,
-            ),
+            color: AppColors.surface.withValues(alpha: 0.94),
+            border: Border.all(color: AppColors.glassBorder, width: 0.8),
           ),
           child: Row(
             children: [
               Icon(
                 Icons.search_rounded,
-                color: dark ? const Color(0xE6FFFFFF) : AppColors.textSecondary,
+                color: AppColors.textSecondary,
                 size: 20,
               ),
               const SizedBox(width: 10),
@@ -302,7 +304,7 @@ class _SearchPill extends StatelessWidget {
                 child: Text(
                   'Search nearby...',
                   style: TextStyle(
-                    color: dark ? Colors.white70 : AppColors.textSecondary,
+                    color: AppColors.textSecondary,
                     fontSize: 14.5,
                   ),
                 ),
@@ -340,9 +342,9 @@ class _SpotStrip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
-            color: const Color(0x66101218),
+            color: AppColors.surfaceElevated,
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0x26FFFFFF), width: 0.9),
+            border: Border.all(color: AppColors.glassBorder, width: 0.9),
           ),
           child: Row(
             children: [
@@ -350,7 +352,11 @@ class _SpotStrip extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 child: Hero(
                   tag: 'home-hero-${spot.id}',
-                  child: SpotImage(photo: spot.coverPhoto, width: 52, height: 52),
+                  child: SpotImage(
+                    photo: spot.coverPhoto,
+                    width: 52,
+                    height: 52,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -362,8 +368,8 @@ class _SpotStrip extends StatelessWidget {
                       spot.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xFFF5F7FB),
+                      style: TextStyle(
+                        color: AppColors.textPrimary,
                         fontSize: 14.5,
                         fontWeight: FontWeight.w600,
                         letterSpacing: -0.2,
@@ -374,17 +380,17 @@ class _SpotStrip extends StatelessWidget {
                       distance,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Color(0xB3FFFFFF),
+                      style: TextStyle(
+                        color: AppColors.textSecondary,
                         fontSize: 12.5,
                       ),
                     ),
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: Color(0xCCFFFFFF),
+                color: AppColors.textSecondary,
                 size: 22,
               ),
               const SizedBox(width: 6),
@@ -439,14 +445,6 @@ class _Topics extends StatelessWidget {
       ],
     );
   }
-}
-
-String _greeting() {
-  final hour = DateTime.now().hour;
-  if (hour < 5) return 'Good night';
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
 }
 
 /// Kept exported for the design-system test: a plain glass surface used by the

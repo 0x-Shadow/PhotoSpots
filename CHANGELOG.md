@@ -6,6 +6,25 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.45] - 2026-12-21
+
+### Added
+- A three-page first-use guide, also available from Settings.
+- Personal spot lists, visited stamps, light reminders and a home-screen light widget.
+- New launcher artwork for Android and iOS.
+
+### Changed
+- Redesigned account screens and the navigation dock.
+- Split spot uploads into Photos, Location and Details with inline status.
+- Refreshed map previews and spot details with a photo-led layout.
+- Aligned dark mode with the light layout and glass treatment.
+- Kept the add button the same blue in both appearances.
+- Added short transitions and press feedback with reduced-motion support.
+
+### Fixed
+- Buffered map pin updates after gestures to reduce panning work.
+- Improved 360 photo detection, viewing and manual preview selection.
+
 ## [1.0.44] - 2026-12-21
 
 ### Changed

@@ -173,21 +173,18 @@ class _Destination {
   final String label;
 }
 
-/// The bottom bar: a floating glass capsule with four destinations. The
-/// selected destination takes the accent colour and a short lit underline;
-/// nothing slides, so switching reads at a glance.
+/// A single dock with four destinations and an integrated publish action.
 class _NavBar extends StatelessWidget {
   const _NavBar({
     required this.selectedIndex,
     required this.onSelect,
     required this.onAdd,
   });
-
   final int selectedIndex;
   final ValueChanged<int> onSelect;
   final VoidCallback onAdd;
 
-  static const destinations = <_Destination>[
+  static const destinations = [
     _Destination(
       icon: Icons.home_outlined,
       activeIcon: Icons.home_rounded,
@@ -211,93 +208,61 @@ class _NavBar extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppLayout.navBarSideMargin,
-          0,
-          AppLayout.navBarSideMargin,
-          AppLayout.navBarLift,
-        ),
-        child: SizedBox(
-          height: AppLayout.navBarHeight,
-          child: GlassPanel(
-            tone: GlassTone.strong,
-            form: GlassForm.blur,
-            borderRadius: AppLayout.navBarHeight / 2,
-            blur: 26,
-            padding: EdgeInsets.zero,
-            child: Row(
-              children: [
-                for (var i = 0; i < destinations.length; i++) ...[
-                  if (i == 2) Expanded(child: _AddNavItem(onAdd: onAdd)),
-                  Expanded(
-                    child: _NavItem(
-                      destination: destinations[i],
-                      selected: selectedIndex == i,
-                      onTap: () => onSelect(i),
-                    ),
-                  ),
-                ],
-              ],
-            ),
+  Widget build(BuildContext context) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(14, 0, 14, 8),
+      child: SizedBox(
+        height: AppLayout.navBarHeight,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: AppColors.surfaceElevated,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: AppColors.hairline),
+            boxShadow: AppShadows.control,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The round add control at the centre of the bar. It opens the submit sheet
-/// and never takes the selected state, because it is an action, not a tab.
-class _AddNavItem extends StatelessWidget {
-  const _AddNavItem({required this.onAdd});
-
-  final VoidCallback onAdd;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Add a spot',
-      child: PressButton(
-        onTap: onAdd,
-        child: ExcludeSemantics(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Row(
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.accent,
+              for (var i = 0; i < destinations.length; i++) ...[
+                if (i == 2)
+                  SizedBox(
+                    width: 54,
+                    child: Center(child: _AddNavItem(onAdd: onAdd)),
+                  ),
+                Expanded(
+                  child: _NavItem(
+                    destination: destinations[i],
+                    selected: selectedIndex == i,
+                    onTap: () => onSelect(i),
+                  ),
                 ),
-                child: Icon(
-                  Icons.add_rounded,
-                  color: AppColors.onAction,
-                  size: 23,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                'Add',
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  color: AppColors.accent,
-                  fontSize: 11.5,
-                  height: 1.1,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              ],
             ],
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
+
+class _AddNavItem extends StatelessWidget {
+  const _AddNavItem({required this.onAdd});
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) => PressButton(
+    semanticLabel: 'Add a spot',
+    onTap: onAdd,
+    child: Container(
+      width: 46,
+      height: 46,
+      decoration: BoxDecoration(
+        color: AppColors.navAdd,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Icon(Icons.add_rounded, color: AppColors.onNavAdd, size: 26),
+    ),
+  );
 }
 
 class _NavItem extends StatelessWidget {
@@ -306,7 +271,6 @@ class _NavItem extends StatelessWidget {
     required this.selected,
     required this.onTap,
   });
-
   final _Destination destination;
   final bool selected;
   final VoidCallback onTap;
@@ -314,7 +278,6 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = selected ? AppColors.accent : AppColors.textSecondary;
-
     return Semantics(
       button: true,
       selected: selected,
@@ -322,30 +285,40 @@ class _NavItem extends StatelessWidget {
       child: PressButton(
         onTap: onTap,
         child: ExcludeSemantics(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                selected ? destination.activeIcon : destination.icon,
-                color: color,
-                size: 22,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                destination.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  color: color,
-                  fontSize: 11.5,
-                  height: 1.1,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+          child: SizedBox(
+            height: AppLayout.navBarHeight,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedContainer(
+                  duration: AppMotion.durationOf(context, AppMotion.instant),
+                  curve: AppMotion.easeOut,
+                  width: 40,
+                  height: 28,
+                  decoration: BoxDecoration(
+                    color: selected ? AppColors.accentSoft : Colors.transparent,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    selected ? destination.activeIcon : destination.icon,
+                    color: color,
+                    size: 21,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 5),
-              const SizedBox(height: AppLayout.navIndicatorH),
-            ],
+                const SizedBox(height: 3),
+                Text(
+                  destination.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    color: color,
+                    fontSize: 11,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

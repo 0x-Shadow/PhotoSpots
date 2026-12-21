@@ -13,22 +13,47 @@ class AppMotion {
 
   static const Curve easeOut = Curves.easeOutCubic;
 
-  /// Page routes are instant now. The redesign keeps only motion the user
-  /// asks for, so a push never animates the screen in.
-  static PageRouteBuilder<T> slideUp<T>(Widget page) {
-    return PageRouteBuilder<T>(
-      pageBuilder: (_, _, _) => page,
-      transitionDuration: Duration.zero,
-      reverseTransitionDuration: Duration.zero,
+  static Duration durationOf(BuildContext context, Duration duration) =>
+      MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;
+
+  static Widget transition(
+    BuildContext context,
+    Animation<double> animation,
+    Widget child, {
+    bool modal = false,
+  }) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    final curve = animation.drive(CurveTween(curve: easeOut));
+    return FadeTransition(
+      opacity: curve,
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: Offset(0, modal ? 0.08 : 0.025),
+          end: Offset.zero,
+        ).animate(curve),
+        child: child,
+      ),
     );
   }
 
-  /// Task flows (submit, auth) use the same instant route.
+  /// A short transition preserves context when opening a detail page.
+  static PageRouteBuilder<T> slideUp<T>(Widget page) {
+    return PageRouteBuilder<T>(
+      pageBuilder: (_, _, _) => page,
+      transitionDuration: quick,
+      reverseTransitionDuration: instant,
+      transitionsBuilder: (context, animation, _, child) =>
+          transition(context, animation, child),
+    );
+  }
+
   static PageRouteBuilder<T> slideUpModal<T>(Widget page) {
     return PageRouteBuilder<T>(
       pageBuilder: (_, _, _) => page,
-      transitionDuration: Duration.zero,
-      reverseTransitionDuration: Duration.zero,
+      transitionDuration: layout,
+      reverseTransitionDuration: quick,
+      transitionsBuilder: (context, animation, _, child) =>
+          transition(context, animation, child, modal: true),
     );
   }
 
@@ -80,8 +105,7 @@ class RevealItem extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-/// A tappable surface with haptics and semantics. The press scale animation
-/// was removed; the tap target stays the same.
+/// A tappable surface with haptics, semantics and a brief press response.
 class PressButton extends StatefulWidget {
   const PressButton({
     super.key,
@@ -101,6 +125,12 @@ class PressButton extends StatefulWidget {
 }
 
 class _PressButtonState extends State<PressButton> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    if (_pressed != value && widget.enabled) setState(() => _pressed = value);
+  }
+
   void _onTap() {
     if (!widget.enabled) return;
     HapticFeedback.selectionClick();
@@ -129,8 +159,16 @@ class _PressButtonState extends State<PressButton> {
         },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
+          onTapDown: widget.enabled ? (_) => _setPressed(true) : null,
+          onTapUp: widget.enabled ? (_) => _setPressed(false) : null,
+          onTapCancel: widget.enabled ? () => _setPressed(false) : null,
           onTap: _onTap,
-          child: widget.child,
+          child: AnimatedScale(
+            scale: _pressed ? 0.97 : 1,
+            duration: AppMotion.durationOf(context, AppMotion.instant),
+            curve: AppMotion.easeOut,
+            child: widget.child,
+          ),
         ),
       ),
     );

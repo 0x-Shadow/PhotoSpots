@@ -6,7 +6,7 @@ Last updated: 2026-12-21. Update this file when an item changes state.
 
 - [x] Two-mode token system (light paper / dark glass) in `app_theme.dart`
 - [x] Dark mode switch persisted in `SettingsState.themeMode`
-- [x] Remove decorative motion: instant routes, no stagger, no press scale
+- [x] Add short accessible route, selection, press and upload-step transitions without list staggering
 - [x] Home rebuilt around a photo hero with "Find the light." and search
 - [x] Saved rebuilt as a list with a mockup-style empty state
 - [x] Profile rebuilt: avatar, stats, short menu, log out
@@ -14,8 +14,7 @@ Last updated: 2026-12-21. Update this file when an item changes state.
 - [x] All Spots rebuilt on the shared `SpotRow`
 - [x] Bottom bar rebuilt: four destinations, lit selected tab, filled add
       action in the middle
-- [x] Night mode uses solid surfaces; the badge, cards and bar no longer blur
-      or show a glass edge
+- [x] Light and dark share component layouts, glass layers and elevation
 - [x] Mode switch remounts the app, so no widget keeps the old palette (the
       white-on-white screen is gone)
 - [x] Persistent add control above the bar (all tabs except Map)
@@ -26,16 +25,12 @@ Last updated: 2026-12-21. Update this file when an item changes state.
 - [x] Map pins, menu glyphs, nav selection and list rows matched to the
       reference
 
-## Still not exactly like the reference
+## Design decisions
 
-- [ ] Home: the reference has a single paper-plane control top right; we keep
-      add there because the game needs a publish entry point.
-- [ ] Map: the reference has no category filter row and its top-right control
-      is locate; we keep filters and sorting so the map stays usable.
-- [ ] Spot detail: gallery strip, light card, comments and engagement counts
-      sit below the reference layout; they are kept features, not mockup items.
-- [ ] Profile: guests have no Log out row, and Plan a trip is an extra row.
-- [ ] Settings: Feed and Data & storage are extra pages under the same style.
+- Home uses a location shortcut and the central publish action.
+- Map keeps filters and sorting in a sheet, with search and locate on top.
+- Spot detail keeps the gallery, light card, comments and engagement below
+  the photo. Profile and Settings retain the app's additional tools.
 
 ## Verify before release
 
@@ -50,24 +45,54 @@ Last updated: 2026-12-21. Update this file when an item changes state.
 
 ## Next features (research-backed, from the earlier list)
 
-- [ ] Home-screen light widget
-- [ ] Auto offline download for saved spots
-- [ ] Golden-hour alert
-- [ ] Visited stamps on spots
-- [ ] User lists (beyond a single Saved set)
-- [ ] Notifications centre
-- [ ] Camera framing guide
-- [ ] Golden tests for the main screens
+- [x] Home-screen light widget for Android and iOS, with app snapshot
+- [x] Automatically download saved covers for offline viewing
+- [x] One-time golden-hour alerts with device notifications
+- [x] Visited stamps on spots
+- [x] Personal lists stored on the device
+- [x] Notifications centre for due light reminders
+- [x] Camera framing guide with a rule-of-thirds example
+- [x] Windows visual baselines for Home, Saved, Profile and Settings in both modes
+
+- [x] Pin my location in the submission map
+- [x] Show the cover date recorded by the backend when available
 
 ## Blocked on owner (Supabase SQL)
 
-- [ ] Stand-here pin
-- [ ] Freshness of photos
 - [ ] Moderator tools
 - [ ] Duplicate merge
 - [ ] Rate limits
 - [ ] Private counters
 
+## Play release
+
+- [x] Document launch checks in `docs/PLAY_RELEASE.md`
+- [ ] Resolve broad photo access before Play submission
+- [ ] Verify production backend, account deletion and community moderation
+- [ ] Verify device performance, notifications, offline saves and widgets
+- [ ] Complete Play Console listing, declarations and applicable testing
+- [ ] Upload a production Android App Bundle after owner review
+
 ## Done in 1.0.41
 
 - Warm paper redesign, real 360 viewer, settings split, offline feed cache.
+
+## Redesign follow-up
+
+- [x] Cool daylight palette and blue selection accents
+- [x] Photo-led Home and detail, compact map preview
+- [x] Static location marker and lightweight map pins by default
+- [x] Manual panorama selection during upload and preview switching
+- [ ] Verify map frame times and real stitched DJI and GoPro exports on devices
+- [ ] Verify widget signing and refresh on Android and iOS devices
+
+## Navigation and map polish
+
+- [x] Integrate the add action into the navigation dock
+- [x] Split upload into photo, location and detail steps
+- [x] Refresh buffered map pins after gestures settle
+- [x] Redesign the map preview and spot detail hierarchy
+- [x] Redesign account entry for light and dark appearances
+- [x] Add a three-page first-use guide, available again in Settings
+- [x] Replace Android, iOS and store launcher artwork
+- [ ] Verify map frame times and upload flows on physical Android and iOS devices

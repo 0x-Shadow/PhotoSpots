@@ -108,43 +108,35 @@ class PhotoFormat {
     return Size(width.toDouble(), height.toDouble());
   }
 
-  /// Scans the buffer for an XMP packet containing
-  /// `GPano:ProjectionType="equirectangular"` or `...="spherical"`.
-  /// XMP lives near the start of the file even in large photos, so a
-  /// 2 MB window keeps the scan cheap.
-  /// Scans the XMP packet for any of the tags 360 cameras actually write.
-  ///
-  /// DJI writes `GPano:ProjectionType`, Insta360 often writes
-  /// `XMP-GPano:ProjectionType`, and GoPro adds `UsePanoramaViewer`. Reading
-  /// all of them means one vendor's firmware cannot hide a spherical photo.
+  /// Scan projection tags without allocating a string the size of the image.
   static bool _xmpSignals360(Uint8List bytes) {
-    // XMP normally lives in the first APP1 segment, but consumer cameras put
-    // it in a trailing packet too, and some phone exports place it after a
-    // large embedded preview. Scan the whole file when it is small enough;
-    // otherwise scan both ends, which covers every camera we have seen.
-    const wholeFileCap = 24 << 20;
-    if (bytes.length <= wholeFileCap) {
-      return _textSignals360(
-        String.fromCharCodes(bytes).toLowerCase(),
-      );
+    bool containsAscii(String needle, int start, int end) {
+      final pattern = needle.codeUnits;
+      for (var i = start; i <= end - pattern.length; i++) {
+        final first = bytes[i] | 32;
+        if (first != pattern[0]) continue;
+        var j = 1;
+        while (j < pattern.length) {
+          final byte = bytes[i + j];
+          final lower = byte >= 65 && byte <= 90 ? byte + 32 : byte;
+          if (lower != pattern[j]) break;
+          j++;
+        }
+        if (j == pattern.length) return true;
+      }
+      return false;
     }
-    const window = 8 << 20;
-    final head = String.fromCharCodes(bytes.sublist(0, window)).toLowerCase();
-    if (_textSignals360(head)) return true;
-    final tail = String.fromCharCodes(
-      bytes.sublist(bytes.length - window),
-    ).toLowerCase();
-    return _textSignals360(tail);
-  }
 
-  static bool _textSignals360(String text) {
-    // Every vendor spells the projection differently; the word itself is the
-    // signal, the namespace is not.
-    if (text.contains('equirectangular')) return true;
-    if (text.contains('usepanoramaviewer="true"')) return true;
-    if (text.contains('projectiontype="spherical"')) return true;
-    if (!text.contains('gpano')) return false;
-    return text.contains('spherical');
+    bool signals(int start, int end) =>
+        containsAscii('equirectangular', start, end) ||
+        containsAscii('usepanoramaviewer="true"', start, end) ||
+        containsAscii('projectiontype="spherical"', start, end) ||
+        (containsAscii('gpano', start, end) &&
+            containsAscii('spherical', start, end));
+
+    final end = bytes.length < (2 << 20) ? bytes.length : 2 << 20;
+    return signals(0, end) ||
+        (bytes.length > end && signals(bytes.length - end, bytes.length));
   }
 
   /// Reads JPEG dimensions from the SOF0/SOF2 frame header without decoding

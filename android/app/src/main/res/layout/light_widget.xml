@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:orientation="vertical"
+    android:gravity="center_vertical" android:padding="16dp"
+    android:background="@drawable/light_widget_background">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/light_widget_name" android:textColor="@color/widget_secondary"
+        android:textSize="12sp" />
+    <TextView android:id="@+id/widget_title" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:text="PhotoSpot"
+        android:textColor="@color/widget_primary" android:textSize="19sp"
+        android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:id="@+id/widget_detail" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textColor="@color/widget_secondary"
+        android:textSize="13sp" android:maxLines="2" android:ellipsize="end" />
+</LinearLayout>

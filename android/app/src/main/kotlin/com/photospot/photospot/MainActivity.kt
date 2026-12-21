@@ -30,9 +30,60 @@ class MainActivity : FlutterActivity() {
     private var pendingPhotoResult: MethodChannel.Result? = null
     private var pendingPickAfterPermission = false
     private var pendingPickIsMulti = false
+    private var pendingReminder: (() -> Unit)? = null
+    private var deniedReminder: (() -> Unit)? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "photospot/light_reminders")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "schedule" -> {
+                        val id = call.argument<String>("id")
+                        val title = call.argument<String>("title")
+                        val time = call.argument<Number>("time")?.toLong()
+                        if (id == null || title == null || time == null || time <= System.currentTimeMillis()) {
+                            result.success(false)
+                        } else {
+                            val schedule = {
+                                LightReminder.schedule(this, id, title, time)
+                                result.success(true)
+                            }
+                            if (Build.VERSION.SDK_INT >= 33 &&
+                                ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                                if (pendingReminder != null) {
+                                    result.success(false)
+                                } else {
+                                    pendingReminder = schedule
+                                    deniedReminder = { result.success(false) }
+                                    ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 7821)
+                                }
+                            } else schedule()
+                        }
+                    }
+                    "cancel" -> {
+                        call.arguments?.let { LightReminder.cancel(this, it as String) }
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "photospot/light_widget")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "update") {
+                    val snapshot = call.arguments as? String
+                    if (snapshot != null) {
+                        LightWidget.refresh(this, snapshot)
+                        result.success(null)
+                    } else {
+                        result.error("invalid", "Missing widget snapshot", null)
+                    }
+                } else {
+                    result.notImplemented()
+                }
+            }
 
         photoChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -140,6 +191,12 @@ class MainActivity : FlutterActivity() {
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 7821) {
+            if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) pendingReminder?.invoke()
+            else deniedReminder?.invoke()
+            pendingReminder = null
+            deniedReminder = null
+        }
         if (requestCode == MEDIA_LOCATION_REQUEST && pendingPickAfterPermission) {
             pendingPickAfterPermission = false
             // A denied permission is not fatal: the picker still opens and the

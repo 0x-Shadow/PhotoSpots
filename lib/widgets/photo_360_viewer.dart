@@ -70,6 +70,7 @@ class _Photo360ViewerState extends State<Photo360Viewer> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.image != widget.image) {
       _releaseStream();
+      _image?.dispose();
       _image = null;
       _error = null;
       _resolve();
@@ -97,15 +98,25 @@ class _Photo360ViewerState extends State<Photo360Viewer> {
   }
 
   void _resolve() {
-    final stream = widget.image.resolve(ImageConfiguration.empty);
+    // Bound decoded memory for large camera exports while retaining detail
+    // when looking through the sphere.
+    final stream = ResizeImage(
+      widget.image,
+      width: 4096,
+    ).resolve(ImageConfiguration.empty);
     _stream = stream;
     final listener = ImageStreamListener(
       (info, _) {
-        if (!mounted) return;
+        if (!mounted) {
+          info.dispose();
+          return;
+        }
         setState(() {
-          _image = info.image;
+          _image?.dispose();
+          _image = info.image.clone();
           _error = null;
         });
+        info.dispose();
       },
       onError: (error, _) {
         if (!mounted) return;
@@ -128,6 +139,7 @@ class _Photo360ViewerState extends State<Photo360Viewer> {
   void dispose() {
     _spinTimer?.cancel();
     _releaseStream();
+    _image?.dispose();
     super.dispose();
   }
 
@@ -421,7 +433,6 @@ class _SpherePainter extends CustomPainter {
       oldDelegate.fovDeg != fovDeg;
 }
 
-
 /// One small round control over the sphere. Drawn on the photo, never on the
 /// ground, so it uses white on a dark scrim instead of a palette token.
 class _ViewerControl extends StatelessWidget {
@@ -444,8 +455,8 @@ class _ViewerControl extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          width: 38,
-          height: 38,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: const Color(0x8C000000),

@@ -2,22 +2,26 @@
 
 ## Current status
 
-v1.0.41 shipped the warm-paper redesign. The current work (1.0.42) rebuilds
-the surface against the supplied mockup: a night-glass mode that matches the
-mockup, a light mode that keeps the paper system, a simpler profile, a list
-based Saved page, a settings hub with Appearance first, and a 360 viewer that
-takes over horizontal drags.
+The current redesign follows the supplied daylight and night references.
+It includes a photo-led Home and detail view, compact map previews, blue
+selection accents, a lightweight map default and a home-screen light widget.
+Panoramas can be marked manually during submission and viewed in the sphere.
 
 See `TODO.md` for the live checklist and `AGENTS.md` for the working rules.
 
+The personal library adds lists, visited stamps, one-time light reminders and
+an inbox. Saved covers download for offline viewing. The submit flow includes
+a framing guide. Windows visual baselines cover four main screens in both
+appearances. Play launch checks are tracked in `docs/PLAY_RELEASE.md`.
+
 ## Visual system
 
-- One token set, two palettes: light (paper, white glass, terracotta) and dark
+- One token set, two palettes: light (cool daylight, white surfaces, blue) and dark
   (ink ground, solid charcoal cards, blue). Tokens live in
   `lib/theme/app_theme.dart`.
 - Type is Inter. Titles use weight and size, never tracked capitals.
-- Cards are a single raised surface with a hairline rim. Dark mode removes
-  drop shadows and lifts cards by lightness instead.
+- Cards share their shape, hairline rim and shadow geometry in both modes.
+  Palette values provide the appearance-specific contrast.
 - The glass material (`lib/widgets/glass.dart`) is the only frosted surface.
   It is used for the bottom bar, search fields and controls over photos.
 
@@ -36,12 +40,13 @@ See `TODO.md` for the live checklist and `AGENTS.md` for the working rules.
 ## Functional surface
 
 - Splash on first launch, then the shell (bar on phones, rail on wide screens).
-- Home: light card, near list, golden-hour rail, topics.
+- Home: photo hero, light card, near list, golden-hour rail, topics.
+- Home-screen widget: next golden-hour window, backed by an app snapshot.
 - Map: pins, clusters, filters, sorting, location, floating card, save.
 - Spot detail: gallery (360 aware), facts, light dial, comments, share,
   directions, save, author, report, edit.
 - Saved: sort, remove, local persistence.
-- Publish: three steps, EXIF location, 360 detection, review, compressed upload.
+- Publish: Photos, Location and Details steps, EXIF location, 360 detection, compressed upload.
 - Profile and settings: account, feed, map, data, updates, legal, appearance.
 - Updates: GitHub release check with snooze; tag-driven release workflow.
 

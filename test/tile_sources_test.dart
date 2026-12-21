@@ -10,8 +10,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  final watermarkBytes =
-      File('test/fixtures/carto_watermark.png').readAsBytesSync();
+  final watermarkBytes = File('test/fixtures/carto_watermark.png')
+      .readAsBytesSync();
 
   group('tileUrl', () {
     test('puts y before x for Esri styles', () {
@@ -26,10 +26,20 @@ void main() {
     });
 
     test('appends the CARTO api key when present', () {
-      final withKey = TileSources.tileUrl(TileSources.carto('abc'), 12, 2047, 1583);
+      final withKey = TileSources.tileUrl(
+        TileSources.carto('abc'),
+        12,
+        2047,
+        1583,
+      );
       expect(withKey, endsWith('1583.png?api_key=abc'));
 
-      final withoutKey = TileSources.tileUrl(TileSources.carto(''), 12, 2047, 1583);
+      final withoutKey = TileSources.tileUrl(
+        TileSources.carto(''),
+        12,
+        2047,
+        1583,
+      );
       expect(withoutKey, isNot(contains('api_key')));
       expect(withoutKey, endsWith('1583.png'));
     });
@@ -37,20 +47,23 @@ void main() {
 
   group('available styles', () {
     test('hides carto until a key is saved', () {
-      expect(
-        TileSources.available(cartoApiKey: '').map((s) => s.id),
-        ['dark', 'street'],
-      );
-      expect(
-        TileSources.available(cartoApiKey: 'abc').map((s) => s.id),
-        ['dark', 'street', 'carto'],
-      );
+      expect(TileSources.available(cartoApiKey: '').map((s) => s.id), [
+        'dark',
+        'street',
+      ]);
+      expect(TileSources.available(cartoApiKey: 'abc').map((s) => s.id), [
+        'dark',
+        'street',
+        'carto',
+      ]);
     });
 
     test('byId falls back to dark for an unknown id', () {
       expect(TileSources.byId('nope').id, 'dark');
-      expect(TileSources.byId('carto', cartoApiKey: 'k').urlTemplate,
-          contains('api_key=k'));
+      expect(
+        TileSources.byId('carto', cartoApiKey: 'k').urlTemplate,
+        contains('api_key=k'),
+      );
     });
   });
 
@@ -139,13 +152,15 @@ void main() {
       expect(second.activeMapStyle.id, 'street');
     });
 
-    test('defaults to the dark style with no key', () async {
+    test('default map follows appearance without a key', () async {
       final state = SettingsState();
       await state.load();
-      expect(state.mapStyle, 'dark');
+      expect(state.mapStyle, 'auto');
       expect(state.cartoApiKey, '');
       expect(state.activeMapStyle.id, 'dark');
       expect(state.activeMapStyle.requiresKey, isFalse);
+      await state.setDarkMode(false);
+      expect(state.activeMapStyle.id, 'street');
     });
   });
 }

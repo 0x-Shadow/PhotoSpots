@@ -22,11 +22,11 @@ class SettingsState extends ChangeNotifier {
 
   bool _checkUpdates = true;
   bool _metricUnits = true;
-  bool _mapPhotoPins = true;
+  bool _mapPhotoPins = false;
   bool _clusterMapPins = true;
   bool _personalizeFeed = true;
   String _defaultMapSort = 'recommended';
-  String _mapStyle = 'dark';
+  String _mapStyle = 'auto';
   String _cartoApiKey = '';
   bool _acceptedGuidelines = false;
 
@@ -50,19 +50,20 @@ class SettingsState extends ChangeNotifier {
   bool get isDarkMode => _themeMode != 'light';
 
   /// The basemap the map screens should render right now.
-  MapStyle get activeMapStyle =>
-      TileSources.byId(_mapStyle, cartoApiKey: _cartoApiKey);
+  MapStyle get activeMapStyle => _mapStyle == 'auto'
+      ? (isDarkMode ? TileSources.dark : TileSources.street)
+      : TileSources.byId(_mapStyle, cartoApiKey: _cartoApiKey);
 
   Future<void> load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
       _checkUpdates = prefs.getBool(checkUpdatesKey) ?? true;
       _metricUnits = prefs.getBool(metricUnitsKey) ?? true;
-      _mapPhotoPins = prefs.getBool(mapPhotoPinsKey) ?? true;
+      _mapPhotoPins = prefs.getBool(mapPhotoPinsKey) ?? false;
       _clusterMapPins = prefs.getBool(clusterMapPinsKey) ?? true;
       _personalizeFeed = prefs.getBool(personalizeFeedKey) ?? true;
       _defaultMapSort = prefs.getString(defaultMapSortKey) ?? 'recommended';
-      _mapStyle = prefs.getString(mapStyleKey) ?? 'dark';
+      _mapStyle = prefs.getString(mapStyleKey) ?? 'auto';
       _cartoApiKey = prefs.getString(cartoApiKeyKey) ?? '';
       _acceptedGuidelines = prefs.getBool(acceptedGuidelinesKey) ?? false;
       _themeMode = prefs.getString(themeModeKey) ?? 'dark';
@@ -115,7 +116,8 @@ class SettingsState extends ChangeNotifier {
     await _writeString(themeModeKey, _themeMode);
   }
 
-  Future<void> setDarkMode(bool value) => setThemeMode(value ? 'dark' : 'light');
+  Future<void> setDarkMode(bool value) =>
+      setThemeMode(value ? 'dark' : 'light');
 
   Future<void> setAcceptedGuidelines(bool value) async {
     _acceptedGuidelines = value;

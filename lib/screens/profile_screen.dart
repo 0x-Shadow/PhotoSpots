@@ -14,6 +14,7 @@ import '../widgets/spot_image.dart';
 import '../widgets/ui_kit.dart';
 import 'auth_screen.dart';
 import 'plan_trip_screen.dart';
+import 'library_screen.dart';
 import 'root_shell.dart';
 import 'settings_pages.dart';
 import 'settings_screen.dart';
@@ -44,23 +45,13 @@ class ProfileScreen extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      'Profile',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 30,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -1.0,
-                      ),
-                    ),
-                  ),
+                  const Spacer(),
                   AppRoundButton(
                     icon: Icons.settings_rounded,
                     label: 'Settings',
-                    onTap: () => Navigator.of(
-                      context,
-                    ).push(AppMotion.slideUp(const SettingsScreen())),
+                    onTap: () =>
+                        Navigator.of(context)
+                            .push(AppMotion.slideUp(const SettingsScreen())),
                   ),
                 ],
               ),
@@ -119,32 +110,46 @@ class ProfileScreen extends StatelessWidget {
               MenuCard(
                 children: [
                   MenuRow(
-                    icon: Icons.settings_outlined,
-                    label: 'Settings',
+                    icon: Icons.collections_bookmark_outlined,
+                    label: 'Your library',
+                    onTap: () =>
+                        Navigator.of(context)
+                            .push(AppMotion.slideUp(const LibraryScreen())),
+                  ),
+                  MenuRow(
+                    icon: Icons.notifications_outlined,
+                    label: 'Notifications',
                     onTap: () => Navigator.of(
                       context,
-                    ).push(AppMotion.slideUp(const SettingsScreen())),
+                    ).push(AppMotion.slideUp(const LibraryScreen(inbox: true))),
+                  ),
+                  MenuRow(
+                    icon: Icons.settings_outlined,
+                    label: 'Settings',
+                    onTap: () =>
+                        Navigator.of(context)
+                            .push(AppMotion.slideUp(const SettingsScreen())),
                   ),
                   MenuRow(
                     icon: Icons.info_outline_rounded,
                     label: 'About',
-                    onTap: () => Navigator.of(
-                      context,
-                    ).push(AppMotion.slideUp(const AboutSettingsPage())),
+                    onTap: () =>
+                        Navigator.of(context)
+                            .push(AppMotion.slideUp(const AboutSettingsPage())),
                   ),
                   MenuRow(
                     icon: Icons.help_outline_rounded,
                     label: 'Help & support',
-                    onTap: () => Navigator.of(
-                      context,
-                    ).push(AppMotion.slideUp(const AboutSettingsPage())),
+                    onTap: () =>
+                        Navigator.of(context)
+                            .push(AppMotion.slideUp(const AboutSettingsPage())),
                   ),
                   MenuRow(
                     icon: Icons.map_outlined,
                     label: 'Plan a trip',
-                    onTap: () => Navigator.of(
-                      context,
-                    ).push(AppMotion.slideUp(const PlanTripScreen())),
+                    onTap: () =>
+                        Navigator.of(context)
+                            .push(AppMotion.slideUp(const PlanTripScreen())),
                   ),
                   if (auth.isSignedIn)
                     MenuRow(
@@ -168,9 +173,9 @@ class ProfileScreen extends StatelessWidget {
                   label: 'Sign in or create account',
                   expand: true,
                   tone: AppPillTone.glass,
-                  onTap: () => Navigator.of(
-                    context,
-                  ).push(AppMotion.slideUp(const AuthScreen())),
+                  onTap: () =>
+                      Navigator.of(context)
+                          .push(AppMotion.slideUp(const AuthScreen())),
                 ),
               ],
               if (saved.isNotEmpty) ...[
@@ -198,10 +203,7 @@ class ProfileScreen extends StatelessWidget {
               Center(
                 child: Text(
                   '${AppInfo.name} v${AppInfo.version}',
-                  style: TextStyle(
-                    color: AppColors.textFaint,
-                    fontSize: 12,
-                  ),
+                  style: TextStyle(color: AppColors.textFaint, fontSize: 12),
                 ),
               ),
             ],
@@ -389,9 +391,8 @@ class _GuestHeader extends StatelessWidget {
             label: 'Create account',
             tone: AppPillTone.glass,
             expand: true,
-            onTap: () => Navigator.of(context).push(
-              AppMotion.slideUp(const AuthScreen(startInSignUp: true)),
-            ),
+            onTap: () => Navigator.of(context)
+                .push(AppMotion.slideUp(const AuthScreen(startInSignUp: true))),
           ),
         ],
       ],

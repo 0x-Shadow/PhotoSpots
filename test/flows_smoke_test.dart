@@ -31,7 +31,7 @@ void main() {
 
     // Categories.
     await tester.scrollUntilVisible(
-      find.text('See all').first,
+      find.text('See all'),
       220,
       scrollable: find.byType(Scrollable).first,
     );
@@ -46,10 +46,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 600));
 
     // Spot detail via the golden-hour rail (scroll back to the top first).
-    await tester.drag(
-      find.byType(Scrollable).first,
-      const Offset(0, 1400),
-    );
+    await tester.drag(find.byType(Scrollable).first, const Offset(0, 1400));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Best at golden hour'),
@@ -75,7 +72,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Add a spot'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Show the spot at its best'), findsOneWidget);
+    expect(find.text('Choose your photos'), findsOneWidget);
     expect(tester.takeException(), isNull);
     _pop(tester);
     await tester.pump();
