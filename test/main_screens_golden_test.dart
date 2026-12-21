@@ -16,6 +16,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/test_harness.dart';
 
+// Generate and compare with --dart-define=APP_VERSION=1.0.0 so release
+// version changes do not alter the profile and settings screenshots.
+
 class _FixtureRepository extends MockSpotRepository {
   _FixtureRepository(this.photo);
   final Uint8List photo;

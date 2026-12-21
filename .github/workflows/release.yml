@@ -20,10 +20,13 @@ on:
     paths-ignore:
       - "site/**"
       - "docs/**"
+      - "test/**"
       - "*.md"
       - ".github/ISSUE_TEMPLATE/**"
       - ".github/PULL_REQUEST_TEMPLATE.md"
       - ".github/workflows/pages.yml"
+      - ".github/workflows/ci.yml"
+      - ".github/workflows/release.yml"
 
 permissions:
   contents: write
