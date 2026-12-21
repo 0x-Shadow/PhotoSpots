@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photospot/screens/root_shell.dart';
-import 'package:photospot/widgets/glass.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/test_harness.dart';
@@ -30,9 +29,17 @@ void main() {
     );
     expect(searchPill, findsOneWidget);
     expect(
-      find.descendant(of: searchPill, matching: find.byType(GlassPanel)),
+      find.descendant(
+        of: searchPill,
+        matching: find.text('Search nearby...'),
+      ),
       findsOneWidget,
-      reason: 'the hero pill claims to be frosted — it must actually blur',
+      reason: 'the hero pill carries its own fill and a readable label',
+    );
+    expect(
+      find.bySemanticsLabel('Add a spot'),
+      findsWidgets,
+      reason: 'the add action lives in the bar',
     );
   });
 }

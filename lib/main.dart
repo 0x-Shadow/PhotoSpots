@@ -79,7 +79,11 @@ class _PhotoSpotAppState extends State<PhotoSpotApp> {
                 ? AppAppearance.dark
                 : AppAppearance.light;
             AppColors.use(appearance);
+            // The key remounts the whole tree on a mode change. Widgets built
+            // as `const` keep their first paint otherwise, which left light
+            // text and cards on the new light ground.
             return MaterialApp(
+              key: ValueKey(appearance),
               title: 'PhotoSpot',
               debugShowCheckedModeBanner: false,
               theme: AppTheme.forAppearance(appearance),

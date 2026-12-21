@@ -13,7 +13,8 @@ See `TODO.md` for the live checklist and `AGENTS.md` for the working rules.
 ## Visual system
 
 - One token set, two palettes: light (paper, white glass, terracotta) and dark
-  (ink ground, charcoal glass, blue). Tokens live in `lib/theme/app_theme.dart`.
+  (ink ground, solid charcoal cards, blue). Tokens live in
+  `lib/theme/app_theme.dart`.
 - Type is Inter. Titles use weight and size, never tracked capitals.
 - Cards are a single raised surface with a hairline rim. Dark mode removes
   drop shadows and lifts cards by lightness instead.

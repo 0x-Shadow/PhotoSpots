@@ -122,15 +122,16 @@ class GlassPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(borderRadius);
     final body = _body(radius);
+    final blurBehind = form == GlassForm.blur && !AppColors.isDark;
     return Container(
       margin: margin,
       decoration: BoxDecoration(
         borderRadius: radius,
-        boxShadow: shadows ?? AppShadows.floating,
+        boxShadow: shadows ?? (AppColors.isDark ? const [] : AppShadows.floating),
       ),
       child: ClipRRect(
         borderRadius: radius,
-        child: form == GlassForm.blur
+        child: blurBehind
             ? BackdropFilter(filter: GlassMaterial.filter(blur), child: body)
             : body,
       ),
@@ -139,6 +140,26 @@ class GlassPanel extends StatelessWidget {
 
   /// Fill, rim, specular and child — the part that is identical in both forms.
   Widget _body(BorderRadius radius) {
+    // Night mode is a solid surface, not glass: translucent slabs on a dark
+    // ground turn grey and wash out the content behind them.
+    if (AppColors.isDark) {
+      return Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          borderRadius: radius,
+          color: tint ??
+              (tone == GlassTone.strong
+                  ? AppColors.surfaceElevated
+                  : AppColors.surface),
+          border: Border.all(
+            color: borderColor ?? AppColors.hairline,
+            width: 0.8,
+          ),
+        ),
+        child: child,
+      );
+    }
+
     // The hairline is 0.8, not 1: at 2x-3x density a 1px ring reads as a drawn
     // outline, while anything under a device pixel disappears on some panels.
     final fill = tone == GlassTone.strong
@@ -337,7 +358,9 @@ class GlassIconButton extends StatelessWidget {
       ),
     );
 
-    final Widget control = filled || form == GlassForm.flat
+    final Widget control = filled ||
+            form == GlassForm.flat ||
+            AppColors.isDark
         ? button
         : ClipOval(
             child: BackdropFilter(

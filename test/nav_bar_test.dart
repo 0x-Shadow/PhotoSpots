@@ -25,7 +25,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  testWidgets('the bar holds four destinations and no raised add disc', (
+  testWidgets('the bar holds four destinations and the add action', (
     tester,
   ) async {
     await _pumpApp(tester);
@@ -36,6 +36,7 @@ void main() {
     expect(find.text('Map'), findsOneWidget);
     expect(find.text('Saved'), findsOneWidget);
     expect(find.text('Profile'), findsOneWidget);
+    expect(find.text('Add'), findsOneWidget);
   });
 
   testWidgets('an add action is always in reach', (tester) async {
@@ -78,7 +79,7 @@ void main() {
     expect(find.bySemanticsLabel('Add a spot'), findsWidgets);
   });
 
-  testWidgets('the bar frosts the content behind it and holds no FAB', (
+  testWidgets('the bar is a solid capsule at night and holds no FAB', (
     tester,
   ) async {
     await _pumpApp(tester);
@@ -90,8 +91,8 @@ void main() {
 
     expect(
       find.descendant(of: inBar, matching: find.byType(BackdropFilter)),
-      findsOneWidget,
-      reason: 'the bar must frost what scrolls behind it',
+      findsNothing,
+      reason: 'night surfaces are opaque; the bar never samples the page',
     );
     expect(find.byType(FloatingActionButton), findsNothing);
   });

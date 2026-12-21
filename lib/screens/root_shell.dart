@@ -148,27 +148,11 @@ class _RootShellState extends State<RootShell> {
           return Scaffold(
             backgroundColor: AppColors.background,
             extendBody: true,
-            body: Stack(
-              children: [
-                _screensStack(),
-                if (_index == 3 || (_index == 2 && state.savedSpots.isNotEmpty))
-                  Positioned(
-                    right: AppSpace.lg,
-                    bottom: AppLayout.floatingBarTopOf(context) + AppSpace.md,
-                    child: AppRoundButton(
-                      icon: Icons.add_rounded,
-                      label: 'Add a spot',
-                      size: AppLayout.addButtonSize,
-                      iconSize: 26,
-                      filled: true,
-                      onTap: _openSubmit,
-                    ),
-                  ),
-              ],
-            ),
+            body: _screensStack(),
             bottomNavigationBar: _NavBar(
               selectedIndex: _index,
               onSelect: _selectTab,
+              onAdd: _openSubmit,
             ),
           );
         },
@@ -193,10 +177,15 @@ class _Destination {
 /// selected destination takes the accent colour and a short lit underline;
 /// nothing slides, so switching reads at a glance.
 class _NavBar extends StatelessWidget {
-  const _NavBar({required this.selectedIndex, required this.onSelect});
+  const _NavBar({
+    required this.selectedIndex,
+    required this.onSelect,
+    required this.onAdd,
+  });
 
   final int selectedIndex;
   final ValueChanged<int> onSelect;
+  final VoidCallback onAdd;
 
   static const destinations = <_Destination>[
     _Destination(
@@ -242,7 +231,8 @@ class _NavBar extends StatelessWidget {
             padding: EdgeInsets.zero,
             child: Row(
               children: [
-                for (var i = 0; i < destinations.length; i++)
+                for (var i = 0; i < destinations.length; i++) ...[
+                  if (i == 2) Expanded(child: _AddNavItem(onAdd: onAdd)),
                   Expanded(
                     child: _NavItem(
                       destination: destinations[i],
@@ -250,8 +240,59 @@ class _NavBar extends StatelessWidget {
                       onTap: () => onSelect(i),
                     ),
                   ),
+                ],
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The round add control at the centre of the bar. It opens the submit sheet
+/// and never takes the selected state, because it is an action, not a tab.
+class _AddNavItem extends StatelessWidget {
+  const _AddNavItem({required this.onAdd});
+
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Add a spot',
+      child: PressButton(
+        onTap: onAdd,
+        child: ExcludeSemantics(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.accent,
+                ),
+                child: Icon(
+                  Icons.add_rounded,
+                  color: AppColors.onAction,
+                  size: 23,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                'Add',
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  color: AppColors.accent,
+                  fontSize: 11.5,
+                  height: 1.1,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
         ),
       ),

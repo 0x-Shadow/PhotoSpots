@@ -12,7 +12,12 @@ Last updated: 2026-12-21. Update this file when an item changes state.
 - [x] Profile rebuilt: avatar, stats, short menu, log out
 - [x] Settings hub rebuilt with Appearance first
 - [x] All Spots rebuilt on the shared `SpotRow`
-- [x] Bottom bar rebuilt: four glass destinations, lit selected tab, no add disc
+- [x] Bottom bar rebuilt: four destinations, lit selected tab, filled add
+      action in the middle
+- [x] Night mode uses solid surfaces; the badge, cards and bar no longer blur
+      or show a glass edge
+- [x] Mode switch remounts the app, so no widget keeps the old palette (the
+      white-on-white screen is gone)
 - [x] Persistent add control above the bar (all tabs except Map)
 - [x] 360 detection widened; manual "View as 360" in preview; page views no
       longer steal 360 drags; zoom/reset controls in the viewer

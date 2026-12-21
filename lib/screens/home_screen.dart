@@ -210,28 +210,16 @@ class _Hero extends StatelessWidget {
           Positioned(
             left: AppSpace.xl,
             right: AppSpace.xl,
-            top: topInset + 6,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    _greeting(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Color(0xCCFFFFFF),
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                AppRoundButton(
-                  icon: Icons.add_rounded,
-                  label: 'Add a spot',
-                  onTap: () => Navigator.of(context)
-                      .push(AppMotion.slideUpModal(const SubmitScreen())),
-                ),
-              ],
+            top: topInset + 22,
+            child: Text(
+              _greeting(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: Color(0xCCFFFFFF),
+                fontSize: 13,
+                fontWeight: FontWeight.w500,
+              ),
             ),
           ),
           Positioned(
@@ -280,40 +268,46 @@ class _SearchPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The pill sits on the hero photo in both modes, so it carries its own
+    // contrast: ink glass at night, a white slab by day.
+    final dark = AppColors.isDark;
     return Semantics(
       button: true,
       label: 'Search photo spots',
       child: PressButton(
         onTap: () =>
             Navigator.of(context).push(AppMotion.slideUp(const SearchScreen())),
-        child: GlassPanel(
-          tone: GlassTone.subtle,
-          form: GlassForm.blur,
-          borderRadius: AppRadius.pill,
-          blur: 18,
+        child: Container(
+          height: 50,
           padding: const EdgeInsets.symmetric(horizontal: 18),
-          shadows: AppShadows.control,
-          child: SizedBox(
-            height: 50,
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.search_rounded,
-                  color: Color(0xE6FFFFFF),
-                  size: 20,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Search nearby...',
-                    style: TextStyle(
-                      color: Colors.white.withValues(alpha: 0.78),
-                      fontSize: 14.5,
-                    ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppRadius.pill),
+            color: dark
+                ? AppColors.surfaceElevated
+                : Colors.white.withValues(alpha: 0.94),
+            border: Border.all(
+              color: dark ? AppColors.hairline : AppColors.glassBorder,
+              width: 0.8,
+            ),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.search_rounded,
+                color: dark ? const Color(0xE6FFFFFF) : AppColors.textSecondary,
+                size: 20,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Search nearby...',
+                  style: TextStyle(
+                    color: dark ? Colors.white70 : AppColors.textSecondary,
+                    fontSize: 14.5,
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

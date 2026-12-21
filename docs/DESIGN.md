@@ -1,7 +1,7 @@
 # PhotoSpot design system
 
-Two modes, one system. Light is warm paper; dark is night glass. Dark mode is
-a second rendering, not an inversion: ground, type, glass and signal are each
+Two modes, one system. Light is warm paper; dark is ink blue. Dark mode is
+a second rendering, not an inversion: ground, type, surface and signal are each
 re-derived for the dark field.
 
 The rules below borrow from three references the owner asked us to use:
@@ -60,8 +60,9 @@ controls, 400 for body.
 
 4 pt ladder (`AppSpace`). Page padding is 20 px. Cards use radius 24, rows 20,
 thumbnails 14, pills full. The bottom bar is a 68 px floating capsule with
-14 px side margins and 8 px lift; scrollable tabs add 12 px clearance. The
-persistent add control sits above the bar, right aligned.
+14 px side margins and 8 px lift; scrollable tabs add 12 px clearance. Four
+destinations frame a filled round add action in the middle of the bar. Night
+surfaces are solid, with no blur and no specular edge.
 
 ## Components (`lib/widgets/ui_kit.dart`)
 

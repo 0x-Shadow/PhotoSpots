@@ -53,7 +53,7 @@ class SettingsScreen extends StatelessWidget {
                         : Icons.light_mode_outlined,
                     label: 'Dark mode',
                     subtitle: settings.isDarkMode
-                        ? 'Night glass'
+                        ? 'Ink blue'
                         : 'Warm paper',
                     showChevron: false,
                     onTap: () => settings.setDarkMode(!settings.isDarkMode),

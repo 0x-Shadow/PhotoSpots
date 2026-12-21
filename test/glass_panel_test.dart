@@ -33,6 +33,9 @@ void main() {
   testWidgets('flat form opens no BackdropFilter while blur does', (
     tester,
   ) async {
+    addTearDown(() => AppColors.use(AppAppearance.dark));
+    AppColors.use(AppAppearance.light);
+
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(body: GlassPanel(form: GlassForm.flat, child: SizedBox())),
     ));
@@ -44,9 +47,33 @@ void main() {
     expect(tester.widgetList(find.byType(BackdropFilter)), hasLength(1));
   });
 
+  testWidgets('night mode is a solid surface, never blurred glass',
+      (tester) async {
+    addTearDown(() => AppColors.use(AppAppearance.dark));
+    AppColors.use(AppAppearance.dark);
+
+    await tester.pumpWidget(const MaterialApp(
+      home: Scaffold(body: GlassPanel(form: GlassForm.blur, child: SizedBox())),
+    ));
+    expect(
+      tester.widgetList(find.byType(BackdropFilter)),
+      isEmpty,
+      reason: 'dark surfaces are opaque; nothing is sampled behind them',
+    );
+
+    final box = tester.widgetList<Container>(find.byType(Container)).firstWhere(
+      (c) => c.decoration is BoxDecoration &&
+          (c.decoration! as BoxDecoration).color != null,
+    );
+    expect((box.decoration! as BoxDecoration).color, AppColors.surface);
+  });
+
   testWidgets('strong tone paints a flat scrim and drops the white gradient', (
     tester,
   ) async {
+    addTearDown(() => AppColors.use(AppAppearance.dark));
+    AppColors.use(AppAppearance.light);
+
     Future<BoxDecoration> decoOf(GlassTone tone) async {
       const key = Key('panel');
       await tester.pumpWidget(MaterialApp(
@@ -79,6 +106,9 @@ void main() {
   testWidgets('the specular is lit at the rim and gone by specularHeight', (
     tester,
   ) async {
+    addTearDown(() => AppColors.use(AppAppearance.dark));
+    AppColors.use(AppAppearance.light);
+
     const key = Key('panel');
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(

@@ -35,7 +35,13 @@ C:/Users/nikol/flutter/bin/flutter build apk --release   # release is CI-driven
 Two modes, one system:
 
 - Light: warm paper `#F5F3EE`, white glass, terracotta `#C2410C`.
-- Dark: ink-blue ground `#0B0F17`, raised charcoal glass, blue `#4C8DFF`.
+- Dark: ink-blue ground `#0B0F17`, solid charcoal cards, blue `#4C8DFF`.
+  Night surfaces are opaque: `GlassPanel` drops the blur and the specular in
+  dark mode, so nothing turns grey over the page.
+- The bottom bar has four destinations plus a filled round add action in the
+  middle. It opens the submit sheet and never takes a selected state.
+- A mode switch remounts `MaterialApp` (keyed by appearance). `const` widgets
+  keep their first paint otherwise, which left light text on the new ground.
 
 Rules that bind every screen:
 

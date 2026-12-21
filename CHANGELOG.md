@@ -6,6 +6,24 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.44] - 2026-12-21
+
+### Changed
+- Night mode is solid, not glass: cards, the bar, sheets and controls paint
+  an opaque charcoal surface with a hairline rim. The blur and the bright
+  glass edge are gone, so nothing turns grey over the page.
+- The bottom bar has a filled round add action in the middle, between Map and
+  Saved. Add is always one tap away; the separate floating add control above
+  the bar is gone.
+- The hero search field is a white slab in light mode, so its label stays
+  readable on the photo.
+
+### Fixed
+- Switching between dark and light no longer leaves the old paints behind.
+  The app remounts on a mode change, which clears the white text and washed
+  cards that made the screen look blank. Widgets built as `const` kept their
+  first palette before this.
+
 ## [1.0.43] - 2026-12-21
 
 ### Fixed
