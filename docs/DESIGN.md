@@ -65,6 +65,15 @@ thumbnails 14, pills full. The bottom bar is a 68 px floating capsule with
 destinations frame a filled add action in the middle of the bar. Both
 appearances share this layout. Map overlays use flat material for performance.
 
+## Map
+
+The map is the same in both appearances: one canvas family, one label layer,
+the same pins, controls and card. Dark uses Esri Canvas Dark Gray; light uses
+Esri Canvas Light Gray, which shares its geometry and labels. Match appearance
+picks one by day and the other at night. Street (OpenStreetMap) stays as the
+fallback when a canvas cannot load. Never pair a colored street map with the
+app chrome in light mode, because the map then looks like another app.
+
 ## Components (`lib/widgets/ui_kit.dart`)
 
 - `AppCard` — the only card surface.

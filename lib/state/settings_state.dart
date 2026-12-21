@@ -51,7 +51,7 @@ class SettingsState extends ChangeNotifier {
 
   /// The basemap the map screens should render right now.
   MapStyle get activeMapStyle => _mapStyle == 'auto'
-      ? (isDarkMode ? TileSources.dark : TileSources.street)
+      ? (isDarkMode ? TileSources.dark : TileSources.light)
       : TileSources.byId(_mapStyle, cartoApiKey: _cartoApiKey);
 
   Future<void> load() async {

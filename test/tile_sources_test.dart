@@ -19,6 +19,16 @@ void main() {
       expect(url, contains('/tile/13/3139/3888'));
     });
 
+    test('light mirrors the dark canvas with its own reference layer', () {
+      final url = TileSources.tileUrl(TileSources.light, 13, 3888, 3139);
+      expect(url, contains('World_Light_Gray_Base/MapServer/tile/13/3139/3888'));
+      expect(
+        TileSources.light.referenceUrlTemplate,
+        contains('World_Light_Gray_Reference'),
+      );
+      expect(TileSources.light.requiresKey, isFalse);
+    });
+
     test('keeps x before y for the street style', () {
       final url = TileSources.tileUrl(TileSources.street, 12, 2047, 1583);
       expect(url, contains('/12/2047/1583.png'));
@@ -49,10 +59,12 @@ void main() {
     test('hides carto until a key is saved', () {
       expect(TileSources.available(cartoApiKey: '').map((s) => s.id), [
         'dark',
+        'light',
         'street',
       ]);
       expect(TileSources.available(cartoApiKey: 'abc').map((s) => s.id), [
         'dark',
+        'light',
         'street',
         'carto',
       ]);
@@ -60,6 +72,7 @@ void main() {
 
     test('byId falls back to dark for an unknown id', () {
       expect(TileSources.byId('nope').id, 'dark');
+      expect(TileSources.byId('light').id, 'light');
       expect(
         TileSources.byId('carto', cartoApiKey: 'k').urlTemplate,
         contains('api_key=k'),
@@ -160,7 +173,8 @@ void main() {
       expect(state.activeMapStyle.id, 'dark');
       expect(state.activeMapStyle.requiresKey, isFalse);
       await state.setDarkMode(false);
-      expect(state.activeMapStyle.id, 'street');
+      expect(state.activeMapStyle.id, 'light');
+      expect(state.activeMapStyle.requiresKey, isFalse);
     });
   });
 }

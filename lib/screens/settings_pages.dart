@@ -337,6 +337,7 @@ class _MapSettingsPageState extends State<MapSettingsPage> {
             ),
             for (final style in [
               TileSources.dark,
+              TileSources.light,
               TileSources.street,
               TileSources.carto(settings.cartoApiKey),
             ])

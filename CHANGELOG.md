@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.46] - 2026-12-21
+
+### Changed
+- The light theme now uses a light basemap from the same family as the dark
+  one. Both modes show the same map shapes, labels and controls, so switching
+  appearance changes the colors and not the map.
+- The Basemap setting lists Light next to Dark and Street. Match appearance
+  picks Light by day and Dark at night.
+
 ## [1.0.45] - 2026-12-21
 
 ### Added

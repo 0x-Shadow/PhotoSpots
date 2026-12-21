@@ -64,6 +64,23 @@ class TileSources {
         'World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
   );
 
+  /// Esri's light canvas: the daylight mirror of [dark]. Same geometry and
+  /// label set, so switching appearance keeps the map legible and familiar.
+  static const light = MapStyle(
+    id: 'light',
+    label: 'Light',
+    urlTemplate:
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/'
+        'World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    maxZoom: 19,
+    yBeforeX: true,
+    attribution: 'Esri, HERE, Garmin, OpenStreetMap, USGS, OpenTopoMap, NPS, NGA',
+    requiresKey: false,
+    referenceUrlTemplate:
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/'
+        'World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+  );
+
   /// OpenStreetMap standard tiles: the light fallback and last resort.
   static const street = MapStyle(
     id: 'street',
@@ -95,6 +112,7 @@ class TileSources {
   /// Every style the settings picker may offer for the stored key.
   static List<MapStyle> available({required String cartoApiKey}) => [
     dark,
+    light,
     street,
     if (cartoApiKey.isNotEmpty) carto(cartoApiKey),
   ];
@@ -102,6 +120,7 @@ class TileSources {
   /// Resolves a persisted id; unknown ids fall back to [dark] so a stale
   /// preference can never leave the map blank.
   static MapStyle byId(String id, {String cartoApiKey = ''}) {
+    if (id == 'light') return light;
     if (id == 'street') return street;
     if (id == 'carto' && cartoApiKey.isNotEmpty) return carto(cartoApiKey);
     return dark;
