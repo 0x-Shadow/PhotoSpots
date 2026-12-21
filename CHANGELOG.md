@@ -6,6 +6,23 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.47] - 2026-12-21
+
+### Changed
+- Text buttons use the accent colour in both appearances. "View on map" no
+  longer looks dim in dark mode.
+- Sort chips on Saved and All Spots are 48 pt tall, so they are easier to tap
+  and the same size in both appearances.
+- Glass pills have a solid control fill, so "Explore map" and the profile
+  buttons stay visible in light mode.
+- The map fades the labels under the search bar, and the fallback notice names
+  the basemap it left.
+- Typing in the map search waits 160 ms before it rebuilds the pins.
+
+### Fixed
+- The mini map on a spot shows "Try again" when its tiles fail, instead of a
+  dead panel.
+
 ## [1.0.46] - 2026-12-21
 
 ### Changed

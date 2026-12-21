@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -62,6 +63,22 @@ class MapScreen extends StatefulWidget {
 class _MapScreenState extends State<MapScreen> {
   final _mapController = MapController();
   final _searchController = TextEditingController();
+
+  /// Typing rebuilds the pin set. One rebuild per short pause is enough, so a
+  /// fast typist does not rebuild every marker for each letter.
+  Timer? _searchDebounce;
+
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 160), () {
+      if (mounted) setState(() => _query = value);
+    });
+  }
+
+  void _applySearchNow(String value) {
+    _searchDebounce?.cancel();
+    setState(() => _query = value);
+  }
 
   String? _selectedId;
 
@@ -157,11 +174,12 @@ class _MapScreenState extends State<MapScreen> {
         _tilesFailed = true;
         return;
       }
+      _fallbackNotice =
+          '${_activeStyle.label} basemap unavailable — using Street.';
       _activeStyle = TileSources.byId(
         styleId,
         cartoApiKey: settings.cartoApiKey,
       );
-      _fallbackNotice = 'Basemap unavailable — using OpenStreetMap.';
       _tilesFailed = false;
     });
   }
@@ -361,6 +379,7 @@ class _MapScreenState extends State<MapScreen> {
   void dispose() {
     MapScreen.spotCardOpen.value = false;
     MapScreen.focusRequest.removeListener(_onFocusRequested);
+    _searchDebounce?.cancel();
     _searchController.dispose();
     _mapController.dispose();
     super.dispose();
@@ -650,6 +669,29 @@ class _MapScreenState extends State<MapScreen> {
           ),
         ),
 
+        // A soft fade under the top controls: map labels scroll under the
+        // search field, and this keeps both the field and the labels calm.
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: MediaQuery.paddingOf(context).top + 108,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppColors.background.withValues(alpha: 0.78),
+                    AppColors.background.withValues(alpha: 0),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+
         // Floating search and location controls.
         Positioned(
           top: 0,
@@ -671,7 +713,8 @@ class _MapScreenState extends State<MapScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 4),
                       child: TextField(
                         controller: _searchController,
-                        onChanged: (value) => setState(() => _query = value),
+                        onChanged: _onSearchChanged,
+                        onSubmitted: _applySearchNow,
                         style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 14.5,
@@ -702,7 +745,7 @@ class _MapScreenState extends State<MapScreen> {
                                   tooltip: 'Clear search',
                                   onPressed: () {
                                     _searchController.clear();
-                                    setState(() => _query = '');
+                                    _applySearchNow('');
                                     FocusManager.instance.primaryFocus
                                         ?.unfocus();
                                   },

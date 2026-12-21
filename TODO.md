@@ -40,6 +40,8 @@ Last updated: 2026-12-21. Update this file when an item changes state.
       in both modes
 - [ ] Check the 360 viewer with a real DJI/Insta360 file
 - [ ] Confirm map chrome (search, filters, spot card) reads in light mode
+      and on a phone (the light canvas tile URLs were checked; the map was not
+      viewed on a device)
 - [x] Second pass on Submit, Auth, Search, Categories, Plan trip, Legal for
       new tokens and copy (light-mode glass fills fixed)
 

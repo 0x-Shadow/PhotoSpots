@@ -96,7 +96,11 @@ and let map pan, 360 look and sheet drag follow the user directly.
 
 ## Accessibility
 
-- Tap targets at least 44 pt (`AppLayout.minTapTarget`).
+- Tap targets at least 44 pt (`AppLayout.minTapTarget`). Sort chips and
+  glass pills use the full 48 pt height.
+- Text buttons use the accent colour in both modes. `colorScheme.primary` is
+  the strong dark action fill, so a default button that borrows it reads dim
+  on the dark ground.
 - Every icon-only control has a semantics label; selected tabs expose
   `selected: true`.
 - Body and caption text clear WCAG AA in both modes; `test/design_system_test.dart`

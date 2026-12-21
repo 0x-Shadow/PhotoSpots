@@ -184,9 +184,12 @@ class AppPill extends StatelessWidget {
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: 22),
         decoration: BoxDecoration(
+          // A glass pill sits on the page as often as on a photo. The control
+          // fill is dense enough to read as a button on paper, while the photo
+          // wash stays light enough to read over a photograph.
           color: filled
               ? AppColors.action
-              : (quiet ? Colors.transparent : AppColors.glassFillStrong),
+              : (quiet ? Colors.transparent : AppColors.glassControl),
           borderRadius: BorderRadius.circular(AppRadius.pill),
           border: filled
               ? null

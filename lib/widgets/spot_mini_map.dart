@@ -36,12 +36,23 @@ class _SpotMiniMapState extends State<SpotMiniMap> {
   bool _streetFallback = false;
   bool _failed = false;
 
+  /// Bumped on retry so the tile layers probe the basemap again.
+  int _attempt = 0;
+
   void _onFallback(String _) {
     if (_streetFallback) {
       if (!_failed) setState(() => _failed = true);
       return;
     }
     setState(() => _streetFallback = true);
+  }
+
+  void _retry() {
+    setState(() {
+      _streetFallback = false;
+      _failed = false;
+      _attempt++;
+    });
   }
 
   @override
@@ -62,52 +73,65 @@ class _SpotMiniMapState extends State<SpotMiniMap> {
           borderRadius: BorderRadius.circular(AppLayout.radiusCard),
           child: SizedBox(
             height: widget.height,
-            child: AbsorbPointer(
-              child: Stack(
-                children: [
-                  FlutterMap(
-                    options: MapOptions(
-                      initialCenter: widget.point,
-                      initialZoom: 15,
-                      interactionOptions:
-                          const InteractionOptions(flags: InteractiveFlag.none),
-                    ),
-                    children: [
-                      MapTileLayers(
-                        style: style,
-                        onFallback: _onFallback,
-                        probe: widget.probe,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: AbsorbPointer(
+                    child: FlutterMap(
+                      options: MapOptions(
+                        initialCenter: widget.point,
+                        initialZoom: 15,
+                        interactionOptions: const InteractionOptions(
+                          flags: InteractiveFlag.none,
+                        ),
                       ),
-                      MarkerLayer(
-                        markers: [
-                          Marker(
-                            point: widget.point,
-                            width: 32,
-                            height: 32,
-                            child: Icon(
-                              Icons.place_rounded,
-                              color: AppColors.accent,
-                              size: 30,
+                      children: [
+                        MapTileLayers(
+                          key: ValueKey(_attempt),
+                          style: style,
+                          onFallback: _onFallback,
+                          probe: widget.probe,
+                        ),
+                        MarkerLayer(
+                          markers: [
+                            Marker(
+                              point: widget.point,
+                              width: 32,
+                              height: 32,
+                              child: Icon(
+                                Icons.place_rounded,
+                                color: AppColors.accent,
+                                size: 30,
+                              ),
                             ),
+                          ],
+                        ),
+                        MapAttribution(style: style),
+                      ],
+                    ),
+                  ),
+                ),
+                if (_failed)
+                  Positioned.fill(
+                    child: Container(
+                      color: AppColors.background.withValues(alpha: 0.92),
+                      alignment: Alignment.center,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'Map unavailable',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          TextButton(
+                            onPressed: _retry,
+                            child: const Text('Try again'),
                           ),
                         ],
                       ),
-                      MapAttribution(style: style),
-                    ],
-                  ),
-                  if (_failed)
-                    Positioned.fill(
-                      child: Container(
-                        color: AppColors.background.withValues(alpha: 0.85),
-                        alignment: Alignment.center,
-                        child: Text(
-                          'Map unavailable',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ),
                     ),
-                ],
-              ),
+                  ),
+              ],
             ),
           ),
         ),

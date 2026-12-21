@@ -248,8 +248,8 @@ class _SortBar extends StatelessWidget {
             semanticLabel: 'Sort saved by ${_items[i].label}',
             onTap: () => onChanged(_items[i].value),
             child: Container(
-              height: 38,
-              padding: const EdgeInsets.symmetric(horizontal: 15),
+              height: AppLayout.minTapTarget,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: sort == _items[i].value

@@ -269,6 +269,19 @@ class AppTheme {
         error: palette.danger,
       ),
       textTheme: _textTheme(base.textTheme, palette),
+      // Text buttons carry the one signal colour, not the strong action fill.
+      // `primary` is the near-black action, which made "View on map" and other
+      // text buttons read dimmer in dark mode than in light mode.
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: palette.accent,
+          textStyle: const TextStyle(
+            fontFamily: 'Inter',
+            fontSize: 14.5,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
