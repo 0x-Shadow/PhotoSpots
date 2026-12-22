@@ -465,7 +465,7 @@ class AppRadius {
   static const card = 20.0;
   static const control = 14.0;
   static const sm = 12.0;
-  static const md = 16.0;
+  static const md = control;
   static const lg = card;
   static const xl = card;
   static const pill = 999.0;

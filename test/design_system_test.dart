@@ -128,6 +128,7 @@ void main() {
     expect(title.fontSize, 17);
     expect(title.fontWeight, FontWeight.w600);
     expect(title.height, 1.3);
+    expect(title.letterSpacing, isNull);
     expect(body.fontSize, 15);
     expect(body.fontWeight, FontWeight.w400);
     expect(body.height, 1.5);
