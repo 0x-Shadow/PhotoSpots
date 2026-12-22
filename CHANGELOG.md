@@ -6,6 +6,24 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.48] - 2026-12-22
+
+### Changed
+- New type scale and corner radii. Text uses six roles from
+  `AppTypography`; surfaces use the shared card, control and pill radii.
+- Home leads with a large photo hero, ink-coloured filter chips and a round
+  add button in the bottom bar.
+- Saved shows a "Find more spots" card while you have fewer than three saved
+  spots. Profile shows up to eight saves in one short strip.
+- Route transitions use the platform default slide-up motion. Reduced motion
+  turns it off.
+- The app uses a single clock source for light forecasts and the sun dial.
+
+### Tests
+- Golden screenshots now cover eight main screens in light and dark mode.
+- Design tests reject raw font sizes, raw corner radii and extra font
+  weights in screens and widgets.
+
 ## [1.0.47] - 2026-12-21
 
 ### Changed
