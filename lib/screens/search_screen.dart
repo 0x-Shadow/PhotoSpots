@@ -9,6 +9,7 @@ import '../utils/format.dart';
 import '../utils/light_state.dart';
 import '../widgets/saved_row.dart';
 import '../widgets/state_views.dart';
+import '../widgets/ui_kit.dart';
 
 /// Live search across spot names, cities, tags, and best-time hints.
 class SearchScreen extends StatefulWidget {
@@ -250,25 +251,19 @@ class _LightFilters extends StatelessWidget {
             onTap: () => onSelect(phase),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 13),
-              decoration: BoxDecoration(
-                color: on ? AppColors.accent : AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                border: Border.all(
-                  color: on ? AppColors.accent : AppColors.hairline,
-                ),
-              ),
+              decoration: AppChipStyle.decoration(selected: on),
               child: Row(
                 children: [
                   Icon(
                     icon,
                     size: 14,
-                    color: on ? Colors.white : AppColors.textSecondary,
+                    color: AppChipStyle.foreground(selected: on),
                   ),
                   const SizedBox(width: 6),
                   Text(
                     label,
                     style: TextStyle(
-                      color: on ? Colors.white : AppColors.textSecondary,
+                      color: AppChipStyle.foreground(selected: on),
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
                     ),

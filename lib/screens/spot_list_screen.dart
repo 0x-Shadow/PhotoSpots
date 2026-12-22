@@ -157,19 +157,11 @@ class _SortBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               height: AppLayout.minTapTarget,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: value == sort ? AppColors.accent : AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                border: Border.all(
-                  color: value == sort ? AppColors.accent : AppColors.hairline,
-                ),
-              ),
+              decoration: AppChipStyle.decoration(selected: value == sort),
               child: Text(
                 labels[value]!,
                 style: TextStyle(
-                  color: value == sort
-                      ? AppColors.onAction
-                      : AppColors.textSecondary,
+                  color: AppChipStyle.foreground(selected: value == sort),
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                 ),

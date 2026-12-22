@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photospot/screens/root_shell.dart';
 import 'package:photospot/widgets/place_card.dart';
@@ -10,11 +11,74 @@ void _pop(WidgetTester tester) {
   tester.state<NavigatorState>(find.byType(Navigator).first).pop();
 }
 
+/// Real Inter metrics, as the golden test loads them: the default test font
+/// inflates every glyph to a square em, which would wrap the hero headline
+/// no matter what the layout does.
+Future<void> _loadInter(WidgetTester tester) async {
+  await tester.runAsync(() async {
+    await (FontLoader(
+      'Inter',
+    )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
+  });
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
+  });
+
+  testWidgets('home light card is in view at 390x844', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _loadInter(tester);
+    await tester.pumpWidget(testApp(home: const RootShell()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+
+    final headline = find.text('Find the light.');
+    expect(headline, findsOneWidget);
+    expect(
+      tester.getSize(headline).height,
+      lessThan(60),
+      reason: 'the hero headline must sit on one line at 390px',
+    );
+
+    final sunrise = find.text('Sunrise');
+    expect(sunrise, findsOneWidget);
+    expect(
+      tester.getTopLeft(sunrise).dy,
+      lessThan(844),
+      reason: "today's light must peek into the first viewport",
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('hero copy and controls fit at 360x640', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _loadInter(tester);
+    await tester.pumpWidget(testApp(home: const RootShell()));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+
+    final sub = find.text('Discover the best spots around you.');
+    final search = find.text('Search nearby...');
+    expect(sub, findsOneWidget);
+    expect(search, findsOneWidget);
+    expect(
+      tester.getRect(search).top,
+      greaterThanOrEqualTo(tester.getRect(sub).bottom),
+      reason: 'the search pill must not cover the hero sub copy',
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('detail, categories, submit, profile and plan flows lay out', (

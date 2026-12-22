@@ -224,6 +224,24 @@ class AppPill extends StatelessWidget {
   }
 }
 
+/// Fill and foreground for a selectable chip (sort and filter rows).
+///
+/// The selected state is the ink action fill with `onAction` text — the one
+/// neutral signal — never the accent, which stays reserved for the add
+/// action and text links.
+class AppChipStyle {
+  AppChipStyle._();
+
+  static BoxDecoration decoration({required bool selected}) => BoxDecoration(
+    color: selected ? AppColors.action : AppColors.surface,
+    borderRadius: BorderRadius.circular(AppRadius.pill),
+    border: Border.all(color: selected ? AppColors.action : AppColors.hairline),
+  );
+
+  static Color foreground({required bool selected}) =>
+      selected ? AppColors.onAction : AppColors.textSecondary;
+}
+
 /// The page's first line: a large sentence-case title, one line of context,
 /// and an optional trailing control. No tracked-capital eyebrows.
 class ScreenTitle extends StatelessWidget {

@@ -5,6 +5,7 @@ import '../models/spot.dart';
 import '../state/app_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/actions.dart';
 import '../utils/format.dart';
 import '../widgets/spot_row.dart';
@@ -251,25 +252,15 @@ class _SortBar extends StatelessWidget {
               height: AppLayout.minTapTarget,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: sort == _items[i].value
-                    ? AppColors.accent
-                    : AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                border: Border.all(
-                  color: sort == _items[i].value
-                      ? AppColors.accent
-                      : AppColors.hairline,
-                ),
+              decoration: AppChipStyle.decoration(
+                selected: sort == _items[i].value,
               ),
               child: Text(
                 _items[i].label,
-                style: TextStyle(
-                  color: sort == _items[i].value
-                      ? AppColors.onAction
-                      : AppColors.textSecondary,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
+                style: AppTypography.label(context).copyWith(
+                  color: AppChipStyle.foreground(
+                    selected: sort == _items[i].value,
+                  ),
                 ),
               ),
             ),

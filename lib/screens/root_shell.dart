@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../state/app_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/format.dart';
 import '../widgets/glass.dart';
 import '../widgets/state_views.dart';
@@ -217,7 +218,7 @@ class _NavBar extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
             border: Border.all(color: AppColors.hairline),
             boxShadow: AppShadows.control,
           ),
@@ -258,7 +259,7 @@ class _AddNavItem extends StatelessWidget {
       height: 46,
       decoration: BoxDecoration(
         color: AppColors.navAdd,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Icon(Icons.add_rounded, color: AppColors.onNavAdd, size: 26),
     ),
@@ -290,15 +291,11 @@ class _NavItem extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                AnimatedContainer(
-                  duration: AppMotion.durationOf(context, AppMotion.instant),
-                  curve: AppMotion.easeOut,
+                // One signal: accent icon and label. No soft-pill backdrop
+                // competing with the circular add action beside them.
+                SizedBox(
                   width: 40,
                   height: 28,
-                  decoration: BoxDecoration(
-                    color: selected ? AppColors.accentSoft : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
                   child: Icon(
                     selected ? destination.activeIcon : destination.icon,
                     color: color,
@@ -310,11 +307,9 @@ class _NavItem extends StatelessWidget {
                   destination.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontFamily: 'Inter',
+                  style: AppTypography.label(context).copyWith(
                     color: color,
-                    fontSize: 11,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                   ),
                 ),
               ],

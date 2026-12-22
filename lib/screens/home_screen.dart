@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../state/settings_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/categories.dart';
 import '../utils/format.dart';
 import '../utils/navigation.dart';
@@ -167,8 +168,27 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final height = MediaQuery.sizeOf(context).height.clamp(520.0, 900.0);
+    final height = (MediaQuery.sizeOf(context).height * 0.42).clamp(
+      320.0,
+      420.0,
+    );
     final topInset = MediaQuery.paddingOf(context).top;
+    // The headline block and the search/strip column below it must fit the
+    // shortest hero even under a tall status inset. Reserve both blocks
+    // (77 = display line + gap + sub copy; 130 = search pill + gap + strip)
+    // and pull the headline up when they would collide, never above the
+    // inset row it shares with the explore button.
+    const headlineBlockHeight = 77.0;
+    const belowHeadlineHeight = 130.0;
+    final fittedTop =
+        height -
+        headlineBlockHeight -
+        AppSpace.md -
+        belowHeadlineHeight -
+        AppSpace.lg;
+    final preferredTop = topInset + 72;
+    final headlineTop = (preferredTop < fittedTop ? preferredTop : fittedTop)
+        .clamp(topInset + 16, double.infinity);
     return SizedBox(
       height: height,
       child: Stack(
@@ -190,18 +210,19 @@ class _Hero extends StatelessWidget {
               fit: BoxFit.cover,
               alignment: Alignment(0.65, 0),
             ),
-          DecoratedBox(
+          // Black scrim only, in both modes: the photo stays a photograph
+          // and the white copy stays legible over it.
+          const DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  AppColors.background.withValues(alpha: 0.95),
-                  AppColors.background.withValues(alpha: 0.70),
-                  AppColors.background.withValues(alpha: 0.14),
-                  AppColors.background.withValues(alpha: 0.92),
+                  Color(0x2E000000),
+                  Color(0x00000000),
+                  Color(0x52000000),
                 ],
-                stops: const [0, 0.22, 0.59, 1],
+                stops: [0, 0.6, 1],
               ),
             ),
           ),
@@ -216,51 +237,40 @@ class _Hero extends StatelessWidget {
           ),
           Positioned(
             left: AppSpace.xl,
-            top: topInset + 72,
-            child: SizedBox(
-              width: 220,
+            top: headlineTop,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 300),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Find the light.',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 46,
-                      height: 1.02,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -1.8,
-                    ),
+                    style: AppTypography.display(context)
+                        .copyWith(color: Colors.white),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: AppSpace.md),
                   Text(
                     'Discover the best spots around you.',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 16,
-                      height: 1.35,
-                    ),
+                    style: AppTypography.body(context)
+                        .copyWith(color: Colors.white),
                   ),
                 ],
               ),
             ),
           ),
+          // The hero ends far above the floating bar now, so the search and
+          // spot controls anchored to its bottom edge clear the bar at
+          // scroll rest without an inset calculation.
           Positioned(
             left: AppSpace.xl,
             right: AppSpace.xl,
-            bottom:
-                106 +
-                (MediaQuery.paddingOf(context).bottom -
-                        AppLayout.navBarHeight -
-                        AppLayout.navBarAddLift -
-                        AppLayout.navBarLift)
-                    .clamp(0.0, double.infinity),
+            bottom: AppSpace.lg,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 const _SearchPill(),
                 if (spot != null) ...[
-                  const SizedBox(height: 14),
+                  const SizedBox(height: AppSpace.md),
                   _SpotStrip(spot: spot!),
                 ],
               ],
@@ -303,10 +313,8 @@ class _SearchPill extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Search nearby...',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 14.5,
-                  ),
+                  style: AppTypography.label(context)
+                      .copyWith(color: AppColors.textSecondary),
                 ),
               ),
             ],
@@ -317,7 +325,8 @@ class _SearchPill extends StatelessWidget {
   }
 }
 
-/// The best spot right now, as a short glass strip under the search field.
+/// The best spot right now, as a glass chip on the hero's bottom edge: the
+/// photograph stays visible around it instead of a second opaque card.
 class _SpotStrip extends StatelessWidget {
   const _SpotStrip({required this.spot});
 
@@ -339,17 +348,15 @@ class _SpotStrip extends StatelessWidget {
       label: 'Open ${spot.title}',
       child: PressButton(
         onTap: () => openSpot(context, spot, heroTag: 'home-hero-${spot.id}'),
-        child: Container(
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.glassBorder, width: 0.9),
-          ),
+        child: GlassPanel(
+          tone: GlassTone.subtle,
+          form: GlassForm.flat,
+          borderRadius: AppRadius.card,
+          padding: const EdgeInsets.all(AppSpace.sm),
           child: Row(
             children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadius.control),
                 child: Hero(
                   tag: 'home-hero-${spot.id}',
                   child: SpotImage(
@@ -359,7 +366,7 @@ class _SpotStrip extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: AppSpace.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -368,22 +375,18 @@ class _SpotStrip extends StatelessWidget {
                       spot.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: AppTypography.body(context).copyWith(
                         color: AppColors.textPrimary,
-                        fontSize: 14.5,
                         fontWeight: FontWeight.w600,
-                        letterSpacing: -0.2,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: AppSpace.xs),
                     Text(
                       distance,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12.5,
-                      ),
+                      style: AppTypography.caption(context)
+                          .copyWith(color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -393,7 +396,7 @@ class _SpotStrip extends StatelessWidget {
                 color: AppColors.textSecondary,
                 size: 22,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: AppSpace.xs),
             ],
           ),
         ),
@@ -402,7 +405,8 @@ class _SpotStrip extends StatelessWidget {
   }
 }
 
-/// Topic chips. Six, wrapping, each with its own tint.
+/// Topic chips. Six, wrapping, monochrome: the category hues stay on the
+/// map and category screens, never as competing icon tints here.
 class _Topics extends StatelessWidget {
   const _Topics({required this.onTap});
 
@@ -428,15 +432,12 @@ class _Topics extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(category.icon, color: category.color, size: 15),
+                  Icon(category.icon, color: AppColors.textSecondary, size: 15),
                   const SizedBox(width: 7),
                   Text(
                     category.label,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                    ),
+                    style: AppTypography.label(context)
+                        .copyWith(color: AppColors.textPrimary),
                   ),
                 ],
               ),

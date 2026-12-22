@@ -80,6 +80,27 @@ void main() {
     });
   });
 
+  test('selected chip ink clears AA in both modes', () {
+    double ratio(Color a, Color b) {
+      final la = a.computeLuminance();
+      final lb = b.computeLuminance();
+      final hi = la > lb ? la : lb;
+      final lo = la > lb ? lb : la;
+      return (hi + 0.05) / (lo + 0.05);
+    }
+
+    for (final appearance in AppAppearance.values) {
+      AppColors.use(appearance);
+      expect(
+        ratio(AppColors.action, AppColors.onAction),
+        greaterThanOrEqualTo(4.5),
+        reason:
+            '${appearance.name}: selected-chip ink must clear AA on its fill',
+      );
+    }
+    AppColors.use(AppAppearance.dark);
+  });
+
   test('every platform uses the shared, instant page transition', () {
     for (final theme in [AppTheme.light, AppTheme.dark]) {
       final builders = theme.pageTransitionsTheme.builders;
