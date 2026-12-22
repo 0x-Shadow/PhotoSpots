@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -78,11 +79,12 @@ class _TodayLightCardState extends State<TodayLightCard> {
     final now = LightEngine.now(
       latitude: point.latitude,
       longitude: point.longitude,
+      at: clock.now(),
     );
     final times = SolarCalculator.forLocation(
       latitude: point.latitude,
       longitude: point.longitude,
-      date: DateTime.now(),
+      date: clock.now(),
     );
     final weather = _weather;
 
@@ -181,6 +183,7 @@ class _TodayLightCardState extends State<TodayLightCard> {
                 latitude: point.latitude,
                 longitude: point.longitude,
                 size: 104,
+                at: clock.now(),
               ),
             ],
           ),

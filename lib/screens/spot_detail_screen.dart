@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
@@ -783,7 +784,7 @@ class _SolarLightCard extends StatelessWidget {
     final light = SolarCalculator.forLocation(
       latitude: spot.location.latitude,
       longitude: spot.location.longitude,
-      date: DateTime.now(),
+      date: clock.now(),
     );
 
     if (light.isPolarDay || light.isPolarNight) {
@@ -793,6 +794,7 @@ class _SolarLightCard extends StatelessWidget {
     final now = LightEngine.now(
       latitude: spot.location.latitude,
       longitude: spot.location.longitude,
+      at: clock.now(),
     );
 
     return Container(
@@ -826,6 +828,7 @@ class _SolarLightCard extends StatelessWidget {
                 latitude: spot.location.latitude,
                 longitude: spot.location.longitude,
                 size: 88,
+                at: clock.now(),
               ),
             ],
           ),

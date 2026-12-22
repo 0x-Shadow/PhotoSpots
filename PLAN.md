@@ -11,15 +11,27 @@ See `TODO.md` for the live checklist and `AGENTS.md` for the working rules.
 
 The personal library adds lists, visited stamps, one-time light reminders and
 an inbox. Saved covers download for offline viewing. The submit flow includes
-a framing guide. Windows visual baselines cover four main screens in both
-appearances. Play launch checks are tracked in `docs/PLAY_RELEASE.md`.
+a framing guide. Play launch checks are tracked in `docs/PLAY_RELEASE.md`.
+
+Editorial atlas Phase 1 is complete: the six-role type scale and three radius
+tokens are enforced across every screen, motion runs on one system, Home uses
+a 42% photo hero with ink chips and a circular add action, Saved invites one
+more discovery when it holds one or two places, and the Profile saves strip is
+capped at eight 64 px thumbnails. Widget goldens now cover eight screens in
+both appearances (16 images in `test/goldens/`). Phase 2 — warm paper/ink
+palette and a serif display face — waits for its own plan after these goldens
+are reviewed (`docs/superpowers/specs/2026-12-22-editorial-atlas-design.md`).
 
 ## Visual system
 
 - One token set, two palettes: light (cool daylight, white surfaces, blue) and dark
   (ink ground, solid charcoal cards, blue). Tokens live in
   `lib/theme/app_theme.dart`.
-- Type is Inter. Titles use weight and size, never tracked capitals.
+- Type is Inter in six roles (`AppTypography`): display 40, headline 28,
+  title 17, body 15, caption 12.5, label 13. Weights are 400, 600 and 700.
+  Titles use weight and size, never tracked capitals.
+- Radii come from `AppRadius`: card 20, control 14, pill full. Raw font sizes,
+  radii and extra weights are banned by the design-system scan test.
 - Cards share their shape, hairline rim and shadow geometry in both modes.
   Palette values provide the appearance-specific contrast.
 - The glass material (`lib/widgets/glass.dart`) is the only frosted surface.
@@ -61,8 +73,11 @@ locally and sync when a session exists.
 - `flutter analyze` clean.
 - `flutter test` covers ranking, persistence, token contrast, navigation
   geometry, 360 detection, submit bytes and responsive flows.
-- Visual review is done by rendering the main screens in both modes
-  (`build/shots/*.png` during review only; not committed).
+- Visual review is done with 16 committed widget goldens (Home, Saved,
+  Profile, Settings, Spot Detail, Search, Submit and Map in both modes,
+  `test/goldens/`); run them with `PHOTOSPOT_GOLDENS=1` and
+  `--dart-define=APP_VERSION=1.0.0`. Map tiles need network, so the Map golden
+  records the canvas, pin and chrome with the tile-unavailable notice.
 
 ## Known constraint
 

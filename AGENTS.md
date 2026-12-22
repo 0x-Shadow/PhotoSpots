@@ -59,6 +59,11 @@ Rules that bind every screen:
    semantics label.
 6. Body text clears WCAG AA in both modes.
 7. Copy is plain and short. No middle-dot meta strings, no emoji as icons.
+8. Type and radii come from tokens: use `AppTypography` roles (`display`,
+   `headline`, `title`, `body`, `caption`, `label`) and `AppRadius`
+   (`card`, `control`, `pill`). Never write a raw `fontSize`,
+   `BorderRadius.circular(<number>)` or `w500`/`w800`/`w900` in screens or
+   widgets; the scan in `test/design_system_test.dart` fails the build.
 
 The reference mockup lives in the conversation and is the layout target for
 Home, Map, Spot detail, Saved, Profile, All Spots, Empty Saved and Settings.
@@ -68,6 +73,7 @@ Home, Map, Spot detail, Saved, Profile, All Spots, Empty Saved and Settings.
 | Area | Files |
 | --- | --- |
 | Tokens, themes, layout metrics | `lib/theme/app_theme.dart` |
+| Type roles (`AppTypography`) | `lib/theme/app_typography.dart` |
 | Route and motion helpers | `lib/theme/app_animations.dart` |
 | Shared UI kit | `lib/widgets/ui_kit.dart` |
 | Row used by every list | `lib/widgets/spot_row.dart` |
@@ -107,8 +113,11 @@ them in fields, or it will keep the old mode.
 
 - Features 14, 19 and 21–24 in the old brainstorm need Supabase SQL the owner
   must run (`supabase_setup.sql`, `supabase_fix_photos_is360.sql`).
-- Visual checks are done by rendering widget screenshots; there is no
-  configured web build and no emulator in CI.
+- Visual checks are done by rendering widget screenshots (16 goldens cover
+  Home, Saved, Profile, Settings, Spot Detail, Search, Submit and Map in both
+  modes); there is no configured web build and no emulator in CI.
+- Map tiles need network, so the Map golden shows the canvas, pin and chrome
+  with the tile-unavailable notice instead of street tiles.
 
 ## Home-screen light widget
 

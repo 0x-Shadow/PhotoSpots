@@ -1,6 +1,30 @@
 # PhotoSpot checklist
 
-Last updated: 2026-12-21. Update this file when an item changes state.
+Last updated: 2026-12-22. Update this file when an item changes state.
+
+## Editorial atlas — Phase 1 (done)
+
+- [x] Six-role type scale (`AppTypography`: display 40, headline 28, title 17,
+      body 15, caption 12.5, label 13) and three radii (`AppRadius`: card 20,
+      control 14, pill full)
+- [x] Scan test bans raw `fontSize`, `BorderRadius.circular(<number>)` and
+      `w500`/`w800`/`w900` in `lib/screens` and `lib/widgets`
+- [x] All screens and widgets migrated to the type roles and radius tokens
+- [x] One motion system: instant page-transition builder removed, Material
+      routes use platform defaults, `AppMotion.slideUp` + reduced-motion guard
+- [x] Home hero at 42% of the viewport, glass spot chip, ink selected chips,
+      circular add action in the dock, monochrome topic chips
+- [x] Saved shows a quiet "Find more spots" card for one or two saves (never in
+      the empty state); Profile saves strip is capped at eight 64 px thumbnails
+      with 44 pt targets and semantics labels
+- [x] Goldens cover eight screens in both modes (16 images): Home, Saved,
+      Profile, Settings, Spot Detail, Search, Submit and Map
+- [x] Light countdown, sun dial and Settings switch are deterministic in
+      goldens (injectable clock, settled animations, appearance-synced state)
+- [x] Map golden records canvas, pin and chrome with the tile-unavailable
+      notice; street tiles need network and are not captured in tests
+- [ ] Editorial atlas Phase 2 (warm paper/ink palette, serif display face)
+      after reviewing the Phase 1 goldens — spec gate before code
 
 ## Now — design rebuild
 
@@ -36,6 +60,8 @@ Last updated: 2026-12-21. Update this file when an item changes state.
 
 - [x] Render Home, Saved, Profile and Settings in both modes and review the
       images (widget goldens, not a device)
+- [x] Render Spot Detail, Search, Submit and Map in both modes and review the
+      images (now eight screens × two modes in `test/goldens/`)
 - [ ] View Home, Map, Spot detail, Saved, Profile, Settings on a real device
       in both modes
 - [ ] Check the 360 viewer with a real DJI/Insta360 file

@@ -50,20 +50,43 @@ so a topic never borrows the app accent.
 
 ## Type
 
-Inter, one family. Sizes: display 42/44, screen title 30, section 17,
-body 14–15.5, caption 12–12.5. Weights: 700 for titles, 500–600 for
-controls, 400 for body.
+Inter, one family. Six roles, read through `AppTypography`
+(`lib/theme/app_typography.dart`):
+
+| Role | Size / line | Weight | Tracking | Use |
+| --- | --- | --- | --- | --- |
+| `display` | 40 / 1.05 | 700 | −1.2 | hero numbers, one-line announcements |
+| `headline` | 28 / 1.15 | 700 | −0.8 | screen titles, hero headings |
+| `title` | 17 / 1.3 | 600 | — | section titles, card headings |
+| `body` | 15 / 1.5 | 400 | — | primary prose |
+| `caption` | 12.5 / 1.4 | 400 | — | metadata, subtitles |
+| `label` | 13 / 1.3 | 600 | — | buttons, chips, control labels |
+
+Weights are 400, 600 and 700 only. Screens and widgets never hand-write
+`fontSize`, raw `BorderRadius.circular(<number>)` or `w500`/`w800`/`w900`;
+`test/design_system_test.dart` fails the build if they appear outside
+`lib/theme/`.
 
 - No letter-spaced capitals, no eyebrow lines, no italic word inside a title.
 - Numbers in stats use weight and size, not colour.
 
 ## Layout
 
-4 pt ladder (`AppSpace`). Page padding is 20 px. Cards use radius 24, rows 20,
-thumbnails 14, pills full. The bottom bar is a 68 px floating capsule with
-14 px side margins and 8 px lift; scrollable tabs add 12 px clearance. Four
-destinations frame a filled add action in the middle of the bar. Both
-appearances share this layout. Map overlays use flat material for performance.
+4 pt ladder (`AppSpace`). Page padding is 20 px. Three radii (`AppRadius`):
+`card` 20, `control` 14, `pill` full. Cards use `card`; buttons, fields,
+segments and small thumbnails (for example the 64 px Profile saves strip) use
+`control`; chips and capsule controls use `pill`.
+
+The Home hero is a photograph at 42% of the viewport height (320–420 px), with
+the display headline in a 300 px box on a black scrim only, and the search pill
+and best-spot card at its bottom edge. The light card follows right below.
+
+The bottom bar is a 68 px floating capsule with 14 px side margins and 8 px
+lift; scrollable tabs add 12 px clearance. Four destinations frame a circular
+filled add action in the middle of the bar. The selected destination carries
+one signal (accent icon and label); selected chips and sort pills fill with the
+ink `action` token, never accent. Both appearances share this layout. Map
+overlays use flat material for performance.
 
 ## Map
 
@@ -89,10 +112,14 @@ Screens must use these instead of re-inventing a card, pill or row.
 
 ## Motion
 
-Routes fade and move slightly, navigation selection changes in place, and
-presses scale briefly. Upload steps and map previews use short fades and slides.
-Respect `MediaQuery.disableAnimations`. Keep lists free of staggered reveals
-and let map pan, 360 look and sheet drag follow the user directly.
+One system: `AppMotion` (`lib/theme/app_animations.dart`). App routes push with
+`AppMotion.slideUp` / `slideUpModal` (short fade and slide); Material routes
+keep their platform defaults. The theme no longer installs an instant
+page-transition builder. Navigation selection changes in place, presses scale
+briefly, and upload steps use short fades and slides. Every duration goes
+through `AppMotion.durationOf` so `MediaQuery.disableAnimations` reduces it to
+zero. Keep lists free of staggered reveals and let map pan, 360 look and sheet
+drag follow the user directly.
 
 ## Accessibility
 
@@ -110,5 +137,13 @@ and let map pan, 360 look and sheet drag follow the user directly.
 ## Verification
 
 `flutter analyze` and `flutter test` are the floor. The palette, contrast,
-bar geometry and 360 detection have dedicated tests. Render screenshots in
-both modes before calling a visual change done, and look at them.
+bar geometry, type roles, raw-value ban and 360 detection have dedicated tests.
+Render screenshots in both modes before calling a visual change done, and look
+at them. `test/main_screens_golden_test.dart` covers Home, Saved, Profile,
+Settings, Spot Detail, Search, Submit and Map in both appearances (16 goldens
+in `test/goldens/`). Run it with
+`PHOTOSPOT_GOLDENS=1 flutter test test/main_screens_golden_test.dart --dart-define=APP_VERSION=1.0.0`
+(add `--update-goldens` to refresh). The light countdown and sun dial read an
+injectable `clock` so their goldens do not drift by the minute. Map tiles need
+network, so the map golden captures the canvas, pin and chrome; the tile
+failure notice is expected in tests.
