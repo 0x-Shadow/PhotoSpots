@@ -332,7 +332,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           side: BorderSide(color: palette.glassBorder),
         ),
       ),
@@ -341,7 +341,9 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         modalBackgroundColor: palette.surfaceElevated,
         shape: RoundedRectangleBorder(
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: const BorderRadius.vertical(
+            top: Radius.circular(AppRadius.card),
+          ),
           side: BorderSide(color: palette.glassBorder),
         ),
       ),
@@ -355,7 +357,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           side: BorderSide(color: palette.glassBorder),
         ),
       ),
@@ -385,18 +387,18 @@ TextTheme _textTheme(TextTheme base, AppPalette palette) {
   return base.copyWith(
     displaySmall: TextStyle(
       fontFamily: 'Inter',
-      fontSize: 42,
+      fontSize: 40,
       height: 1.05,
       fontWeight: FontWeight.w700,
-      letterSpacing: -1.6,
+      letterSpacing: -1.2,
       color: palette.textPrimary,
     ),
     headlineMedium: TextStyle(
       fontFamily: 'Inter',
-      fontSize: 32,
-      height: 1.08,
+      fontSize: 28,
+      height: 1.15,
       fontWeight: FontWeight.w700,
-      letterSpacing: -1.1,
+      letterSpacing: -0.8,
       color: palette.textPrimary,
     ),
     titleLarge: TextStyle(
@@ -408,9 +410,9 @@ TextTheme _textTheme(TextTheme base, AppPalette palette) {
     ),
     titleMedium: TextStyle(
       fontFamily: 'Inter',
-      fontSize: 16,
+      fontSize: 17,
+      height: 1.3,
       fontWeight: FontWeight.w600,
-      letterSpacing: -0.2,
       color: palette.textPrimary,
     ),
     titleSmall: TextStyle(
@@ -421,8 +423,9 @@ TextTheme _textTheme(TextTheme base, AppPalette palette) {
     ),
     bodyLarge: TextStyle(
       fontFamily: 'Inter',
-      fontSize: 15.5,
-      height: 1.55,
+      fontSize: 15,
+      height: 1.5,
+      fontWeight: FontWeight.w400,
       color: palette.textSecondary,
     ),
     bodyMedium: TextStyle(
@@ -435,6 +438,7 @@ TextTheme _textTheme(TextTheme base, AppPalette palette) {
       fontFamily: 'Inter',
       fontSize: 12.5,
       height: 1.4,
+      fontWeight: FontWeight.w400,
       color: palette.textSecondary,
     ),
     labelMedium: TextStyle(
@@ -446,6 +450,7 @@ TextTheme _textTheme(TextTheme base, AppPalette palette) {
     labelLarge: TextStyle(
       fontFamily: 'Inter',
       fontSize: 13,
+      height: 1.3,
       fontWeight: FontWeight.w600,
       color: palette.textPrimary,
     ),
@@ -457,10 +462,12 @@ TextTheme _textTheme(TextTheme base, AppPalette palette) {
 class AppRadius {
   AppRadius._();
 
+  static const card = 20.0;
+  static const control = 14.0;
   static const sm = 12.0;
   static const md = 16.0;
-  static const lg = 20.0;
-  static const xl = 24.0;
+  static const lg = card;
+  static const xl = card;
   static const pill = 999.0;
 }
 
@@ -529,7 +536,7 @@ class AppShadows {
 class AppLayout {
   AppLayout._();
 
-  static const radiusCard = AppRadius.lg;
+  static const radiusCard = AppRadius.card;
   static const pagePad = EdgeInsets.symmetric(horizontal: 20);
   static const minTapTarget = 48.0;
 

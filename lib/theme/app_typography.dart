@@ -9,11 +9,11 @@ class AppTypography {
   static TextStyle display(BuildContext context) =>
       Theme.of(context).textTheme.displaySmall!;
 
-  /// Screen titles and large headings.
+  /// Screen titles (28/1.15, tracking −0.8, w700) and large headings.
   static TextStyle headline(BuildContext context) =>
       Theme.of(context).textTheme.headlineMedium!;
 
-  /// Section titles and card headings.
+  /// Section titles (17/1.3, w600) and card headings.
   static TextStyle title(BuildContext context) =>
       Theme.of(context).textTheme.titleMedium!;
 

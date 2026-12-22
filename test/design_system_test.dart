@@ -93,14 +93,22 @@ void main() {
 
   testWidgets('typography roles resolve from the theme', (tester) async {
     AppColors.use(AppAppearance.light);
+    late TextStyle display;
     late TextStyle headline;
+    late TextStyle title;
+    late TextStyle body;
+    late TextStyle caption;
     late TextStyle label;
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
         home: Builder(
           builder: (context) {
+            display = AppTypography.display(context);
             headline = AppTypography.headline(context);
+            title = AppTypography.title(context);
+            body = AppTypography.body(context);
+            caption = AppTypography.caption(context);
             label = AppTypography.label(context);
             return const SizedBox.shrink();
           },
@@ -108,9 +116,27 @@ void main() {
       ),
     );
 
-    expect(headline.fontSize, 32);
+    expect(display.fontSize, 40);
+    expect(display.fontWeight, FontWeight.w700);
+    expect(display.height, 1.05);
+    expect(display.letterSpacing, -1.2);
+    expect(headline.fontSize, 28);
     expect(headline.fontFamily, 'Inter');
     expect(headline.fontWeight, FontWeight.w700);
+    expect(headline.height, 1.15);
+    expect(headline.letterSpacing, -0.8);
+    expect(title.fontSize, 17);
+    expect(title.fontWeight, FontWeight.w600);
+    expect(title.height, 1.3);
+    expect(body.fontSize, 15);
+    expect(body.fontWeight, FontWeight.w400);
+    expect(body.height, 1.5);
+    expect(caption.fontSize, 12.5);
+    expect(caption.fontWeight, FontWeight.w400);
+    expect(caption.height, 1.4);
+    expect(label.fontSize, 13);
+    expect(label.fontWeight, FontWeight.w600);
+    expect(label.height, 1.3);
     expect(label.fontFamily, 'Inter');
   });
 
