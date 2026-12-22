@@ -71,7 +71,7 @@ void main() {
         'Inter',
       )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
       final icons = await File(
-        '$root/bin/cache/artifacts/material_fonts/materialicons-regular.otf',
+        '$root/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
       ).readAsBytes();
       await (FontLoader(
         'MaterialIcons',
