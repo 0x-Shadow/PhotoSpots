@@ -7,6 +7,7 @@ import '../state/app_state.dart';
 import '../state/auth_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/format.dart';
 import '../utils/navigation.dart';
 import '../widgets/edit_profile_sheet.dart';
@@ -203,7 +204,7 @@ class ProfileScreen extends StatelessWidget {
               Center(
                 child: Text(
                   '${AppInfo.name} v${AppInfo.version}',
-                  style: TextStyle(color: AppColors.textFaint, fontSize: 12),
+                  style: AppTypography.caption(context).copyWith(color: AppColors.textFaint),
                 ),
               ),
             ],
@@ -237,12 +238,7 @@ class _Identity extends StatelessWidget {
                     auth.displayName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.6,
-                    ),
+                    style: AppTypography.headline(context).copyWith(color: AppColors.textPrimary),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -253,11 +249,7 @@ class _Identity extends StatelessWidget {
                               : 'Exploring more.'),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13.5,
-                      height: 1.35,
-                    ),
+                    style: AppTypography.label(context).copyWith(color: AppColors.textSecondary),
                   ),
                 ],
               ),
@@ -364,21 +356,12 @@ class _GuestHeader extends StatelessWidget {
                 children: [
                   Text(
                     'Guest',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.6,
-                    ),
+                    style: AppTypography.headline(context).copyWith(color: AppColors.textPrimary),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'Browse freely. Saves stay on this device.',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13.5,
-                      height: 1.35,
-                    ),
+                    style: AppTypography.label(context).copyWith(color: AppColors.textSecondary),
                   ),
                 ],
               ),

@@ -15,6 +15,7 @@ import '../widgets/location_prompt.dart';
 import '../state/settings_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/categories.dart';
 import '../utils/actions.dart';
 import '../utils/format.dart';
@@ -493,10 +494,7 @@ class _MapScreenState extends State<MapScreen> {
             ),
             title: Text(
               label,
-              style: TextStyle(
-                color: active ? AppColors.textPrimary : AppColors.textSecondary,
-                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-              ),
+              style: AppTypography.body(context).copyWith(color: active ? AppColors.textPrimary : AppColors.textSecondary, fontWeight: active ? FontWeight.w700 : FontWeight.w600),
             ),
             trailing: active
                 ? Icon(Icons.check_rounded, color: AppColors.accent)
@@ -514,11 +512,7 @@ class _MapScreenState extends State<MapScreen> {
                   alignment: Alignment.centerLeft,
                   child: Text(
                     'Sort spots',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: AppTypography.body(context).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
                   ),
                 ),
               ),
@@ -715,17 +709,11 @@ class _MapScreenState extends State<MapScreen> {
                         controller: _searchController,
                         onChanged: _onSearchChanged,
                         onSubmitted: _applySearchNow,
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 14.5,
-                        ),
+                        style: AppTypography.body(context).copyWith(color: AppColors.textPrimary),
                         textInputAction: TextInputAction.search,
                         decoration: InputDecoration(
                           hintText: 'Search spots or cities',
-                          hintStyle: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 14,
-                          ),
+                          hintStyle: AppTypography.body(context).copyWith(color: AppColors.textSecondary),
                           filled: false,
                           isDense: true,
                           border: InputBorder.none,
@@ -800,7 +788,7 @@ class _MapScreenState extends State<MapScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: const Color(0xE61A1A1D),
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
                           border: Border.all(color: AppColors.hairline),
                         ),
                         child: Text(
@@ -871,15 +859,12 @@ class _MapScreenState extends State<MapScreen> {
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceElevated,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                   border: Border.all(color: AppColors.hairline),
                 ),
                 child: Text(
                   'No spots match this filter',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12.5,
-                  ),
+                  style: AppTypography.caption(context).copyWith(color: AppColors.textSecondary),
                 ),
               ),
             ),
@@ -1046,7 +1031,7 @@ class _FallbackNotice extends StatelessWidget {
         padding: const EdgeInsets.only(left: 14, right: 4, top: 4, bottom: 4),
         decoration: BoxDecoration(
           color: AppColors.surfaceElevated,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           border: Border.all(color: AppColors.hairline),
         ),
         child: Row(
@@ -1104,7 +1089,7 @@ class _PlaceCard extends StatelessWidget {
     final saved = state.isSaved(spot.id);
     return Material(
       color: AppColors.surfaceElevated,
-      borderRadius: BorderRadius.circular(22),
+      borderRadius: BorderRadius.circular(AppRadius.card),
       clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1144,22 +1129,14 @@ class _PlaceCard extends StatelessWidget {
                             spot.title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.5,
-                            ),
+                            style: AppTypography.title(context).copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                           ),
                           if (distanceKm != null || spot.city.isNotEmpty)
                             Text(
                               distanceKm == null
                                   ? spot.city
                                   : formatDistance(distanceKm!, metric: metric),
-                              style: const TextStyle(
-                                color: Colors.white70,
-                                fontSize: 13,
-                              ),
+                              style: AppTypography.label(context).copyWith(color: Colors.white70),
                             ),
                         ],
                       ),

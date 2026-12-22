@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 /// A short introduction that can also be opened from Settings.
 class OnboardingScreen extends StatefulWidget {
@@ -64,7 +65,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: Row(
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(9),
+                      borderRadius: BorderRadius.circular(AppRadius.control),
                       child: Image.asset(
                         'assets/images/app_icon.png',
                         width: 30,
@@ -76,12 +77,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     const SizedBox(width: 8),
                     Text(
                       'photospot.',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -1,
-                      ),
+                      style: AppTypography.headline(context).copyWith(color: AppColors.textPrimary),
                     ),
                     const Spacer(),
                     TextButton(
@@ -103,7 +99,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ClipRRect(
-                            borderRadius: BorderRadius.circular(26),
+                            borderRadius: BorderRadius.circular(AppRadius.card),
                             child: SizedBox(
                               height: (constraints.maxHeight * 0.53).clamp(
                                 120.0,
@@ -124,11 +120,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           const SizedBox(height: 24),
                           Text(
                             _steps[i].$1,
-                            style: Theme.of(context).textTheme.headlineMedium
-                                ?.copyWith(
-                                  color: AppColors.textPrimary,
-                                  fontWeight: FontWeight.w800,
-                                ),
+                            style: AppTypography.headline(context).copyWith(
+                              color: AppColors.textPrimary,
+                            ),
                           ),
                           const SizedBox(height: 8),
                           Text(
@@ -161,7 +155,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           color: i == _index
                               ? AppColors.accent
                               : AppColors.hairline,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
                         ),
                       ),
                       const SizedBox(width: 6),

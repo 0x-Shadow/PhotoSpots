@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app_info.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/format.dart';
 import '../utils/validators.dart';
 
@@ -33,7 +34,7 @@ class LegalScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceElevated,
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                   border: Border.all(color: AppColors.hairline),
                 ),
                 child: Row(
@@ -60,9 +61,8 @@ class LegalScreen extends StatelessWidget {
               for (final section in spec.sections) ...[
                 Text(
                   section.heading,
-                  style: theme.titleMedium?.copyWith(
+                  style: AppTypography.title(context).copyWith(
                     color: AppColors.textPrimary,
-                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 6),

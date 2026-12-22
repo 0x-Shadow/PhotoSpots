@@ -5,6 +5,7 @@ import '../models/spot.dart';
 import '../state/app_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/categories.dart';
 import '../utils/format.dart';
 import '../widgets/spot_image.dart';
@@ -53,20 +54,12 @@ class CategoriesScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Categories',
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 28,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.9,
-                          ),
+                          style: AppTypography.headline(context).copyWith(color: AppColors.textPrimary),
                         ),
                         SizedBox(height: 2),
                         Text(
                           'Pick a mood — then the spots.',
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 13,
-                          ),
+                          style: AppTypography.label(context).copyWith(color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -166,7 +159,7 @@ class _CategoryCard extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: AppColors.hairline),
           ),
           child: Column(
@@ -215,22 +208,14 @@ class _CategoryCard extends StatelessWidget {
                             category.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.2,
-                            ),
+                            style: AppTypography.label(context).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             '$count ${count == 1 ? 'spot' : 'spots'}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12,
-                            ),
+                            style: AppTypography.caption(context).copyWith(color: AppColors.textSecondary),
                           ),
                         ],
                       ),

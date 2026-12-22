@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../state/app_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/categories.dart';
 import '../utils/format.dart';
 import '../utils/share.dart';
@@ -70,20 +71,12 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
                       children: [
                         Text(
                           'Plan Your Trip',
-                          style: TextStyle(
-                            color: AppColors.textPrimary,
-                            fontSize: 26,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: -0.8,
-                          ),
+                          style: AppTypography.headline(context).copyWith(color: AppColors.textPrimary),
                         ),
                         SizedBox(height: 2),
                         Text(
                           'Create the perfect experience.',
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 13.5,
-                          ),
+                          style: AppTypography.label(context).copyWith(color: AppColors.textSecondary),
                         ),
                       ],
                     ),
@@ -154,7 +147,7 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
                       height: 180,
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
+                        borderRadius: BorderRadius.circular(AppRadius.card),
                         color: AppColors.surface,
                       ),
                       child: Stack(
@@ -187,12 +180,7 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
                                             : '$city Weekend',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: -0.5,
-                                        ),
+                                        style: AppTypography.title(context).copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                                       ),
                                       const SizedBox(height: 3),
                                       Text(
@@ -201,10 +189,7 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
                                             : '${saved.length} '
                                                 '${saved.length == 1 ? 'place' : 'places'} · '
                                                 '$days ${days == 1 ? 'day' : 'days'}',
-                                        style: const TextStyle(
-                                          color: Color(0xD9FFFFFF),
-                                          fontSize: 12.5,
-                                        ),
+                                        style: AppTypography.caption(context).copyWith(color: Color(0xD9FFFFFF)),
                                       ),
                                     ],
                                   ),
@@ -232,12 +217,7 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
               const SizedBox(height: 22),
               Text(
                 'Quick Filters',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.4,
-                ),
+                style: AppTypography.title(context).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 10),
               SizedBox(
@@ -262,7 +242,7 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
                           color: active
                               ? AppColors.action
                               : AppColors.surfaceElevated,
-                          borderRadius: BorderRadius.circular(999),
+                          borderRadius: BorderRadius.circular(AppRadius.pill),
                           border: Border.all(
                             color: active
                                 ? AppColors.action
@@ -281,13 +261,9 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
                             const SizedBox(width: 6),
                             Text(
                               category.label,
-                              style: TextStyle(
-                                color: active
+                              style: AppTypography.caption(context).copyWith(color: active
                                     ? AppColors.onAction
-                                    : AppColors.textSecondary,
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                              ),
+                                    : AppColors.textSecondary, fontWeight: FontWeight.w700),
                             ),
                           ],
                         ),
@@ -299,12 +275,7 @@ class _PlanTripScreenState extends State<PlanTripScreen> {
               const SizedBox(height: 22),
               Text(
                 'Your itinerary',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -0.4,
-                ),
+                style: AppTypography.title(context).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 12),
               if (saved.isEmpty)

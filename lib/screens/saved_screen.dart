@@ -198,22 +198,13 @@ class _EmptySaved extends StatelessWidget {
         Text(
           'No saved spots yet',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 19,
-            fontWeight: FontWeight.w600,
-            letterSpacing: -0.3,
-          ),
+          style: AppTypography.title(context).copyWith(color: AppColors.textPrimary),
         ),
         const SizedBox(height: 8),
         Text(
           'Save your favorite places to see them here.',
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 13.5,
-            height: 1.4,
-          ),
+          style: AppTypography.label(context).copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 22),
         AppPill(

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../app_info.dart';
 import '../theme/app_animations.dart';
+import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 /// First-launch onboarding in the reference splash style.
 class SplashScreen extends StatelessWidget {
@@ -48,26 +50,16 @@ class SplashScreen extends StatelessWidget {
               child: Column(
                 children: [
                   const Spacer(flex: 3),
-                  const Text(
+                  Text(
                     'photospot.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 46,
-                      height: 1,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -2.4,
-                    ),
+                    style: AppTypography.display(context).copyWith(color: Colors.white),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'The places worth stepping out for.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Color(0xE6FFFFFF),
-                      fontSize: 15,
-                      fontWeight: FontWeight.w400,
-                    ),
+                    style: AppTypography.body(context).copyWith(color: Color(0xE6FFFFFF)),
                   ),
                   const SizedBox(height: 14),
                   const Wrap(
@@ -90,19 +82,15 @@ class SplashScreen extends StatelessWidget {
                       constraints: const BoxConstraints(maxWidth: 420),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.18),
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
                         border: Border.all(color: const Color(0x4DFFFFFF)),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
                             'Get Started',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                            ),
+                            style: AppTypography.body(context).copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                           ),
                           SizedBox(width: 8),
                           Icon(
@@ -117,10 +105,7 @@ class SplashScreen extends StatelessWidget {
                   const SizedBox(height: 14),
                   Text(
                     '${AppInfo.name} v${AppInfo.version}',
-                    style: const TextStyle(
-                      color: Color(0x80FFFFFF),
-                      fontSize: 12,
-                    ),
+                    style: AppTypography.caption(context).copyWith(color: Color(0x80FFFFFF)),
                   ),
                   const SizedBox(height: 4),
                 ],
@@ -145,15 +130,11 @@ class _WelcomeTag extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0x1FFFFFFF),
         border: Border.all(color: const Color(0x33FFFFFF)),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
         label,
-        style: const TextStyle(
-          color: Color(0xE6FFFFFF),
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-        ),
+        style: AppTypography.caption(context).copyWith(color: Color(0xE6FFFFFF), fontWeight: FontWeight.w600),
       ),
     );
   }

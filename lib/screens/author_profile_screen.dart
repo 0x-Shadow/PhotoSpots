@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/format.dart';
 import '../utils/navigation.dart';
 import '../widgets/spot_image.dart';
@@ -43,7 +44,7 @@ class AuthorProfileScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceElevated,
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                   border: Border.all(color: AppColors.hairline),
                 ),
                 child: Row(
@@ -60,11 +61,7 @@ class AuthorProfileScreen extends StatelessWidget {
                       ),
                       child: Text(
                         initial,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w800,
-                        ),
+                        style: AppTypography.headline(context).copyWith(color: Colors.white),
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -74,21 +71,14 @@ class AuthorProfileScreen extends StatelessWidget {
                         children: [
                           Text(
                             authorName.isEmpty ? 'Explorer' : authorName,
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 19,
-                              fontWeight: FontWeight.w800,
-                            ),
+                            style: AppTypography.title(context).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             '${spots.length} ${spots.length == 1 ? 'spot' : 'spots'} · '
                             '${formatCount(totalSaves)} saves · '
                             '${formatCount(totalLikes)} likes',
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12.5,
-                            ),
+                            style: AppTypography.caption(context).copyWith(color: AppColors.textSecondary),
                           ),
                         ],
                       ),
@@ -99,11 +89,7 @@ class AuthorProfileScreen extends StatelessWidget {
               const SizedBox(height: 22),
               Text(
                 'Shared spots',
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
+                style: AppTypography.title(context).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 12),
               if (spots.isEmpty)
@@ -118,18 +104,18 @@ class AuthorProfileScreen extends StatelessWidget {
                     color: Colors.transparent,
                     child: InkWell(
                       onTap: () => openSpot(context, spot),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                       child: Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
                           color: AppColors.surface,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(AppRadius.card),
                           border: Border.all(color: AppColors.hairline),
                         ),
                         child: Row(
                           children: [
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(AppRadius.control),
                               child: SpotImage(
                                 photo: spot.coverPhoto,
                                 width: 64,
@@ -145,21 +131,14 @@ class AuthorProfileScreen extends StatelessWidget {
                                     spot.title,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: AppColors.textPrimary,
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                    style: AppTypography.body(context).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
                                   ),
                                   const SizedBox(height: 3),
                                   Text(
                                     spot.city.isNotEmpty
                                         ? spot.city
                                         : 'Photo spot',
-                                    style: TextStyle(
-                                      color: AppColors.textSecondary,
-                                      fontSize: 12.5,
-                                    ),
+                                    style: AppTypography.caption(context).copyWith(color: AppColors.textSecondary),
                                   ),
                                 ],
                               ),

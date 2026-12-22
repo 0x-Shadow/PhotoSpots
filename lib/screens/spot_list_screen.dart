@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/spot.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/format.dart';
 import '../utils/ranking.dart';
 import '../widgets/spot_row.dart';
@@ -160,11 +161,7 @@ class _SortBar extends StatelessWidget {
               decoration: AppChipStyle.decoration(selected: value == sort),
               child: Text(
                 labels[value]!,
-                style: TextStyle(
-                  color: AppChipStyle.foreground(selected: value == sort),
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppTypography.caption(context).copyWith(color: AppChipStyle.foreground(selected: value == sort), fontWeight: FontWeight.w600),
               ),
             ),
           ),

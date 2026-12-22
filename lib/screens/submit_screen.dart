@@ -24,6 +24,7 @@ import '../state/location_outcome.dart';
 import '../state/settings_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/format.dart';
 import '../widgets/location_prompt.dart';
 import '../widgets/framing_guide.dart';
@@ -667,16 +668,16 @@ class _SubmitScreenState extends State<SubmitScreen> {
           if (_coverBytes != null)
             Material(
               color: AppColors.surfaceElevated,
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(AppRadius.card),
               child: InkWell(
-                borderRadius: BorderRadius.circular(18),
+                borderRadius: BorderRadius.circular(AppRadius.card),
                 onTap: () => moveTo(1),
                 child: Padding(
                   padding: const EdgeInsets.all(10),
                   child: Row(
                     children: [
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(AppRadius.control),
                         child: Image.memory(
                           _coverBytes!,
                           width: 56,
@@ -849,11 +850,7 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: TextStyle(
-        color: AppColors.textSecondary,
-        fontSize: 13,
-        fontWeight: FontWeight.w500,
-      ),
+      style: AppTypography.label(context).copyWith(color: AppColors.textSecondary),
     );
   }
 }
@@ -937,12 +934,7 @@ class _PhotoSection extends StatelessWidget {
                   const SizedBox(height: AppSpace.md),
                   Text(
                     picking ? 'Reading your photos…' : 'Add photos',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.3,
-                    ),
+                    style: AppTypography.body(context).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -1158,13 +1150,7 @@ class _PhotoHeading extends StatelessWidget {
       children: [
         Text(
           'Choose your photos',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 26,
-            height: 1.1,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.9,
-          ),
+          style: AppTypography.headline(context).copyWith(color: AppColors.textPrimary),
         ),
         const SizedBox(height: 6),
         Text(
@@ -1212,11 +1198,7 @@ class _CapsuleButton extends StatelessWidget {
             const SizedBox(width: 7),
             Text(
               label,
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTypography.label(context).copyWith(color: AppColors.textPrimary),
             ),
           ],
         ),
@@ -1250,11 +1232,7 @@ class _PhotoChip extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTypography.caption(context).copyWith(color: Colors.white, fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -1347,11 +1325,7 @@ class _LocationSection extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   status.label,
-                  style: TextStyle(
-                    color: status.tint,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTypography.caption(context).copyWith(color: status.tint, fontWeight: FontWeight.w600),
                 ),
               ],
             ),
@@ -1388,11 +1362,7 @@ class _LocationSection extends StatelessWidget {
                       : address,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 14,
-                    height: 1.3,
-                  ),
+                  style: AppTypography.body(context).copyWith(color: AppColors.textPrimary),
                 ),
               ),
             ],
@@ -1403,7 +1373,7 @@ class _LocationSection extends StatelessWidget {
           controller: searchController,
           onChanged: onSearch,
           textInputAction: TextInputAction.search,
-          style: TextStyle(color: AppColors.textPrimary, fontSize: 14.5),
+          style: AppTypography.body(context).copyWith(color: AppColors.textPrimary),
           decoration: InputDecoration(
             hintText: 'Search a place',
             prefixIcon: const Icon(Icons.search_rounded, size: 19),
@@ -1472,10 +1442,7 @@ class _LocationSection extends StatelessWidget {
                                 : suggestion.label,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppColors.textPrimary,
-                              fontSize: 13.5,
-                            ),
+                            style: AppTypography.label(context).copyWith(color: AppColors.textPrimary),
                           ),
                         ),
                       ],
@@ -1582,8 +1549,7 @@ class _LocationSection extends StatelessWidget {
                           const SizedBox(width: 6),
                           Text(
                             'Pin my location',
-                            style: theme.labelLarge?.copyWith(
-                              fontSize: 12.5,
+                            style: AppTypography.caption(context).copyWith(
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -1621,19 +1587,15 @@ class _ComposerProgress extends StatelessWidget {
                   height: 4,
                   decoration: BoxDecoration(
                     color: i <= step ? AppColors.accent : AppColors.hairline,
-                    borderRadius: BorderRadius.circular(4),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
                   ),
                 ),
                 const SizedBox(height: 7),
                 Text(
                   const ['Photos', 'Location', 'Details'][i],
-                  style: TextStyle(
-                    color: i == step
+                  style: AppTypography.label(context).copyWith(color: i == step
                         ? AppColors.textPrimary
-                        : AppColors.textSecondary,
-                    fontSize: 13,
-                    fontWeight: i == step ? FontWeight.w700 : FontWeight.w500,
-                  ),
+                        : AppColors.textSecondary, fontWeight: i == step ? FontWeight.w700 : FontWeight.w400),
                 ),
               ],
             ),
@@ -1687,7 +1649,7 @@ class _ComposerFooter extends StatelessWidget {
                   foregroundColor: AppColors.onAction,
                   minimumSize: const ui.Size(double.infinity, 52),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
                   ),
                 ),
                 child: submitting
@@ -1744,7 +1706,7 @@ class _SignInGate extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(24),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                   child: Image.asset(
                     'assets/images/upload_hero.jpg',
                     width: 180,
@@ -1756,23 +1718,14 @@ class _SignInGate extends StatelessWidget {
                 Text(
                   'Sign in to share spots',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.6,
-                  ),
+                  style: AppTypography.headline(context).copyWith(color: AppColors.textPrimary),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   'Publishing is restricted to signed-in accounts so '
                   'contributors get credit and the map stays spam-free.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13.5,
-                    height: 1.45,
-                  ),
+                  style: AppTypography.label(context).copyWith(color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 24),
                 PressButton(
@@ -1785,15 +1738,11 @@ class _SignInGate extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: AppColors.action,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                     child: Text(
                       'Sign in or create account',
-                      style: TextStyle(
-                        color: AppColors.onAction,
-                        fontSize: 14.5,
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: AppTypography.body(context).copyWith(color: AppColors.onAction, fontWeight: FontWeight.w700),
                     ),
                   ),
                 ),

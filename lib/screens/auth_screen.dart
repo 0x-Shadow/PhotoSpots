@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../state/auth_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/validators.dart';
 
 /// Account entry for publishing and syncing a photographer's collection.
@@ -121,7 +122,7 @@ class _AuthScreenState extends State<AuthScreen> {
                       ),
                       const Spacer(),
                       ClipRRect(
-                        borderRadius: BorderRadius.circular(9),
+                        borderRadius: BorderRadius.circular(AppRadius.control),
                         child: Image.asset(
                           'assets/images/app_icon.png',
                           width: 30,
@@ -133,17 +134,15 @@ class _AuthScreenState extends State<AuthScreen> {
                       const SizedBox(width: 8),
                       Text(
                         'photospot.',
-                        style: theme.textTheme.titleLarge?.copyWith(
+                        style: AppTypography.title(context).copyWith(
                           color: AppColors.textPrimary,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -1,
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 18),
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
                     child: SizedBox(
                       height: 154,
                       child: Stack(
@@ -162,24 +161,20 @@ class _AuthScreenState extends State<AuthScreen> {
                               ),
                             ),
                           ),
-                          const Positioned(
+                          Positioned(
                             left: 16,
                             bottom: 14,
                             child: Row(
                               children: [
-                                Icon(
+                                const Icon(
                                   Icons.wb_sunny_outlined,
                                   color: Colors.white,
                                   size: 19,
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text(
                                   'Find the light.',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 16,
-                                  ),
+                                  style: AppTypography.body(context).copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                                 ),
                               ],
                             ),
@@ -191,9 +186,8 @@ class _AuthScreenState extends State<AuthScreen> {
                   const SizedBox(height: 22),
                   Text(
                     _signUp ? 'Create your account' : 'Welcome back',
-                    style: theme.textTheme.headlineMedium?.copyWith(
+                    style: AppTypography.headline(context).copyWith(
                       color: AppColors.textPrimary,
-                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -346,7 +340,7 @@ class _ModeSwitch extends StatelessWidget {
     padding: const EdgeInsets.all(4),
     decoration: BoxDecoration(
       color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppRadius.card),
       border: Border.all(color: AppColors.hairline),
     ),
     child: Row(
@@ -360,7 +354,7 @@ class _ModeSwitch extends StatelessWidget {
               selected: signUp == entry.$1,
               button: true,
               child: InkWell(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppRadius.control),
                 onTap: onChanged == null ? null : () => onChanged!(entry.$1),
                 child: AnimatedContainer(
                   duration: AppMotion.durationOf(context, AppMotion.instant),
@@ -370,7 +364,7 @@ class _ModeSwitch extends StatelessWidget {
                     color: signUp == entry.$1
                         ? AppColors.accentSoft
                         : Colors.transparent,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.control),
                   ),
                   child: Text(
                     entry.$2,

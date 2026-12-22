@@ -9,6 +9,7 @@ import '../state/auth_state.dart';
 import '../state/settings_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/actions.dart';
 import '../utils/format.dart';
 import '../utils/light_state.dart';
@@ -246,7 +247,7 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                                           ),
                                         ),
                                       ),
-                                      borderRadius: BorderRadius.circular(6),
+                                      borderRadius: BorderRadius.circular(AppRadius.control),
                                       child: Padding(
                                         padding: const EdgeInsets.symmetric(
                                           vertical: 2,
@@ -295,7 +296,7 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                                         ),
                                       ),
                                     ),
-                                    borderRadius: BorderRadius.circular(999),
+                                    borderRadius: BorderRadius.circular(AppRadius.pill),
                                     child: Container(
                                       constraints: const BoxConstraints(
                                         minHeight: 44,
@@ -307,7 +308,7 @@ class _SpotDetailScreenState extends State<SpotDetailScreen> {
                                       decoration: BoxDecoration(
                                         color: AppColors.surfaceElevated,
                                         borderRadius: BorderRadius.circular(
-                                          999,
+                                          AppRadius.pill,
                                         ),
                                         border: Border.all(
                                           color: AppColors.hairline,
@@ -604,13 +605,7 @@ class _HeroGallery extends StatelessWidget {
                   spot.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 30,
-                    height: 1.08,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -1,
-                  ),
+                  style: AppTypography.headline(context).copyWith(color: Colors.white),
                 ),
                 const SizedBox(height: 8),
                 Row(
@@ -626,10 +621,7 @@ class _HeroGallery extends StatelessWidget {
                         distanceLabel,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white70,
-                          fontSize: 14,
-                        ),
+                        style: AppTypography.body(context).copyWith(color: Colors.white70),
                       ),
                     ),
                     if (spot.reviewCount > 0) ...[
@@ -659,11 +651,11 @@ class _HeroGallery extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: const Color(0x99000000),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                     ),
                     child: Text(
                       '${index + 1} / ${photos.length}',
-                      style: const TextStyle(color: Colors.white, fontSize: 12),
+                      style: AppTypography.caption(context).copyWith(color: Colors.white),
                     ),
                   ),
                 ),
@@ -751,11 +743,7 @@ class _EngagementRow extends StatelessWidget {
               const SizedBox(width: 4),
               Text(
                 label,
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w600,
-                ),
+                style: AppTypography.caption(context).copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
               ),
             ],
           ),
@@ -776,11 +764,7 @@ class _EngagementRow extends StatelessWidget {
               SizedBox(width: 5),
               Text(
                 'Live',
-                style: TextStyle(
-                  color: AppColors.success,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                ),
+                style: AppTypography.caption(context).copyWith(color: AppColors.success, fontWeight: FontWeight.w700),
               ),
             ],
           ),
@@ -834,11 +818,7 @@ class _SolarLightCard extends StatelessWidget {
                 ),
                 child: Text(
                   now.phaseLabel,
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: AppTypography.caption(context).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
                 ),
               ),
               const Spacer(),
@@ -853,21 +833,12 @@ class _SolarLightCard extends StatelessWidget {
             now.nextChange == null
                 ? now.nextLabel
                 : '${now.nextLabel} in ${now.untilLabel}',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.2,
-            ),
+            style: AppTypography.body(context).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 2),
           Text(
             now.advice,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12.5,
-              height: 1.35,
-            ),
+            style: AppTypography.caption(context).copyWith(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 12),
           Divider(height: 1, color: AppColors.hairline),
@@ -922,20 +893,12 @@ class _SolarCell extends StatelessWidget {
       children: [
         Text(
           label,
-          style: TextStyle(
-            color: AppColors.textFaint,
-            fontSize: 12,
-            fontWeight: FontWeight.w600,
-          ),
+          style: AppTypography.caption(context).copyWith(color: AppColors.textFaint, fontWeight: FontWeight.w600),
         ),
         const SizedBox(height: 3),
         Text(
           value,
-          style: TextStyle(
-            color: accent ?? AppColors.textPrimary,
-            fontSize: 13,
-            fontWeight: FontWeight.w800,
-          ),
+          style: AppTypography.label(context).copyWith(color: accent ?? AppColors.textPrimary, fontWeight: FontWeight.w700),
         ),
       ],
     );
@@ -954,7 +917,7 @@ class _GearChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: AppColors.surfaceElevated,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         border: Border.all(color: AppColors.hairline),
       ),
       child: Row(
@@ -964,11 +927,7 @@ class _GearChip extends StatelessWidget {
           const SizedBox(width: 5),
           Text(
             label,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTypography.caption(context).copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -1064,17 +1023,13 @@ class _CommunityPhotosState extends State<_CommunityPhotos> {
                 'Community photos',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: theme.titleMedium?.copyWith(fontSize: 17),
+                style: AppTypography.title(context),
               ),
             ),
             const SizedBox(width: 8),
             Text(
               '${photos.length}',
-              style: TextStyle(
-                color: AppColors.textFaint,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTypography.label(context).copyWith(color: AppColors.textFaint),
             ),
             const Spacer(),
             TextButton(
@@ -1115,7 +1070,7 @@ class _CommunityPhotosState extends State<_CommunityPhotos> {
                     width: 92,
                     decoration: BoxDecoration(
                       color: AppColors.glassFill,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.control),
                       border: Border.all(color: AppColors.glassBorder),
                     ),
                     child: Column(
@@ -1146,7 +1101,7 @@ class _CommunityPhotosState extends State<_CommunityPhotos> {
                   duration: AppMotion.quick,
                   width: 138,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(AppRadius.control),
                     border: Border.all(
                       color: selected
                           ? AppColors.textPrimary
@@ -1155,7 +1110,7 @@ class _CommunityPhotosState extends State<_CommunityPhotos> {
                     ),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(AppRadius.control),
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -1171,17 +1126,13 @@ class _CommunityPhotosState extends State<_CommunityPhotos> {
                               ),
                               decoration: BoxDecoration(
                                 color: const Color(0x99000000),
-                                borderRadius: BorderRadius.circular(999),
+                                borderRadius: BorderRadius.circular(AppRadius.pill),
                               ),
                               child: Text(
                                 photos[i].uploadedBy!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: AppTypography.caption(context).copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                               ),
                             ),
                           ),
@@ -1320,7 +1271,7 @@ class _SpotMoreButton extends StatelessWidget {
           height: 44,
           decoration: BoxDecoration(
             color: AppColors.glassFillStrong,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: AppColors.hairline),
           ),
           child: Icon(
@@ -1342,7 +1293,6 @@ class _ActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
     final state = context.watch<AppState>();
     final liked = state.isLiked(spot.id);
     return SafeArea(
@@ -1369,7 +1319,7 @@ class _ActionBar extends StatelessWidget {
                       color: liked
                           ? AppColors.like.withValues(alpha: 0.18)
                           : AppColors.glassFillStrong,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                       border: Border.all(
                         color: liked
                             ? AppColors.like.withValues(alpha: 0.5)
@@ -1397,7 +1347,7 @@ class _ActionBar extends StatelessWidget {
                     height: 44,
                     decoration: BoxDecoration(
                       color: AppColors.glassFillStrong,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                       border: Border.all(color: AppColors.hairline),
                     ),
                     child: Icon(
@@ -1426,7 +1376,7 @@ class _ActionBar extends StatelessWidget {
                     height: 44,
                     decoration: BoxDecoration(
                       color: AppColors.glassFillStrong,
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                       border: Border.all(color: AppColors.hairline),
                     ),
                     child: Icon(
@@ -1446,7 +1396,7 @@ class _ActionBar extends StatelessWidget {
                     height: 52,
                     decoration: BoxDecoration(
                       color: AppColors.action,
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -1462,9 +1412,8 @@ class _ActionBar extends StatelessWidget {
                             'Get Directions',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: theme.labelLarge?.copyWith(
+                            style: AppTypography.label(context).copyWith(
                               color: AppColors.onAction,
-                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),

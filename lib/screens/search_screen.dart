@@ -5,6 +5,7 @@ import '../models/spot.dart';
 import '../state/app_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/format.dart';
 import '../utils/light_state.dart';
 import '../widgets/saved_row.dart';
@@ -100,10 +101,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         focusNode: _focusNode,
                         autofocus: true,
                         textInputAction: TextInputAction.search,
-                        style: TextStyle(
-                          color: AppColors.textPrimary,
-                          fontSize: 15,
-                        ),
+                        style: AppTypography.body(context).copyWith(color: AppColors.textPrimary),
                         onChanged: (value) => setState(() => _query = value),
                         decoration: InputDecoration(
                           hintText: 'Places, cities, tags…',
@@ -179,10 +177,7 @@ class _SearchScreenState extends State<SearchScreen> {
                                             '${results.length == 1 ? 'spot' : 'spots'}'
                                         : '$filter · ${results.length} '
                                             '${results.length == 1 ? 'spot' : 'spots'}',
-                                    style: TextStyle(
-                                      color: AppColors.textSecondary,
-                                      fontSize: 12.5,
-                                    ),
+                                    style: AppTypography.caption(context).copyWith(color: AppColors.textSecondary),
                                   ),
                                 );
                               }
@@ -262,11 +257,7 @@ class _LightFilters extends StatelessWidget {
                   const SizedBox(width: 6),
                   Text(
                     label,
-                    style: TextStyle(
-                      color: AppChipStyle.foreground(selected: on),
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: AppTypography.caption(context).copyWith(color: AppChipStyle.foreground(selected: on), fontWeight: FontWeight.w700),
                   ),
                 ],
               ),
@@ -291,20 +282,12 @@ class _Suggestions extends StatelessWidget {
       children: [
         Text(
           'Browse by tag',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 16,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
-          ),
+          style: AppTypography.body(context).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         Text(
           'Tap a tag to see every spot that fits.',
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 13,
-          ),
+          style: AppTypography.label(context).copyWith(color: AppColors.textSecondary),
         ),
         const SizedBox(height: 16),
         Wrap(
@@ -314,7 +297,7 @@ class _Suggestions extends StatelessWidget {
             for (final tag in tags)
               InkWell(
                 onTap: () => onPick(tag),
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
                 child: Container(
                   constraints:
                       const BoxConstraints(minHeight: 40, minWidth: 44),
@@ -322,16 +305,12 @@ class _Suggestions extends StatelessWidget {
                       horizontal: 14, vertical: 9),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceElevated,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
                     border: Border.all(color: AppColors.hairline),
                   ),
                   child: Text(
                     '#$tag',
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: AppTypography.label(context).copyWith(color: AppColors.textSecondary),
                   ),
                 ),
               ),

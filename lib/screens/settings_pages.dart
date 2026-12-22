@@ -14,6 +14,7 @@ import '../state/location_outcome.dart';
 import '../state/settings_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/validators.dart';
 import '../widgets/edit_profile_sheet.dart';
 import '../widgets/location_prompt.dart';
@@ -165,7 +166,7 @@ class AccountSettingsPage extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   error!,
-                  style: TextStyle(color: AppColors.danger, fontSize: 12),
+                  style: AppTypography.caption(context).copyWith(color: AppColors.danger),
                 ),
               ],
             ],
@@ -214,11 +215,7 @@ class AccountSettingsPage extends StatelessWidget {
                 children: [
                   Text(
                     'Blocked users',
-                    style: TextStyle(
-                      color: AppColors.textPrimary,
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                    ),
+                    style: AppTypography.title(context).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 10),
                   if (blocked.isEmpty)
@@ -512,11 +509,7 @@ class FeedSettingsPage extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   'Default map sort',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: AppTypography.title(context).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
                 ),
               ),
             ),
@@ -753,7 +746,7 @@ class AboutSettingsPage extends StatelessWidget {
         Center(
           child: Text(
             'Made for people who go out for the light.',
-            style: TextStyle(color: AppColors.textFaint, fontSize: 12.5),
+            style: AppTypography.caption(context).copyWith(color: AppColors.textFaint),
           ),
         ),
       ],

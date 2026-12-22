@@ -7,6 +7,7 @@ import '../state/auth_state.dart';
 import '../state/settings_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/format.dart';
 import '../widgets/location_prompt.dart';
 import '../widgets/ui_kit.dart';
@@ -131,10 +132,7 @@ class SettingsScreen extends StatelessWidget {
                     label: 'About, updates & legal',
                     trailing: Text(
                       'v${AppInfo.version}',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 13,
-                      ),
+                      style: AppTypography.label(context).copyWith(color: AppColors.textSecondary),
                     ),
                     onTap: () => _open(context, const AboutSettingsPage()),
                   ),
@@ -164,7 +162,7 @@ class SettingsScreen extends StatelessWidget {
               Center(
                 child: Text(
                   '${AppInfo.name} v${AppInfo.version}',
-                  style: TextStyle(color: AppColors.textFaint, fontSize: 12),
+                  style: AppTypography.caption(context).copyWith(color: AppColors.textFaint),
                 ),
               ),
             ],
@@ -190,11 +188,7 @@ class _GroupTitle extends StatelessWidget {
       padding: const EdgeInsets.only(left: 4, bottom: 8),
       child: Text(
         label,
-        style: TextStyle(
-          color: AppColors.textSecondary,
-          fontSize: 13,
-          fontWeight: FontWeight.w500,
-        ),
+        style: AppTypography.label(context).copyWith(color: AppColors.textSecondary),
       ),
     );
   }

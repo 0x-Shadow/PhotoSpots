@@ -4,6 +4,7 @@ import '../models/spot.dart';
 import '../services/offline_photos.dart';
 import '../services/photo_format.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../widgets/photo_360_viewer.dart';
 
 /// Full-screen photo viewer for spot gallery photos.
@@ -110,15 +111,11 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.55),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                     child: Text(
                       '${_index + 1} of ${widget.photos.length}',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: AppTypography.label(context).copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -135,10 +132,10 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
                           ),
                           decoration: BoxDecoration(
                             color: const Color(0x99000000),
-                            borderRadius: BorderRadius.circular(999),
+                            borderRadius: BorderRadius.circular(AppRadius.pill),
                             border: Border.all(color: const Color(0x33FFFFFF)),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
@@ -149,11 +146,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
                               SizedBox(width: 5),
                               Text(
                                 'View as 360',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                ),
+                                style: AppTypography.caption(context).copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),
@@ -168,7 +161,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.star.withValues(alpha: 0.9),
-                        borderRadius: BorderRadius.circular(999),
+                        borderRadius: BorderRadius.circular(AppRadius.pill),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
@@ -181,11 +174,7 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
                           const SizedBox(width: 6),
                           Text(
                             '360° · drag to look around',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: AppTypography.caption(context).copyWith(color: Colors.white, fontWeight: FontWeight.w700),
                           ),
                         ],
                       ),
@@ -230,17 +219,13 @@ class _PhotoPreviewScreenState extends State<PhotoPreviewScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
                   ),
                   child: Text(
                     _is360
                         ? 'Drag to look around · pinch to zoom · double-tap to reset'
                         : 'Pinch to zoom · tap to close',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: AppTypography.caption(context).copyWith(color: Colors.white, fontWeight: FontWeight.w600),
                   ),
                 ),
               ),
