@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photospot/theme/app_animations.dart';
@@ -145,6 +147,62 @@ void main() {
     expect(AppMotion.staggerDelay(0), Duration.zero);
     expect(AppMotion.staggerDelay(4), Duration.zero);
     expect(AppMotion.staggerDelay(99), Duration.zero);
+  });
+
+  group('raw design values are banned in screens and widgets', () {
+    test('scan finds no fontSize/BorderRadius.circular(<digit>)/'
+        'FontWeight.w500|w800|w900 in lib/screens or lib/widgets', () {
+      // lib/theme/** is excluded by construction: only lib/screens and
+      // lib/widgets are scanned, so the theme may define raw values.
+      // No other exclusions.
+      final patterns = <String, RegExp>{
+        r'fontSize:\s*[0-9]': RegExp(r'fontSize:\s*[0-9]'),
+        r'BorderRadius\.circular\(\s*[0-9]': RegExp(
+          r'BorderRadius\.circular\(\s*[0-9]',
+        ),
+        r'FontWeight\.w(500|800|900)': RegExp(r'FontWeight\.w(500|800|900)'),
+      };
+
+      final files = <File>[];
+      for (final dir in ['lib/screens', 'lib/widgets']) {
+        final entities = Directory(dir).listSync(recursive: true)
+          ..sort((a, b) => a.path.compareTo(b.path));
+        files.addAll(
+          entities.whereType<File>().where((f) => f.path.endsWith('.dart')),
+        );
+      }
+
+      final offenders = <String>[];
+      var total = 0;
+      for (final file in files) {
+        final content = file.readAsStringSync();
+        final parts = <String>[];
+        for (final entry in patterns.entries) {
+          final matches = entry.value.allMatches(content).toList();
+          if (matches.isEmpty) continue;
+          total += matches.length;
+          final lines = matches
+              .map((m) {
+                return content.substring(0, m.start).split('\n').length;
+              })
+              .join(', ');
+          parts.add('${entry.key}: ${matches.length} (lines $lines)');
+        }
+        if (parts.isNotEmpty) {
+          offenders.add('${file.path}: ${parts.join('; ')}');
+        }
+      }
+
+      expect(
+        offenders,
+        isEmpty,
+        reason:
+            'Raw design values banned in lib/screens and lib/widgets '
+            '($total occurrences in ${offenders.length} files). '
+            'Use AppTypography/AppRadius tokens and w400/w600/w700 only:\n'
+            '${offenders.join('\n')}',
+      );
+    });
   });
 
   test('every overlay carries the glass rim', () {
