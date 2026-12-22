@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -43,6 +44,11 @@ class _FixtureRepository extends MockSpotRepository {
   ];
 }
 
+// A 1x1 flat-colour PNG. JPEG resampling differs slightly between CPUs,
+// which made the photo screens differ on CI.
+const photoBase64 =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOIrpkJAAKmAXH312GZAAAAAElFTkSuQmCC';
+
 void main() {
   testWidgets('main screens in both appearances', (tester) async {
     final previousErrorHandler = FlutterError.onError;
@@ -65,8 +71,8 @@ void main() {
       ),
     );
     final root = Platform.environment['FLUTTER_ROOT']!;
-    final photo = (await tester.runAsync(() async {
-      final bytes = await rootBundle.load('assets/images/home_hero.jpg');
+    final photo = base64Decode(photoBase64);
+    await tester.runAsync(() async {
       await (FontLoader(
         'Inter',
       )..addFont(rootBundle.load('assets/fonts/Inter.ttf'))).load();
@@ -76,8 +82,7 @@ void main() {
       await (FontLoader(
         'MaterialIcons',
       )..addFont(Future.value(ByteData.sublistView(icons)))).load();
-      return bytes.buffer.asUint8List();
-    }))!;
+    });
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
