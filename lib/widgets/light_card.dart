@@ -6,6 +6,7 @@ import '../services/weather.dart';
 import '../state/app_state.dart';
 import '../state/settings_state.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/light_state.dart';
 import '../utils/solar.dart';
 import 'sun_path.dart';
@@ -89,7 +90,7 @@ class _TodayLightCardState extends State<TodayLightCard> {
       padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: AppColors.hairline),
         boxShadow: AppShadows.card,
       ),
@@ -124,9 +125,8 @@ class _TodayLightCardState extends State<TodayLightCard> {
                     const SizedBox(width: 5),
                     Text(
                       now.phaseLabel,
-                      style: TextStyle(
+                      style: AppTypography.label(context).copyWith(
                         color: AppColors.textPrimary,
-                        fontSize: 12.5,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -137,9 +137,8 @@ class _TodayLightCardState extends State<TodayLightCard> {
               if (weather != null)
                 Text(
                   '${weather.skyLabel} · ${weather.temperatureC.round()}°C',
-                  style: TextStyle(
+                  style: AppTypography.caption(context).copyWith(
                     color: AppColors.textSecondary,
-                    fontSize: 12,
                     fontWeight: FontWeight.w600,
                   ),
                 )
@@ -163,22 +162,16 @@ class _TodayLightCardState extends State<TodayLightCard> {
                       now.nextChange == null
                           ? now.nextLabel
                           : '${now.nextLabel} in ${now.untilLabel}',
-                      style: TextStyle(
+                      style: AppTypography.title(context).copyWith(
                         color: AppColors.textPrimary,
-                        fontSize: 20,
-                        height: 1.15,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.6,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       weather?.lightHint ?? now.advice,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12.5,
-                        height: 1.4,
-                      ),
+                      style: AppTypography.caption(context)
+                          .copyWith(color: AppColors.textSecondary),
                     ),
                   ],
                 ),
@@ -228,9 +221,8 @@ class _TodayLightCardState extends State<TodayLightCard> {
               const SizedBox(width: 4),
               Text(
                 metric ? 'km' : 'mi',
-                style: TextStyle(
+                style: AppTypography.caption(context).copyWith(
                   color: AppColors.textFaint,
-                  fontSize: 11.5,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -257,21 +249,16 @@ class _TimeCell extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(
-              color: AppColors.textFaint,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.2,
-            ),
+            style: AppTypography.caption(
+              context,
+            ).copyWith(color: AppColors.textFaint, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 2),
           Text(
             value,
-            style: TextStyle(
+            style: AppTypography.label(context).copyWith(
               color: accent ?? AppColors.textPrimary,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.2,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],

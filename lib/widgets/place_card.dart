@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/spot.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/actions.dart';
 import '../utils/categories.dart';
 import '../utils/format.dart';
@@ -13,11 +14,7 @@ import 'spot_image.dart';
 /// The golden-hour spotlight: photo, rating and trending pills, the name and
 /// city, and three quick facts along the bottom.
 class TrendingCard extends StatelessWidget {
-  const TrendingCard({
-    super.key,
-    required this.spot,
-    required this.heroTag,
-  });
+  const TrendingCard({super.key, required this.spot, required this.heroTag});
 
   final Spot spot;
   final String heroTag;
@@ -35,7 +32,7 @@ class TrendingCard extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: const Color(0x1FFFFFFF)),
             boxShadow: const [
               BoxShadow(
@@ -81,11 +78,10 @@ class TrendingCard extends StatelessWidget {
                             Text(
                               spot.reviewCount > 0
                                   ? '${spot.rating.toStringAsFixed(1)} '
-                                      '(${formatCount(spot.reviewCount)})'
+                                        '(${formatCount(spot.reviewCount)})'
                                   : 'New',
-                              style: const TextStyle(
+                              style: AppTypography.caption(context).copyWith(
                                 color: Colors.white,
-                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -106,11 +102,10 @@ class TrendingCard extends StatelessWidget {
                               size: 14,
                             ),
                             const SizedBox(width: 5),
-                            const Text(
+                            Text(
                               'Trending',
-                              style: TextStyle(
+                              style: AppTypography.caption(context).copyWith(
                                 color: Colors.white,
-                                fontSize: 12,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
@@ -127,92 +122,88 @@ class TrendingCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Icon(
-                                      Icons.place_rounded,
-                                      color: AppColors.textPrimary,
-                                      size: 16,
-                                    ),
-                                    const SizedBox(width: 5),
-                                    Expanded(
-                                      child: Text(
-                                        spot.title,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: AppColors.textPrimary,
-                                          fontSize: 17,
-                                          height: 1.2,
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: -0.5,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  spot.city,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: AppColors.textSecondary,
-                                    fontSize: 12.5,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.place_rounded,
+                                    color: AppColors.textPrimary,
+                                    size: 16,
                                   ),
-                                ),
-                              ],
-                            ),
+                                  const SizedBox(width: 5),
+                                  Expanded(
+                                    child: Text(
+                                      spot.title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.title(context)
+                                          .copyWith(
+                                            color: AppColors.textPrimary,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                spot.city,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.caption(context)
+                                    .copyWith(color: AppColors.textSecondary),
+                              ),
+                            ],
                           ),
-                          const SizedBox(width: 10),
-                          Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: AppColors.action,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.arrow_forward_rounded,
-                              color: AppColors.onAction,
-                              size: 20,
-                            ),
+                        ),
+                        const SizedBox(width: 10),
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: AppColors.action,
+                            shape: BoxShape.circle,
                           ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _MetaChip(
-                              icon: Icons.wb_sunny_rounded,
-                              label: spot.bestTime ?? 'Any light',
-                            ),
+                          child: Icon(
+                            Icons.arrow_forward_rounded,
+                            color: AppColors.onAction,
+                            size: 20,
                           ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: _MetaChip(
-                              icon: Icons.center_focus_strong_rounded,
-                              label: 'Best for ${category.label}',
-                            ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: _MetaChip(
+                            icon: Icons.wb_sunny_rounded,
+                            label: spot.bestTime ?? 'Any light',
                           ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: _MetaChip(
-                              icon: Icons.photo_library_rounded,
-                              label: '${spot.galleryPhotos.length} photos',
-                            ),
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: _MetaChip(
+                            icon: Icons.center_focus_strong_rounded,
+                            label: 'Best for ${category.label}',
                           ),
-                        ],
-                      ),
-                    ],
+                        ),
+                        const SizedBox(width: 6),
+                        Expanded(
+                          child: _MetaChip(
+                            icon: Icons.photo_library_rounded,
+                            label: '${spot.galleryPhotos.length} photos',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -235,7 +226,7 @@ class _Pill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: const Color(0xA6000000),
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppRadius.pill),
         border: Border.all(color: const Color(0x26FFFFFF)),
       ),
       child: child,
@@ -256,7 +247,7 @@ class _MetaChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8),
       decoration: BoxDecoration(
         color: const Color(0x14FFFFFF),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(AppRadius.control),
       ),
       child: Row(
         children: [
@@ -267,10 +258,9 @@ class _MetaChip extends StatelessWidget {
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
+              style: AppTypography.caption(context).copyWith(
                 color: AppColors.textSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -282,11 +272,7 @@ class _MetaChip extends StatelessWidget {
 
 /// Compact photo card for the horizontal nearby rail.
 class TopPickCard extends StatelessWidget {
-  const TopPickCard({
-    super.key,
-    required this.spot,
-    required this.heroTag,
-  });
+  const TopPickCard({super.key, required this.spot, required this.heroTag});
 
   final Spot spot;
   final String heroTag;
@@ -304,7 +290,7 @@ class TopPickCard extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: AppColors.surface,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: AppColors.hairline),
           ),
           child: Column(
@@ -365,11 +351,9 @@ class TopPickCard extends StatelessWidget {
                       spot.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                      style: AppTypography.body(context).copyWith(
                         color: AppColors.textPrimary,
-                        fontSize: 14.5,
                         fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
                       ),
                     ),
                     const SizedBox(height: 5),
@@ -380,10 +364,8 @@ class TopPickCard extends StatelessWidget {
                             spot.city,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: AppColors.textSecondary,
-                              fontSize: 12,
-                            ),
+                            style: AppTypography.caption(context)
+                                .copyWith(color: AppColors.textSecondary),
                           ),
                         ),
                         const SizedBox(width: 6),
@@ -395,9 +377,8 @@ class TopPickCard extends StatelessWidget {
                         const SizedBox(width: 2),
                         Text(
                           spot.rating.toStringAsFixed(1),
-                          style: TextStyle(
+                          style: AppTypography.caption(context).copyWith(
                             color: AppColors.textSecondary,
-                            fontSize: 12,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

@@ -8,6 +8,7 @@ import '../state/app_state.dart';
 import '../state/auth_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/format.dart';
 import '../utils/validators.dart';
 import 'moderation_dialogs.dart';
@@ -89,11 +90,9 @@ class _CommentsSectionState extends State<CommentsSection> {
             const SizedBox(width: 8),
             Text(
               'Comments',
-              style: TextStyle(
+              style: AppTypography.title(context).copyWith(
                 color: AppColors.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.4,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(width: 8),
@@ -103,11 +102,8 @@ class _CommentsSectionState extends State<CommentsSection> {
                     ? state.spotById(widget.spotId)?.commentCount ?? 0
                     : comments.length,
               ),
-              style: TextStyle(
-                color: AppColors.textFaint,
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
-              ),
+              style: AppTypography.label(context)
+                  .copyWith(color: AppColors.textFaint),
             ),
             const Spacer(),
             if (loading)
@@ -125,23 +121,21 @@ class _CommentsSectionState extends State<CommentsSection> {
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.control),
               border: Border.all(color: AppColors.hairline),
             ),
             child: Text(
               'No comments yet. Share what you saw — light, timing, the best angle.',
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12.5,
-                height: 1.45,
-              ),
+              style: AppTypography.caption(context)
+                  .copyWith(color: AppColors.textSecondary),
             ),
           )
         else
           for (final comment in comments) ...[
             _CommentTile(
               comment: comment,
-              isOwn: auth.activeUserId != null &&
+              isOwn:
+                  auth.activeUserId != null &&
                   (comment.authorId == auth.activeUserId ||
                       (auth.isLocalOnlyMode &&
                           comment.authorId == 'local-you')),
@@ -153,22 +147,21 @@ class _CommentsSectionState extends State<CommentsSection> {
         if (!auth.canContribute)
           PressButton(
             semanticLabel: 'Sign in to comment',
-            onTap: () => Navigator.of(context).push(
-              AppMotion.slideUp(const AuthScreen()),
-            ),
+            onTap: () =>
+                Navigator.of(context)
+                    .push(AppMotion.slideUp(const AuthScreen())),
             child: Container(
               height: 48,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: AppColors.surface,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadius.control),
                 border: Border.all(color: AppColors.hairline),
               ),
               child: Text(
                 'Sign in to post a comment',
-                style: TextStyle(
+                style: AppTypography.label(context).copyWith(
                   color: AppColors.accent,
-                  fontSize: 13.5,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -188,7 +181,8 @@ class _CommentsSectionState extends State<CommentsSection> {
           const SizedBox(height: 8),
           Text(
             'Demo mode: comments stay on this device.',
-            style: TextStyle(color: AppColors.textFaint, fontSize: 12),
+            style: AppTypography.caption(context)
+                .copyWith(color: AppColors.textFaint),
           ),
         ],
       ],
@@ -213,7 +207,7 @@ class _CommentTile extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(AppRadius.control),
         border: Border.all(color: AppColors.hairline),
       ),
       child: Row(
@@ -233,11 +227,8 @@ class _CommentTile extends StatelessWidget {
             ),
             child: Text(
               comment.initial,
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w800,
-              ),
+              style: AppTypography.label(context)
+                  .copyWith(color: Colors.white, fontWeight: FontWeight.w700),
             ),
           ),
           const SizedBox(width: 10),
@@ -252,9 +243,8 @@ class _CommentTile extends StatelessWidget {
                         comment.authorName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: AppTypography.label(context).copyWith(
                           color: AppColors.textPrimary,
-                          fontSize: 13,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -262,21 +252,16 @@ class _CommentTile extends StatelessWidget {
                     const SizedBox(width: 7),
                     Text(
                       formatAgo(comment.createdAt),
-                      style: TextStyle(
-                        color: AppColors.textFaint,
-                        fontSize: 12,
-                      ),
+                      style: AppTypography.caption(context)
+                          .copyWith(color: AppColors.textFaint),
                     ),
                   ],
                 ),
                 const SizedBox(height: 3),
                 Text(
                   comment.body,
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                    height: 1.45,
-                  ),
+                  style: AppTypography.caption(context)
+                      .copyWith(color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -353,10 +338,8 @@ class _Composer extends StatelessWidget {
             maxLines: 4,
             maxLength: 500,
             textCapitalization: TextCapitalization.sentences,
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 14,
-            ),
+            style: AppTypography.body(context)
+                .copyWith(color: AppColors.textPrimary),
             decoration: InputDecoration(
               hintText: hint,
               counterText: '',
@@ -379,7 +362,7 @@ class _Composer extends StatelessWidget {
               height: 48,
               decoration: BoxDecoration(
                 color: AppColors.action,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadius.control),
               ),
               child: posting
                   ? Padding(

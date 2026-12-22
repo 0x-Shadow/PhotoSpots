@@ -8,6 +8,7 @@ import '../screens/auth_screen.dart';
 import '../state/auth_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/validators.dart';
 
 /// Opens the profile editor modal from Profile or Settings.
@@ -48,9 +49,7 @@ Future<bool> showEditProfileSheet(BuildContext context) async {
     builder: (_) => _EditProfileSheet(auth: auth),
   );
   if (result == true && context.mounted) {
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Profile updated.')),
-    );
+    messenger.showSnackBar(const SnackBar(content: Text('Profile updated.')));
     return true;
   }
   return false;
@@ -133,7 +132,8 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final hasAvatar = !_removeAvatar &&
+    final hasAvatar =
+        !_removeAvatar &&
         (_pickedAvatar != null ||
             widget.auth.localAvatarBytes != null ||
             (widget.auth.avatarUrl?.isNotEmpty ?? false));
@@ -153,11 +153,8 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
         errorBuilder: (_, _, _) => Center(
           child: Text(
             widget.auth.initials,
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 22,
-              fontWeight: FontWeight.w800,
-            ),
+            style: AppTypography.headline(context)
+                .copyWith(color: AppColors.textPrimary),
           ),
         ),
       );
@@ -165,19 +162,14 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
       avatarPreview = Center(
         child: Text(
           widget.auth.initials,
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-          ),
+          style: AppTypography.headline(context)
+              .copyWith(color: AppColors.textPrimary),
         ),
       );
     }
 
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         child: Column(
@@ -185,11 +177,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
           children: [
             Text(
               'Edit profile',
-              style: TextStyle(
+              style: AppTypography.title(context).copyWith(
                 color: AppColors.textPrimary,
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.5,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 16),
@@ -221,9 +211,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                           onPressed: _saving
                               ? null
                               : () => setState(() {
-                                    _pickedAvatar = null;
-                                    _removeAvatar = true;
-                                  }),
+                                  _pickedAvatar = null;
+                                  _removeAvatar = true;
+                                }),
                           style: TextButton.styleFrom(
                             foregroundColor: AppColors.danger,
                           ),
@@ -272,10 +262,8 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
               const SizedBox(height: 10),
               Text(
                 _error!,
-                style: TextStyle(
-                  color: AppColors.danger,
-                  fontSize: 12.5,
-                ),
+                style: AppTypography.caption(context)
+                    .copyWith(color: AppColors.danger),
               ),
             ],
             const SizedBox(height: 18),
@@ -288,7 +276,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.action,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 child: _saving
                     ? SizedBox(
@@ -301,10 +289,9 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                       )
                     : Text(
                         'Save',
-                        style: TextStyle(
+                        style: AppTypography.label(context).copyWith(
                           color: AppColors.onAction,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
               ),

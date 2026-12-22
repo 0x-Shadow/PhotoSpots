@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../state/app_state.dart';
 import '../state/location_outcome.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 /// Asks once, in plain language, why the app wants location before showing
 /// the OS permission dialog. Returns true when the user taps Allow.
@@ -13,7 +14,7 @@ Future<bool> showLocationRationale(BuildContext context) async {
     context: context,
     backgroundColor: AppColors.surfaceElevated,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
     ),
     builder: (sheetContext) => SafeArea(
       child: Padding(
@@ -24,39 +25,36 @@ Future<bool> showLocationRationale(BuildContext context) async {
           children: [
             Text(
               'Why location?',
-              style: Theme.of(sheetContext).textTheme.titleLarge,
+              style: AppTypography.title(sheetContext)
+                  .copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
               'PhotoSpot uses your location to sort spots by distance and '
               'centre the map on you.',
-              style: Theme.of(sheetContext).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+              style: AppTypography.body(sheetContext)
+                  .copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 20),
             Semantics(
               button: true,
               child: InkWell(
                 onTap: () => Navigator.of(sheetContext).pop(true),
-                borderRadius: BorderRadius.circular(AppLayout.radiusCard),
+                borderRadius: BorderRadius.circular(AppRadius.card),
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: AppColors.action,
-                    borderRadius: BorderRadius.circular(AppLayout.radiusCard),
+                    borderRadius: BorderRadius.circular(AppRadius.card),
                   ),
                   child: Text(
                     'Allow',
-                    style: Theme.of(sheetContext)
-                        .textTheme
-                        .labelLarge
-                        ?.copyWith(
-                          color: AppColors.onAction,
-                          fontWeight: FontWeight.w700,
-                        ),
+                    style: AppTypography.label(sheetContext).copyWith(
+                      color: AppColors.onAction,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -66,17 +64,15 @@ Future<bool> showLocationRationale(BuildContext context) async {
               button: true,
               child: InkWell(
                 onTap: () => Navigator.of(sheetContext).pop(false),
-                borderRadius: BorderRadius.circular(AppLayout.radiusCard),
+                borderRadius: BorderRadius.circular(AppRadius.card),
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   alignment: Alignment.center,
                   child: Text(
                     'Not now',
-                    style: Theme.of(sheetContext)
-                        .textTheme
-                        .labelLarge
-                        ?.copyWith(color: AppColors.textSecondary),
+                    style: AppTypography.label(sheetContext)
+                        .copyWith(color: AppColors.textSecondary),
                   ),
                 ),
               ),
@@ -99,7 +95,8 @@ Future<void> showLocationRecovery(
   LocationOutcome outcome, {
   VoidCallback? onRetry,
 }) {
-  final openSettings = outcome == LocationOutcome.blocked ||
+  final openSettings =
+      outcome == LocationOutcome.blocked ||
       outcome == LocationOutcome.servicesOff;
   final title = openSettings
       ? 'Location needs your say-so'
@@ -109,7 +106,7 @@ Future<void> showLocationRecovery(
     context: context,
     backgroundColor: AppColors.surfaceElevated,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
     ),
     builder: (sheetContext) => SafeArea(
       child: Padding(
@@ -120,14 +117,14 @@ Future<void> showLocationRecovery(
           children: [
             Text(
               title,
-              style: Theme.of(sheetContext).textTheme.titleLarge,
+              style: AppTypography.title(sheetContext)
+                  .copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
               locationMessage(outcome),
-              style: Theme.of(sheetContext).textTheme.bodyMedium?.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+              style: AppTypography.body(sheetContext)
+                  .copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 20),
             if (openSettings) ...[
@@ -142,25 +139,21 @@ Future<void> showLocationRecovery(
                       Geolocator.openAppSettings();
                     }
                   },
-                  borderRadius: BorderRadius.circular(AppLayout.radiusCard),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: AppColors.action,
-                      borderRadius:
-                          BorderRadius.circular(AppLayout.radiusCard),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                     ),
                     child: Text(
                       'Open settings',
-                      style: Theme.of(sheetContext)
-                          .textTheme
-                          .labelLarge
-                          ?.copyWith(
-                            color: AppColors.onAction,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      style: AppTypography.label(sheetContext).copyWith(
+                        color: AppColors.onAction,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -175,24 +168,21 @@ Future<void> showLocationRecovery(
                     Navigator.of(sheetContext).pop();
                     onRetry?.call();
                   },
-                  borderRadius: BorderRadius.circular(AppLayout.radiusCard),
+                  borderRadius: BorderRadius.circular(AppRadius.card),
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: AppColors.action,
-                      borderRadius: BorderRadius.circular(AppLayout.radiusCard),
+                      borderRadius: BorderRadius.circular(AppRadius.card),
                     ),
                     child: Text(
                       'Try again',
-                      style: Theme.of(sheetContext)
-                          .textTheme
-                          .labelLarge
-                          ?.copyWith(
-                            color: AppColors.onAction,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      style: AppTypography.label(sheetContext).copyWith(
+                        color: AppColors.onAction,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -203,17 +193,15 @@ Future<void> showLocationRecovery(
               button: true,
               child: InkWell(
                 onTap: () => Navigator.of(sheetContext).pop(),
-                borderRadius: BorderRadius.circular(AppLayout.radiusCard),
+                borderRadius: BorderRadius.circular(AppRadius.card),
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   alignment: Alignment.center,
                   child: Text(
                     'Not now',
-                    style: Theme.of(sheetContext)
-                        .textTheme
-                        .labelLarge
-                        ?.copyWith(color: AppColors.textSecondary),
+                    style: AppTypography.label(sheetContext)
+                        .copyWith(color: AppColors.textSecondary),
                   ),
                 ),
               ),
@@ -238,8 +226,10 @@ Future<LocationOutcome> runLocationFlow(
   Future<bool> Function()? needsRationale,
   Future<LocationOutcome> Function()? request,
 }) async {
-  final undecided = needsRationale ??
-      (() async => await Geolocator.checkPermission() == LocationPermission.denied);
+  final undecided =
+      needsRationale ??
+      (() async =>
+          await Geolocator.checkPermission() == LocationPermission.denied);
   if (explain && await undecided()) {
     if (!context.mounted) return LocationOutcome.denied;
     if (!await showLocationRationale(context)) {
@@ -264,7 +254,8 @@ Future<LocationOutcome> runLocationFlow(
     await showLocationRecovery(
       context,
       outcome,
-      onRetry: () => runLocationFlow(context, explain: false, appState: appState),
+      onRetry: () =>
+          runLocationFlow(context, explain: false, appState: appState),
     );
   }
   return outcome;

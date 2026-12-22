@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/spot.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../widgets/spot_details_form.dart';
 
 /// Opens a modal sheet allowing a spot's owner to edit its title, tip, city,
@@ -49,16 +50,16 @@ class _EditSpotSheetState extends State<_EditSpotSheet> {
     });
     try {
       await context.read<AppState>().updateSpot(
-            spotId: widget.spot.id,
-            title: _draft.name.trim(),
-            description: _draft.tip.trim(),
-            city: _draft.city.trim(),
-            tags: _draft.tags.toList(),
-            bestTime: _draft.bestTime,
-            focalLength: _draft.focalLength,
-            tripodFriendly: _draft.tripodFriendly,
-            accessNote: _draft.accessNote.trim(),
-          );
+        spotId: widget.spot.id,
+        title: _draft.name.trim(),
+        description: _draft.tip.trim(),
+        city: _draft.city.trim(),
+        tags: _draft.tags.toList(),
+        bestTime: _draft.bestTime,
+        focalLength: _draft.focalLength,
+        tripodFriendly: _draft.tripodFriendly,
+        accessNote: _draft.accessNote.trim(),
+      );
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } catch (_) {
@@ -85,10 +86,9 @@ class _EditSpotSheetState extends State<_EditSpotSheet> {
               padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(
                 'Edit spot',
-                style: TextStyle(
+                style: AppTypography.title(context).copyWith(
                   color: AppColors.textPrimary,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -97,7 +97,8 @@ class _EditSpotSheetState extends State<_EditSpotSheet> {
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
                 child: Text(
                   _error!,
-                  style: TextStyle(color: AppColors.danger, fontSize: 12.5),
+                  style: AppTypography.caption(context)
+                      .copyWith(color: AppColors.danger),
                 ),
               ),
             Expanded(

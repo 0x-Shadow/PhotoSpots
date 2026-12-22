@@ -4,6 +4,9 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
+
 /// A real spherical viewer for equirectangular 360° photos (DJI, Insta360,
 /// GoPro Max and friends).
 ///
@@ -210,10 +213,11 @@ class _Photo360ViewerState extends State<Photo360Viewer> {
                   ),
                 )
               else if (_error != null)
-                const Center(
+                Center(
                   child: Text(
                     'This 360° photo could not be opened.',
-                    style: TextStyle(color: Colors.white70, fontSize: 13),
+                    style: AppTypography.label(context)
+                        .copyWith(color: Colors.white70),
                   ),
                 )
               else
@@ -269,13 +273,12 @@ class _Photo360ViewerState extends State<Photo360Viewer> {
                     ),
                     decoration: BoxDecoration(
                       color: const Color(0x99000000),
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
-                    child: const Text(
+                    child: Text(
                       '360° · drag to look · pinch to zoom',
-                      style: TextStyle(
+                      style: AppTypography.caption(context).copyWith(
                         color: Colors.white,
-                        fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/spot.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/categories.dart';
 import 'spot_image.dart';
 
@@ -138,11 +139,8 @@ class SpotClusterPin extends StatelessWidget {
         ),
         child: Text(
           count > 99 ? '99+' : '$count',
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w800,
-          ),
+          style: AppTypography.caption(context)
+              .copyWith(color: Colors.white, fontWeight: FontWeight.w700),
         ),
       ),
     );

@@ -9,6 +9,7 @@ import '../services/apk_installer.dart';
 import '../services/update_service.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 /// Where an update sheet ended, so the gate can keep owning snooze and
 /// release-page orchestration.
@@ -33,7 +34,7 @@ Future<UpdateAction?> showUpdateSheet(
     backgroundColor: Colors.black,
     barrierColor: const Color(0x80000000),
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.card)),
     ),
     builder: (_) => UpdateSheet(release: release, canInstall: canInstall),
   );
@@ -155,7 +156,8 @@ class _UpdateSheetState extends State<UpdateSheet> with WidgetsBindingObserver {
   }
 
   bool get _selfUpdate =>
-      widget.canInstall ?? (ApkInstaller.isSupported && widget.release.canSelfUpdate);
+      widget.canInstall ??
+      (ApkInstaller.isSupported && widget.release.canSelfUpdate);
 
   bool get _busy =>
       _phase == UpdatePhase.downloading || _phase == UpdatePhase.installing;
@@ -189,8 +191,9 @@ class _UpdateSheetState extends State<UpdateSheet> with WidgetsBindingObserver {
 
     try {
       final dir = await getTemporaryDirectory();
-      final target =
-          File('${dir.path}/photospot-${widget.release.version}.apk');
+      final target = File(
+        '${dir.path}/photospot-${widget.release.version}.apk',
+      );
       final file = await UpdateService.downloadApk(
         widget.release,
         target: target,
@@ -286,14 +289,14 @@ class _UpdateSheetState extends State<UpdateSheet> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-
     return PopScope(
       canPop: !_busy,
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.surfaceElevated,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.card),
+          ),
         ),
         child: SafeArea(
           child: Padding(
@@ -313,7 +316,7 @@ class _UpdateSheetState extends State<UpdateSheet> with WidgetsBindingObserver {
                     height: 4,
                     decoration: BoxDecoration(
                       color: AppColors.hairline,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
                     ),
                   ),
                 ),
@@ -335,7 +338,11 @@ class _UpdateSheetState extends State<UpdateSheet> with WidgetsBindingObserver {
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: Text('Update available', style: theme.titleLarge),
+                      child: Text(
+                        'Update available',
+                        style: AppTypography.title(context)
+                            .copyWith(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ],
                 ),
@@ -343,7 +350,7 @@ class _UpdateSheetState extends State<UpdateSheet> with WidgetsBindingObserver {
                 Text(
                   '${AppInfo.name} ${widget.release.version} is ready. '
                   'You are on ${AppInfo.version}.',
-                  style: theme.bodyLarge?.copyWith(
+                  style: AppTypography.body(context).copyWith(
                     color: AppColors.textPrimary,
                     fontWeight: FontWeight.w600,
                   ),
@@ -355,26 +362,26 @@ class _UpdateSheetState extends State<UpdateSheet> with WidgetsBindingObserver {
                     received: _received,
                     total: _total,
                   )
-                else                 if (_phase == UpdatePhase.installing)
-                Row(
-                  children: [
-                    SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: AppColors.accent,
+                else if (_phase == UpdatePhase.installing)
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.accent,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Opening the installer…',
-                        style: theme.bodyMedium,
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'Opening the installer…',
+                          style: AppTypography.body(context),
+                        ),
                       ),
-                    ),
-                  ],
-                )
+                    ],
+                  )
                 else ...[
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxHeight: 160),
@@ -382,9 +389,9 @@ class _UpdateSheetState extends State<UpdateSheet> with WidgetsBindingObserver {
                       child: Text(
                         cleanReleaseNotes(widget.release.notes).isEmpty
                             ? 'Bug fixes and polish. No release notes were '
-                                'provided.'
+                                  'provided.'
                             : cleanReleaseNotes(widget.release.notes),
-                        style: theme.bodyMedium?.copyWith(height: 1.5),
+                        style: AppTypography.body(context),
                       ),
                     ),
                   ),
@@ -392,7 +399,8 @@ class _UpdateSheetState extends State<UpdateSheet> with WidgetsBindingObserver {
                     const SizedBox(height: 12),
                     Text(
                       _error!,
-                      style: theme.bodyMedium?.copyWith(color: AppColors.danger),
+                      style: AppTypography.body(context)
+                          .copyWith(color: AppColors.danger),
                     ),
                   ],
                   if (_phase == UpdatePhase.needsPermission) ...[
@@ -400,28 +408,26 @@ class _UpdateSheetState extends State<UpdateSheet> with WidgetsBindingObserver {
                     Text(
                       'Tap "Allow from this source" in Settings, then return '
                       'here — the update will resume automatically.',
-                      style: theme.bodyMedium,
+                      style: AppTypography.body(context),
                     ),
                   ],
                 ],
                 const SizedBox(height: 18),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
-                  children: _actions(theme),
+                  children: _actions(context),
                 ),
               ],
             ),
           ),
         ),
       ),
-        );
+    );
   }
 
-  List<Widget> _actions(TextTheme theme) {
-    final secondary = theme.labelLarge?.copyWith(
-      color: AppColors.textSecondary,
-      fontWeight: FontWeight.w600,
-    );
+  List<Widget> _actions(BuildContext context) {
+    final secondary = AppTypography.label(context)
+        .copyWith(color: AppColors.textSecondary, fontWeight: FontWeight.w600);
     if (_phase == UpdatePhase.downloading) {
       return [
         TextButton(
@@ -453,18 +459,17 @@ class _UpdateSheetState extends State<UpdateSheet> with WidgetsBindingObserver {
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           decoration: BoxDecoration(
             color: AppColors.action,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AppRadius.control),
           ),
           child: Text(
             _phase == UpdatePhase.needsPermission
                 ? 'Install update'
                 : _selfUpdate
-                    ? 'Update now'
-                    : 'Get update',
-            style: theme.labelLarge?.copyWith(
-              color: AppColors.onAction,
-              fontWeight: FontWeight.w800,
-            ),
+                ? 'Update now'
+                : 'Get update',
+            style: AppTypography.label(
+              context,
+            ).copyWith(color: AppColors.onAction, fontWeight: FontWeight.w700),
           ),
         ),
       ),
@@ -494,7 +499,7 @@ class _DownloadProgress extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           child: LinearProgressIndicator(
             value: progress,
             minHeight: 6,
@@ -503,7 +508,7 @@ class _DownloadProgress extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 8),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        Text(label, style: AppTypography.caption(context)),
       ],
     );
   }

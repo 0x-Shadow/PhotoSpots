@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 /// Full-page loading state used while the first fetch runs.
 class LoadingView extends StatelessWidget {
@@ -23,10 +24,8 @@ class LoadingView extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             label,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 13.5,
-            ),
+            style: AppTypography.caption(context)
+                .copyWith(color: AppColors.textSecondary),
           ),
         ],
       ),
@@ -36,11 +35,7 @@ class LoadingView extends StatelessWidget {
 
 /// Failure state with a retry action.
 class ErrorView extends StatelessWidget {
-  const ErrorView({
-    super.key,
-    required this.message,
-    required this.onRetry,
-  });
+  const ErrorView({super.key, required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
@@ -60,27 +55,26 @@ class ErrorView extends StatelessWidget {
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.hairline),
               ),
-              child: Icon(Icons.cloud_off_rounded,
-                  color: AppColors.textSecondary, size: 34),
+              child: Icon(
+                Icons.cloud_off_rounded,
+                color: AppColors.textSecondary,
+                size: 34,
+              ),
             ),
             const SizedBox(height: 16),
             Text(
               "Couldn't load spots",
-              style: TextStyle(
+              style: AppTypography.title(context).copyWith(
                 color: AppColors.textPrimary,
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
             const SizedBox(height: 6),
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 13.5,
-                height: 1.45,
-              ),
+              style: AppTypography.caption(context)
+                  .copyWith(color: AppColors.textSecondary),
             ),
             const SizedBox(height: 18),
             PressButton(
@@ -91,15 +85,14 @@ class ErrorView extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 22),
                 decoration: BoxDecoration(
                   color: AppColors.action,
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(AppRadius.pill),
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   'Try again',
-                  style: TextStyle(
+                  style: AppTypography.label(context).copyWith(
                     color: AppColors.onAction,
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -146,22 +139,16 @@ class EmptyState extends StatelessWidget {
         Text(
           title,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 18,
-            fontWeight: FontWeight.w800,
-            letterSpacing: -0.3,
-          ),
+          style: AppTypography.title(
+            context,
+          ).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 6),
         Text(
           message,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 13.5,
-            height: 1.5,
-          ),
+          style: AppTypography.caption(context)
+              .copyWith(color: AppColors.textSecondary),
         ),
         if (actionLabel != null && onAction != null) ...[
           const SizedBox(height: 18),
@@ -173,15 +160,14 @@ class EmptyState extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               decoration: BoxDecoration(
                 color: AppColors.action,
-                borderRadius: BorderRadius.circular(999),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
               ),
               alignment: Alignment.center,
               child: Text(
                 actionLabel!,
-                style: TextStyle(
+                style: AppTypography.label(context).copyWith(
                   color: AppColors.onAction,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),

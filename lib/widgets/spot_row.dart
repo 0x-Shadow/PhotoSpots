@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/spot.dart';
 import '../state/settings_state.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/format.dart';
 import '../utils/navigation.dart';
 import '../widgets/spot_image.dart';
@@ -38,13 +39,12 @@ class SpotRow extends StatelessWidget {
       label: 'Open ${spot.title}',
       child: AppCard(
         padding: const EdgeInsets.all(9),
-        radius: AppRadius.lg,
-        onTap:
-            onTap ?? () => openSpot(context, spot, heroTag: heroTag),
+        radius: AppRadius.card,
+        onTap: onTap ?? () => openSpot(context, spot, heroTag: heroTag),
         child: Row(
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.control),
               child: heroTag == null
                   ? SpotImage(photo: spot.coverPhoto, width: 68, height: 68)
                   : Hero(
@@ -65,11 +65,9 @@ class SpotRow extends StatelessWidget {
                     spot.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
+                    style: AppTypography.body(context).copyWith(
                       color: AppColors.textPrimary,
-                      fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      letterSpacing: -0.2,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -88,10 +86,8 @@ class SpotRow extends StatelessWidget {
                               : spot.city,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: AppColors.textSecondary,
-                            fontSize: 12.5,
-                          ),
+                          style: AppTypography.caption(context)
+                              .copyWith(color: AppColors.textSecondary),
                         ),
                       ),
                       if (distanceKm != null) ...[
@@ -104,10 +100,9 @@ class SpotRow extends StatelessWidget {
                         const SizedBox(width: 2),
                         Text(
                           spot.rating.toStringAsFixed(1),
-                          style: TextStyle(
+                          style: AppTypography.caption(context).copyWith(
                             color: AppColors.textSecondary,
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],

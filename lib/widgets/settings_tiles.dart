@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/format.dart';
 
 /// One titled group of rows on a white card. Every settings page uses this,
@@ -30,23 +31,19 @@ class SettingsSection extends StatelessWidget {
               padding: const EdgeInsets.only(left: 16, bottom: 8),
               child: Text(
                 title!,
-                style: TextStyle(
-                  fontFamily: 'Inter',
-                  color: AppColors.textSecondary,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: AppTypography.label(context)
+                    .copyWith(color: AppColors.textSecondary),
               ),
             ),
           DecoratedBox(
             decoration: BoxDecoration(
               color: AppColors.surface,
-              borderRadius: BorderRadius.circular(AppRadius.lg),
+              borderRadius: BorderRadius.circular(AppRadius.card),
               border: Border.all(color: AppColors.hairline),
             ),
             child: Material(
               color: Colors.transparent,
-              borderRadius: BorderRadius.circular(AppRadius.lg),
+              borderRadius: BorderRadius.circular(AppRadius.card),
               clipBehavior: Clip.antiAlias,
               child: Column(
                 children: [
@@ -70,11 +67,8 @@ class SettingsSection extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Text(
                 footnote!,
-                style: TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                  height: 1.4,
-                ),
+                style: AppTypography.caption(context)
+                    .copyWith(color: AppColors.textSecondary),
               ),
             ),
         ],
@@ -122,15 +116,12 @@ class SettingsRow extends StatelessWidget {
                 height: 32,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: (danger ? AppColors.danger : (tint ?? AppColors.accent))
-                      .withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(10),
+                  color:
+                      (danger ? AppColors.danger : (tint ?? AppColors.accent))
+                          .withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(AppRadius.control),
                 ),
-                child: Icon(
-                  icon,
-                  color: color,
-                  size: 17,
-                ),
+                child: Icon(icon, color: color, size: 17),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -140,11 +131,11 @@ class SettingsRow extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: TextStyle(
-                        color: danger ? AppColors.danger : AppColors.textPrimary,
-                        fontSize: 15,
+                      style: AppTypography.body(context).copyWith(
+                        color: danger
+                            ? AppColors.danger
+                            : AppColors.textPrimary,
                         fontWeight: FontWeight.w600,
-                        letterSpacing: -0.2,
                       ),
                     ),
                     if (subtitle != null) ...[
@@ -153,10 +144,8 @@ class SettingsRow extends StatelessWidget {
                         subtitle!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12.5,
-                        ),
+                        style: AppTypography.caption(context)
+                            .copyWith(color: AppColors.textSecondary),
                       ),
                     ],
                   ],
@@ -167,11 +156,8 @@ class SettingsRow extends StatelessWidget {
                   padding: const EdgeInsets.only(left: 8),
                   child: Text(
                     trailingText!,
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: AppTypography.label(context)
+                        .copyWith(color: AppColors.textSecondary),
                   ),
                 ),
               const SizedBox(width: 4),
@@ -213,22 +199,16 @@ class SettingsSwitchRow extends StatelessWidget {
       inactiveTrackColor: const Color(0xFFD6D1C8),
       title: Text(
         title,
-        style: TextStyle(
-          color: AppColors.textPrimary,
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          letterSpacing: -0.2,
-        ),
+        style: AppTypography.body(
+          context,
+        ).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
       ),
       subtitle: subtitle == null
           ? null
           : Text(
               subtitle!,
-              style: TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 12.5,
-                height: 1.3,
-              ),
+              style: AppTypography.caption(context)
+                  .copyWith(color: AppColors.textSecondary),
             ),
       value: value,
       onChanged: onChanged,
@@ -238,11 +218,7 @@ class SettingsSwitchRow extends StatelessWidget {
 
 /// Read-only fact: label left, value right.
 class SettingsInfoRow extends StatelessWidget {
-  const SettingsInfoRow({
-    super.key,
-    required this.label,
-    required this.value,
-  });
+  const SettingsInfoRow({super.key, required this.label, required this.value});
 
   final String label;
   final String value;
@@ -256,10 +232,8 @@ class SettingsInfoRow extends StatelessWidget {
         children: [
           Text(
             label,
-            style: TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 14,
-            ),
+            style: AppTypography.body(context)
+                .copyWith(color: AppColors.textSecondary),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -268,9 +242,8 @@ class SettingsInfoRow extends StatelessWidget {
               textAlign: TextAlign.right,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
+              style: AppTypography.body(context).copyWith(
                 color: AppColors.textPrimary,
-                fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -309,9 +282,7 @@ class SettingsChoiceRow extends StatelessWidget {
           child: Row(
             children: [
               Icon(
-                selected
-                    ? Icons.check_circle_rounded
-                    : Icons.circle_outlined,
+                selected ? Icons.check_circle_rounded : Icons.circle_outlined,
                 color: selected ? AppColors.accent : AppColors.textFaint,
                 size: selected ? 20 : 18,
               ),
@@ -323,22 +294,20 @@ class SettingsChoiceRow extends StatelessWidget {
                   children: [
                     Text(
                       label,
-                      style: TextStyle(
+                      style: AppTypography.body(context).copyWith(
                         color: selected
                             ? AppColors.textPrimary
                             : AppColors.textSecondary,
-                        fontSize: 15,
-                        fontWeight:
-                            selected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: selected
+                            ? FontWeight.w700
+                            : FontWeight.w600,
                       ),
                     ),
                     if (subtitle != null)
                       Text(
                         subtitle!,
-                        style: TextStyle(
-                          color: AppColors.textFaint,
-                          fontSize: 12,
-                        ),
+                        style: AppTypography.caption(context)
+                            .copyWith(color: AppColors.textFaint),
                       ),
                   ],
                 ),
@@ -353,11 +322,7 @@ class SettingsChoiceRow extends StatelessWidget {
 
 /// Standard sub-page shell: title, back, paper ground, max width.
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({
-    super.key,
-    required this.title,
-    required this.children,
-  });
+  const SettingsPage({super.key, required this.title, required this.children});
 
   final String title;
   final List<Widget> children;

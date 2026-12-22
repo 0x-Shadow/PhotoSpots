@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 /// The app's card surface.
 ///
@@ -14,7 +15,7 @@ class AppCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(AppSpace.lg),
     this.margin,
-    this.radius = AppRadius.xl,
+    this.radius = AppRadius.card,
     this.onTap,
     this.color,
     this.borderColor,
@@ -194,9 +195,7 @@ class AppPill extends StatelessWidget {
           border: filled
               ? null
               : Border.all(
-                  color: quiet
-                      ? Colors.transparent
-                      : AppColors.glassBorder,
+                  color: quiet ? Colors.transparent : AppColors.glassBorder,
                   width: 0.9,
                 ),
         ),
@@ -213,12 +212,7 @@ class AppPill extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: fg,
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.1,
-                ),
+                style: AppTypography.label(context).copyWith(color: fg),
               ),
             ),
           ],
@@ -266,23 +260,15 @@ class ScreenTitle extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 30,
-                  height: 1.1,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -1.0,
-                ),
+                style: AppTypography.headline(context)
+                    .copyWith(color: AppColors.textPrimary),
               ),
               if (subtitle != null) ...[
                 const SizedBox(height: 5),
                 Text(
                   subtitle!,
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13.5,
-                    height: 1.35,
-                  ),
+                  style: AppTypography.caption(context)
+                      .copyWith(color: AppColors.textSecondary),
                 ),
               ],
             ],
@@ -318,12 +304,8 @@ class SectionTitle extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                letterSpacing: -0.3,
-              ),
+              style: AppTypography.title(context)
+                  .copyWith(color: AppColors.textPrimary),
             ),
           ),
           if (actionLabel != null && onAction != null)
@@ -334,11 +316,8 @@ class SectionTitle extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
                 child: Text(
                   actionLabel!,
-                  style: TextStyle(
-                    color: AppColors.accent,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTypography.label(context)
+                      .copyWith(color: AppColors.accent),
                 ),
               ),
             ),
@@ -373,9 +352,7 @@ class MenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = danger
-        ? AppColors.danger
-        : (tint ?? AppColors.textSecondary);
+    final color = danger ? AppColors.danger : (tint ?? AppColors.textSecondary);
 
     final row = Container(
       constraints: const BoxConstraints(minHeight: 58),
@@ -395,11 +372,9 @@ class MenuRow extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: TextStyle(
+                  style: AppTypography.body(context).copyWith(
                     color: danger ? AppColors.danger : AppColors.textPrimary,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    letterSpacing: -0.2,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 if (subtitle != null) ...[
@@ -408,10 +383,8 @@ class MenuRow extends StatelessWidget {
                     subtitle!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: AppColors.textSecondary,
-                      fontSize: 12.5,
-                    ),
+                    style: AppTypography.caption(context)
+                        .copyWith(color: AppColors.textSecondary),
                   ),
                 ],
               ],
@@ -431,11 +404,7 @@ class MenuRow extends StatelessWidget {
     );
 
     if (onTap == null) return row;
-    return PressButton(
-      semanticLabel: label,
-      onTap: onTap!,
-      child: row,
-    );
+    return PressButton(semanticLabel: label, onTap: onTap!, child: row);
   }
 }
 
@@ -451,7 +420,7 @@ class MenuCard extends StatelessWidget {
     return AppCard(
       margin: margin,
       padding: EdgeInsets.zero,
-      radius: AppRadius.xl,
+      radius: AppRadius.card,
       child: Column(
         children: [
           for (var i = 0; i < children.length; i++) ...[
@@ -495,21 +464,15 @@ class StatColumn extends StatelessWidget {
         ],
         Text(
           value,
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontSize: 19,
-            fontWeight: FontWeight.w700,
-            letterSpacing: -0.4,
-          ),
+          style: AppTypography.title(
+            context,
+          ).copyWith(color: AppColors.textPrimary, fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 2),
         Text(
           label,
-          style: TextStyle(
-            color: AppColors.textSecondary,
-            fontSize: 12,
-            fontWeight: FontWeight.w400,
-          ),
+          style: AppTypography.caption(context)
+              .copyWith(color: AppColors.textSecondary),
         ),
       ],
     );

@@ -54,7 +54,7 @@ class GlassPanel extends StatelessWidget {
   const GlassPanel({
     super.key,
     required this.child,
-    this.borderRadius = 26,
+    this.borderRadius = AppRadius.card,
     this.blur = 28,
     this.padding,
     this.margin,

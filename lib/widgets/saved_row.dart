@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../models/spot.dart';
 import '../state/settings_state.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 import '../utils/format.dart';
 import '../utils/navigation.dart';
 import 'spot_image.dart';
@@ -32,23 +33,19 @@ class SavedRow extends StatelessWidget {
     final metric = context.watch<SettingsState>().metricUnits;
 
     final thumb = ClipRRect(
-      borderRadius: BorderRadius.circular(12),
-      child: SpotImage(
-        photo: spot.coverPhoto,
-        width: 74,
-        height: 74,
-      ),
+      borderRadius: BorderRadius.circular(AppRadius.control),
+      child: SpotImage(photo: spot.coverPhoto, width: 74, height: 74),
     );
 
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: () => openSpot(context, spot, heroTag: heroTag),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.card),
         child: Ink(
           decoration: BoxDecoration(
             color: AppColors.surfaceElevated,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.card),
             border: Border.all(color: AppColors.hairline),
           ),
           child: SizedBox(
@@ -67,56 +64,58 @@ class SavedRow extends StatelessWidget {
                         spot.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
+                        style: AppTypography.body(context).copyWith(
                           color: AppColors.textPrimary,
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.3,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Row(
                         children: [
-                          Icon(Icons.star_rounded,
-                              color: AppColors.star, size: 13),
+                          Icon(
+                            Icons.star_rounded,
+                            color: AppColors.star,
+                            size: 13,
+                          ),
                           const SizedBox(width: 3),
                           Text(
                             spot.rating.toStringAsFixed(1),
-                            style: TextStyle(
+                            style: AppTypography.caption(context).copyWith(
                               color: AppColors.textPrimary,
-                              fontSize: 12.5,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                           const SizedBox(width: 8),
                           if (distanceKm != null) ...[
-                            Icon(Icons.near_me_rounded,
-                                color: AppColors.textFaint, size: 12),
+                            Icon(
+                              Icons.near_me_rounded,
+                              color: AppColors.textFaint,
+                              size: 12,
+                            ),
                             const SizedBox(width: 3),
                             Flexible(
                               child: Text(
                                 formatDistance(distanceKm!, metric: metric),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12.5,
-                                ),
+                                style: AppTypography.caption(context)
+                                    .copyWith(color: AppColors.textSecondary),
                               ),
                             ),
                           ] else ...[
-                            Icon(Icons.place_rounded,
-                                color: AppColors.textFaint, size: 13),
+                            Icon(
+                              Icons.place_rounded,
+                              color: AppColors.textFaint,
+                              size: 13,
+                            ),
                             const SizedBox(width: 3),
                             Flexible(
                               child: Text(
                                 spot.city,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 12.5,
-                                ),
+                                style: AppTypography.caption(context)
+                                    .copyWith(color: AppColors.textSecondary),
                               ),
                             ),
                           ],
@@ -137,15 +136,20 @@ class SavedRow extends StatelessWidget {
                         minWidth: AppLayout.minTapTarget,
                         minHeight: AppLayout.minTapTarget,
                       ),
-                      icon: Icon(Icons.bookmark_remove_outlined,
-                          color: AppColors.textSecondary),
+                      icon: Icon(
+                        Icons.bookmark_remove_outlined,
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                   )
                 else
                   Padding(
                     padding: EdgeInsets.only(right: 12),
-                    child: Icon(Icons.chevron_right_rounded,
-                        color: AppColors.textFaint, size: 20),
+                    child: Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.textFaint,
+                      size: 20,
+                    ),
                   ),
               ],
             ),

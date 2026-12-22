@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 /// A composition example available before opening the camera or library.
 void showFramingGuide(BuildContext context) {
@@ -16,11 +17,12 @@ void showFramingGuide(BuildContext context) {
           children: [
             Text(
               'Camera framing guide',
-              style: Theme.of(context).textTheme.titleLarge,
+              style: AppTypography.title(context)
+                  .copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 14),
             ClipRRect(
-              borderRadius: BorderRadius.circular(AppRadius.lg),
+              borderRadius: BorderRadius.circular(AppRadius.card),
               child: AspectRatio(
                 aspectRatio: 16 / 9,
                 child: Stack(
@@ -38,12 +40,14 @@ void showFramingGuide(BuildContext context) {
               ),
             ),
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Place the horizon near a horizontal line. Try placing your subject where two lines meet.',
+              style: AppTypography.body(context),
             ),
             const SizedBox(height: 10),
-            const Text(
+            Text(
               'For 360 photos, export a stitched 2:1 panorama and check the seam in the viewer.',
+              style: AppTypography.body(context),
             ),
             const SizedBox(height: 16),
             TextButton(

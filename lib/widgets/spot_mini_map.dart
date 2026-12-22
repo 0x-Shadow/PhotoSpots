@@ -9,6 +9,7 @@ import '../screens/root_shell.dart';
 import '../state/settings_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 /// A small, non-interactive map showing where a spot is. Tapping it opens the
 /// full Map tab centred on the pin.
@@ -70,7 +71,7 @@ class _SpotMiniMapState extends State<SpotMiniMap> {
           Navigator.of(context).popUntil((route) => route.isFirst);
         },
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppLayout.radiusCard),
+          borderRadius: BorderRadius.circular(AppRadius.card),
           child: SizedBox(
             height: widget.height,
             child: Stack(
@@ -121,7 +122,7 @@ class _SpotMiniMapState extends State<SpotMiniMap> {
                         children: [
                           Text(
                             'Map unavailable',
-                            style: Theme.of(context).textTheme.bodySmall,
+                            style: AppTypography.caption(context),
                           ),
                           TextButton(
                             onPressed: _retry,

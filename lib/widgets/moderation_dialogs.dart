@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../state/auth_state.dart';
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 const _reportReasons = [
   'Inappropriate or explicit content',
@@ -88,26 +89,23 @@ Future<void> showReportSheet(
               children: [
                 Text(
                   targetType == 'spot' ? 'Report spot' : 'Report comment',
-                  style: TextStyle(
+                  style: AppTypography.title(sheetContext).copyWith(
                     color: AppColors.textPrimary,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   'Help keep PhotoSpot safe and accurate. Reports are reviewed '
                   'under our Community Guidelines.',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 13,
-                  ),
+                  style: AppTypography.caption(sheetContext)
+                      .copyWith(color: AppColors.textSecondary),
                 ),
                 const SizedBox(height: 14),
                 for (final item in _reportReasons)
                   InkWell(
                     onTap: () => setSheetState(() => reason = item),
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(AppRadius.control),
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       child: Row(
@@ -125,10 +123,8 @@ Future<void> showReportSheet(
                           Expanded(
                             child: Text(
                               item,
-                              style: TextStyle(
-                                color: AppColors.textPrimary,
-                                fontSize: 14,
-                              ),
+                              style: AppTypography.body(sheetContext)
+                                  .copyWith(color: AppColors.textPrimary),
                             ),
                           ),
                         ],
@@ -158,17 +154,13 @@ Future<void> showReportSheet(
                     onChanged: (v) => setSheetState(() => alsoBlock = v),
                     title: Text(
                       'Block ${authorName?.isNotEmpty == true ? authorName : 'this user'}',
-                      style: TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 14,
-                      ),
+                      style: AppTypography.body(sheetContext)
+                          .copyWith(color: AppColors.textPrimary),
                     ),
                     subtitle: Text(
                       'Hide all spots and comments from this person.',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 12,
-                      ),
+                      style: AppTypography.caption(sheetContext)
+                          .copyWith(color: AppColors.textSecondary),
                     ),
                   ),
                 ],
@@ -181,14 +173,13 @@ Future<void> showReportSheet(
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: AppColors.danger,
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(AppRadius.control),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Submit report',
-                      style: TextStyle(
+                      style: AppTypography.label(sheetContext).copyWith(
                         color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),

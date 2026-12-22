@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 
 import '../theme/app_animations.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_typography.dart';
 
 /// Mutable draft shared by the Details step and the confirmation sheet.
 class SpotDraftController {
@@ -140,7 +141,6 @@ class _SpotDetailsFormState extends State<SpotDetailsForm> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
     final draft = widget.controller;
     final showError = draft.submitted && !draft.canPublish;
 
@@ -166,14 +166,16 @@ class _SpotDetailsFormState extends State<SpotDetailsForm> {
             _nameEdited = true;
             draft.name = value;
           }),
-          style: theme.bodyLarge?.copyWith(color: AppColors.textPrimary),
+          style: AppTypography.body(context)
+              .copyWith(color: AppColors.textPrimary),
           decoration: const InputDecoration(hintText: 'Name this place'),
         ),
         if (showError) ...[
           const SizedBox(height: 8),
           Text(
             'Give the spot a name to publish.',
-            style: theme.bodySmall?.copyWith(color: AppColors.danger),
+            style: AppTypography.caption(context)
+                .copyWith(color: AppColors.danger),
           ),
         ],
         const SizedBox(height: 18),
@@ -184,7 +186,8 @@ class _SpotDetailsFormState extends State<SpotDetailsForm> {
           maxLines: 3,
           textCapitalization: TextCapitalization.sentences,
           onChanged: (value) => setState(() => draft.tip = value),
-          style: theme.bodyLarge?.copyWith(color: AppColors.textPrimary),
+          style: AppTypography.body(context)
+              .copyWith(color: AppColors.textPrimary),
           decoration: const InputDecoration(
             hintText: 'Where to stand, when to go, what lens…',
           ),
@@ -199,7 +202,8 @@ class _SpotDetailsFormState extends State<SpotDetailsForm> {
             _cityEdited = true;
             draft.city = value;
           }),
-          style: theme.bodyLarge?.copyWith(color: AppColors.textPrimary),
+          style: AppTypography.body(context)
+              .copyWith(color: AppColors.textPrimary),
           decoration: InputDecoration(
             hintText: 'Nearest city',
             prefixIcon: Icon(
@@ -214,8 +218,10 @@ class _SpotDetailsFormState extends State<SpotDetailsForm> {
           widget.cityEditable
               ? 'Address lookup failed — type the city yourself.'
               : 'Filled in from your pin. Edit it here if it is not quite right.',
-          style: theme.bodySmall?.copyWith(
-            color: widget.cityEditable ? AppColors.danger : null,
+          style: AppTypography.caption(context).copyWith(
+            color: widget.cityEditable
+                ? AppColors.danger
+                : AppColors.textSecondary,
           ),
         ),
         const SizedBox(height: 22),
@@ -284,7 +290,8 @@ class _SpotDetailsFormState extends State<SpotDetailsForm> {
           maxLength: 80,
           textCapitalization: TextCapitalization.sentences,
           onChanged: (value) => setState(() => draft.accessNote = value),
-          style: theme.bodyLarge?.copyWith(color: AppColors.textPrimary),
+          style: AppTypography.body(context)
+              .copyWith(color: AppColors.textPrimary),
           decoration: const InputDecoration(
             hintText: 'Access note (e.g. Free entry, short 5 min hike)',
             counterText: '',
@@ -302,7 +309,7 @@ class _SpotDetailsFormState extends State<SpotDetailsForm> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: AppColors.action,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(AppRadius.control),
               ),
               child: widget.submitting
                   ? SizedBox(
@@ -315,9 +322,9 @@ class _SpotDetailsFormState extends State<SpotDetailsForm> {
                     )
                   : Text(
                       widget.publishLabel,
-                      style: theme.labelLarge?.copyWith(
+                      style: AppTypography.label(context).copyWith(
                         color: AppColors.onAction,
-                        fontWeight: FontWeight.w800,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
             ),
@@ -350,12 +357,11 @@ class _LocationSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppRadius.control),
         border: Border.all(color: AppColors.hairline),
       ),
       child: Row(
@@ -367,11 +373,7 @@ class _LocationSummary extends StatelessWidget {
               color: AppColors.accentSoft,
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              Icons.place_rounded,
-              color: AppColors.accent,
-              size: 19,
-            ),
+            child: Icon(Icons.place_rounded, color: AppColors.accent, size: 19),
           ),
           const SizedBox(width: 11),
           Expanded(
@@ -382,9 +384,8 @@ class _LocationSummary extends StatelessWidget {
                   city.trim().isEmpty ? 'Location pinned' : city,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
+                  style: AppTypography.label(context).copyWith(
                     color: AppColors.textPrimary,
-                    fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -396,7 +397,8 @@ class _LocationSummary extends StatelessWidget {
                       : address,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.bodySmall?.copyWith(fontSize: 12),
+                  style: AppTypography.caption(context)
+                      .copyWith(color: AppColors.textSecondary),
                 ),
               ],
             ),
@@ -422,7 +424,7 @@ class _FieldLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(text, style: Theme.of(context).textTheme.titleSmall);
+    return Text(text, style: AppTypography.label(context));
   }
 }
 
@@ -439,7 +441,6 @@ class _TagChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
     return PressButton(
       onTap: onTap,
       child: AnimatedContainer(
@@ -448,14 +449,14 @@ class _TagChip extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
         decoration: BoxDecoration(
           color: selected ? AppColors.action : AppColors.glassFillStrong,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: BorderRadius.circular(AppRadius.pill),
           border: Border.all(
             color: selected ? AppColors.action : AppColors.hairline,
           ),
         ),
         child: Text(
           label,
-          style: theme.labelLarge?.copyWith(
+          style: AppTypography.label(context).copyWith(
             color: selected ? AppColors.onAction : AppColors.textSecondary,
           ),
         ),
