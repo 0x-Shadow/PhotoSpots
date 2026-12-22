@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:photospot/theme/app_animations.dart';
@@ -101,17 +102,70 @@ void main() {
     AppColors.use(AppAppearance.dark);
   });
 
-  test('every platform uses the shared, instant page transition', () {
+  test('page transitions use platform defaults, not an instant builder', () {
+    // Types probed from a pristine ThemeData(useMaterial3: false) on this
+    // Flutter version: android PredictiveBack, iOS/macOS Cupertino,
+    // windows/linux Zoom, fuchsia none (null). AppMotion.slideUp is the
+    // only transition system the app installs itself.
+    final expectedTypes = <TargetPlatform, Type?>{
+      TargetPlatform.android: PredictiveBackPageTransitionsBuilder,
+      TargetPlatform.iOS: CupertinoPageTransitionsBuilder,
+      TargetPlatform.macOS: CupertinoPageTransitionsBuilder,
+      TargetPlatform.windows: ZoomPageTransitionsBuilder,
+      TargetPlatform.linux: ZoomPageTransitionsBuilder,
+      TargetPlatform.fuchsia: null,
+    };
     for (final theme in [AppTheme.light, AppTheme.dark]) {
       final builders = theme.pageTransitionsTheme.builders;
-      for (final platform in TargetPlatform.values) {
-        expect(
-          builders[platform],
-          isA<AppPageTransitionsBuilder>(),
-          reason: '${platform.name} should use the shared transition',
-        );
+      for (final entry in expectedTypes.entries) {
+        final builder = builders[entry.key];
+        if (entry.value == null) {
+          expect(builder, isNull, reason: '${entry.key.name} default is null');
+        } else {
+          expect(
+            builder?.runtimeType,
+            entry.value,
+            reason: '${entry.key.name} should use its platform-default builder',
+          );
+        }
       }
     }
+  });
+
+  testWidgets('reduced motion makes AppMotion durations zero', (tester) async {
+    late Duration disabled;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: true),
+          child: Builder(
+            builder: (context) {
+              disabled = AppMotion.durationOf(context, AppMotion.quick);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ),
+    );
+    expect(disabled, Duration.zero);
+
+    late Duration enabled;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: MediaQuery(
+          data: const MediaQueryData(disableAnimations: false),
+          child: Builder(
+            builder: (context) {
+              enabled = AppMotion.durationOf(context, AppMotion.quick);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      ),
+    );
+    expect(enabled, AppMotion.quick);
   });
 
   testWidgets('typography roles resolve from the theme', (tester) async {

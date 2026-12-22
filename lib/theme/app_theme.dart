@@ -369,16 +369,6 @@ class AppTheme {
         selectionColor: palette.accentSoft,
         selectionHandleColor: palette.accent,
       ),
-      pageTransitionsTheme: PageTransitionsTheme(
-        builders: {
-          TargetPlatform.android: const AppPageTransitionsBuilder(),
-          TargetPlatform.iOS: const AppPageTransitionsBuilder(),
-          TargetPlatform.macOS: const AppPageTransitionsBuilder(),
-          TargetPlatform.windows: const AppPageTransitionsBuilder(),
-          TargetPlatform.linux: const AppPageTransitionsBuilder(),
-          TargetPlatform.fuchsia: const AppPageTransitionsBuilder(),
-        },
-      ),
     );
   }
 }
@@ -573,22 +563,4 @@ class AppLayout {
       navBarHeight +
       navBarAddLift +
       MediaQuery.viewPaddingOf(context).bottom;
-}
-
-/// The app's one push transition. The redesign removes decorative motion:
-/// screens appear immediately, and only motion the user asked for (a drag,
-/// a map pan) moves.
-class AppPageTransitionsBuilder extends PageTransitionsBuilder {
-  const AppPageTransitionsBuilder();
-
-  @override
-  Widget buildTransitions<T>(
-    PageRoute<T> page,
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    return child;
-  }
 }
