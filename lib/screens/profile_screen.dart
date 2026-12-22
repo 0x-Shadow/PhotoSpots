@@ -187,12 +187,12 @@ class ProfileScreen extends StatelessWidget {
                   onAction: () => RootShell.openTab(2),
                 ),
                 SizedBox(
-                  height: 84,
+                  height: 64,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     clipBehavior: Clip.none,
-                    itemCount: saved.length.clamp(0, 10),
-                    separatorBuilder: (_, _) => const SizedBox(width: 10),
+                    itemCount: saved.length.clamp(0, 8),
+                    separatorBuilder: (_, _) => const SizedBox(width: AppSpace.sm),
                     itemBuilder: (_, i) {
                       final spot = saved[i];
                       return _SaveThumb(spot: spot);
@@ -390,17 +390,18 @@ class _SaveThumb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Open ${spot.title}',
-      child: GestureDetector(
-        onTap: () =>
-            openSpot(context, spot, heroTag: 'profile-save-${spot.id}'),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          child: Hero(
-            tag: 'profile-save-${spot.id}',
-            child: SpotImage(photo: spot.coverPhoto, width: 84, height: 84),
+    return PressButton(
+      semanticLabel: 'Open ${spot.title}',
+      onTap: () => openSpot(context, spot, heroTag: 'profile-save-${spot.id}'),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.control),
+        child: Hero(
+          tag: 'profile-save-${spot.id}',
+          child: SpotImage(
+            photo: spot.coverPhoto,
+            width: 64,
+            height: 64,
+            cacheWidth: 192,
           ),
         ),
       ),

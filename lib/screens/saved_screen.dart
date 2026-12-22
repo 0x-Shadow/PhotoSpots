@@ -113,6 +113,10 @@ class _SavedScreenState extends State<SavedScreen> {
                   ),
                   const SizedBox(height: 10),
                 ],
+                if (saved.length < 3) ...[
+                  const SizedBox(height: 6),
+                  _FindMoreCard(onTap: () => RootShell.openTab(1)),
+                ],
               ],
             ],
           ),
@@ -173,6 +177,60 @@ class _SavedScreenState extends State<SavedScreen> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Shown when the list holds one or two places — enough to feel started, not
+/// enough to stop exploring. A quiet card, never a call to action in the empty
+/// state, which has its own map prompt.
+class _FindMoreCard extends StatelessWidget {
+  const _FindMoreCard({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      child: AppCard(
+        onTap: onTap,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpace.lg,
+          vertical: AppSpace.md,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.explore_outlined,
+              color: AppColors.textSecondary,
+              size: 22,
+            ),
+            const SizedBox(width: AppSpace.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Find more spots',
+                    style: AppTypography.title(context).copyWith(
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Browse the map for your next place.',
+                    style: AppTypography.caption(context).copyWith(
+                      color: AppColors.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded, color: AppColors.textFaint),
+          ],
+        ),
+      ),
     );
   }
 }
