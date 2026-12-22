@@ -142,10 +142,10 @@ Render screenshots in both modes before calling a visual change done, and look
 at them. `test/main_screens_golden_test.dart` covers Home, Saved, Profile,
 Settings, Spot Detail, Search, Submit and Map in both appearances (16 goldens
 in `test/goldens/`). Run it with
-`PHOTOSPOT_GOLDENS=1 flutter test test/main_screens_golden_test.dart --dart-define=APP_VERSION=1.0.0`
-(add `--update-goldens` to refresh). Generate them on Linux: text rendering
-differs by OS, so CI compares them on `ubuntu-latest` too. The light countdown
-and sun dial read an injectable `clock` so their goldens do not drift by the
-minute. Map tiles need
+`TZ=UTC PHOTOSPOT_GOLDENS=1 flutter test test/main_screens_golden_test.dart --dart-define=APP_VERSION=1.0.0`
+(add `--update-goldens` to refresh). Generate them on Linux with `TZ=UTC`: text
+rendering differs by OS, and solar times use the local zone, so CI compares
+them on `ubuntu-latest` in UTC. The light countdown and sun dial read an
+injectable `clock` so their goldens do not drift by the minute. Map tiles need
 network, so the map golden captures the canvas, pin and chrome; the tile
 failure notice is expected in tests.

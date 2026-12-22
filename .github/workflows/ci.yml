@@ -25,6 +25,8 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
       - name: Compare main screens
+        env:
+          TZ: UTC
         run: |
           export FLUTTER_ROOT="$(dirname "$(dirname "$(command -v flutter)")")"
           export PHOTOSPOT_GOLDENS=1

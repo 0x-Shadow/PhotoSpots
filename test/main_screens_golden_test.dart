@@ -22,8 +22,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/test_harness.dart';
 
-// Generate and compare with --dart-define=APP_VERSION=1.0.0 so release
-// version changes do not alter the profile and settings screenshots.
+// Generate and compare with TZ=UTC --dart-define=APP_VERSION=1.0.0 so release
+// version changes and the local zone do not alter the screenshots.
 
 class _FixtureRepository extends MockSpotRepository {
   _FixtureRepository(this.photo);
@@ -45,6 +45,9 @@ class _FixtureRepository extends MockSpotRepository {
 
 void main() {
   testWidgets('main screens in both appearances', (tester) async {
+    if (DateTime(2026, 6, 21, 15).timeZoneOffset != Duration.zero) {
+      fail('Golden tests run in UTC. Run with TZ=UTC.');
+    }
     final previousErrorHandler = FlutterError.onError;
     FlutterError.onError = (details) {
       // Test HTTP clients cannot fetch map tiles; the canvas still renders.

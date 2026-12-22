@@ -115,8 +115,8 @@ them in fields, or it will keep the old mode.
   must run (`supabase_setup.sql`, `supabase_fix_photos_is360.sql`).
 - Visual checks are done by rendering widget screenshots (16 goldens cover
   Home, Saved, Profile, Settings, Spot Detail, Search, Submit and Map in both
-  modes); CI compares them on Linux, so regenerate goldens on Linux. There is
-  no configured web build and no emulator in CI.
+  modes); CI compares them on Linux in UTC, so regenerate goldens on Linux with
+  `TZ=UTC`. There is no configured web build and no emulator in CI.
 - Map tiles need network, so the Map golden shows the canvas, pin and chrome
   with the tile-unavailable notice instead of street tiles.
 
